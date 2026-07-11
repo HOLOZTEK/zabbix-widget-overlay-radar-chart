@@ -8,18 +8,26 @@ class CWidgetOverlayRadarChart extends CWidget {
 		'#ffb980', '#e78ac3',
 	];
 
-	#chart      = null;
-	#data       = null;
-	#hide_empty = false;
+	static #LEGEND_MIN_ROWS = 1;
+	static #LEGEND_MAX_ROWS = 5;
+
+	#chart          = null;
+	#data           = null;
+	#hide_empty     = false;
+	#hidden_hosts   = new Set();  // 凡例クリックで非表示にしたホストの hostid
+	#legend_rows    = 1;
+	#legend_page    = 0;
+	#show_point     = true;
+	#show_line      = true;
+	#show_area      = true;
+	#defaults_applied = false;    // point/line/area の初期値は初回描画時のみ設定値から反映する
 
 	onStop() {
 		this.#disposeChart();
 	}
 
 	onResize() {
-		if (!this.#chart) return;
-
-		requestAnimationFrame(() => this.#chart.resize(this.#computeChartSize()));
+		requestAnimationFrame(() => this.#render());
 	}
 
 	setContents(response) {
@@ -36,6 +44,15 @@ class CWidgetOverlayRadarChart extends CWidget {
 		}
 
 		this.#data = response.chart_data;
+
+		if (!this.#defaults_applied) {
+			const style = this.#data.style ?? {};
+			this.#show_point = style.point_default ?? true;
+			this.#show_line  = style.line_default  ?? true;
+			this.#show_area  = style.area_default  ?? true;
+			this.#defaults_applied = true;
+		}
+
 		requestAnimationFrame(() => this.#render());
 	}
 
@@ -46,60 +63,38 @@ class CWidgetOverlayRadarChart extends CWidget {
 		}
 	}
 
-	#computeChartSize() {
-		const size    = this._getContentsSize();
-		const toolbar = 30;
-		const padding = 4;
-		return {
-			width:  Math.max(100, size.width  - padding * 2),
-			height: Math.max(100, size.height - toolbar - padding * 2),
-		};
-	}
-
 	#render() {
 		if (!this.#data) return;
 
 		const {hosts, indicators} = this.#data;
+		const style = this.#data.style ?? {};
 
-		// #hide_empty が true のとき、指定アイテムが「すべて欠損」のホストを除外する
+		// #hide_empty が true のとき、指定アイテムが「すべて欠損」のホストを候補から除外する
 		const total_items = indicators.length;
-		const filtered     = this.#hide_empty
+		const candidates   = this.#hide_empty
 			? hosts.filter(h => (h.no_data_indices?.length ?? 0) < total_items)
 			: hosts;
+
+		// 色はホストごとに固定（凡例での表示/非表示切り替えで他ホストの色が変わらないようにする）
+		const host_color = new Map(candidates.map((h, i) =>
+			[h.hostid, CWidgetOverlayRadarChart.#PALETTE[i % CWidgetOverlayRadarChart.#PALETTE.length]]
+		));
+
+		// 実際にチャートへ描画するホスト（凡例で非表示にされていないもの）
+		const chart_hosts = candidates.filter(h => !this.#hidden_hosts.has(h.hostid));
 
 		this.#disposeChart();
 		this._body.innerHTML = '';
 
-		// ─── ツールバー（常時表示）──────────────────────────────────────
-		const tb = document.createElement('div');
-		tb.className = 'orc-toolbar';
+		this._body.appendChild(this.#buildToolbar(chart_hosts));
 
-		// 全欠損非表示トグルボタン
-		const toggle = document.createElement('button');
-		toggle.className = `btn-icon ${this.#hide_empty ? 'zi-eye-off orc-toggle-active' : 'zi-eye'}`;
-		toggle.title = this.#hide_empty
-			? t('All-missing hosts are hidden — click to show')
-			: t('Showing all hosts — click to hide all-missing hosts');
-		toggle.addEventListener('click', () => {
-			this.#hide_empty = !this.#hide_empty;
-			this.#render();
-		});
-		tb.appendChild(toggle);
-
-		const info = document.createElement('span');
-		info.className = 'orc-host-count';
-		info.textContent = `${filtered.length} ${t('hosts')}`;
-		tb.appendChild(info);
-
-		this._body.appendChild(tb);
-
-		// ─── チャート構築 ────────────────────────────────────────────────
 		const chart_div = document.createElement('div');
-		chart_div.style.cssText = 'width:100%;height:100%;';
+		chart_div.className = 'orc-chart';
 		this._body.appendChild(chart_div);
 
-		const chart_size = this.#computeChartSize();
-		this.#chart = echarts.init(chart_div, null, chart_size);
+		this.#buildLegend(candidates, host_color);
+
+		this.#chart = echarts.init(chart_div);
 
 		// ─── 最近傍軸トラッキング ──────────────────────────────────────
 		// ECharts レーダーチャートは tooltip trigger:'item' が頂点/線の直上でのみ発火するため、
@@ -111,7 +106,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 			const n = indicators.length;
 			if (n === 0) return;
 			const cx    = this.#chart.getWidth()  * 0.50;
-			const cy    = this.#chart.getHeight() * 0.44;
+			const cy    = this.#chart.getHeight() * 0.50;
 			const angle = Math.atan2(e.offsetY - cy, e.offsetX - cx);
 			let minDist = Infinity;
 			let nearest = 0;
@@ -127,8 +122,202 @@ class CWidgetOverlayRadarChart extends CWidget {
 		this.#chart.getZr().on('mouseout', () => { hovered_axis = -1; });
 
 		this.#chart.setOption(
-			this.#buildOption(filtered, indicators, this.#data.style ?? {}, chart_size.width, () => hovered_axis)
+			this.#buildOption(chart_hosts, host_color, indicators, style, () => hovered_axis)
 		);
+	}
+
+	#buildToolbar(chart_hosts) {
+		const tb = document.createElement('div');
+		tb.className = 'orc-toolbar';
+
+		// 全欠損ホスト非表示トグルボタン
+		const toggle = document.createElement('button');
+		toggle.className = `btn-icon ${this.#hide_empty ? 'zi-eye-off orc-toggle-active' : 'zi-eye'}`;
+		toggle.title = this.#hide_empty
+			? t('All-missing hosts are hidden — click to show')
+			: t('Showing all hosts — click to hide all-missing hosts');
+		toggle.addEventListener('click', () => {
+			this.#hide_empty = !this.#hide_empty;
+			this.#render();
+		});
+		tb.appendChild(toggle);
+
+		const info = document.createElement('span');
+		info.className = 'orc-host-count';
+		info.textContent = `${chart_hosts.length} ${t('hosts')}`;
+		tb.appendChild(info);
+
+		const objects = document.createElement('div');
+		objects.className = 'orc-obj-toggles';
+		objects.appendChild(this.#buildObjectToggle(t('Point'), this.#show_point, (v) => { this.#show_point = v; this.#render(); }));
+		objects.appendChild(this.#buildObjectToggle(t('Line'),  this.#show_line,  (v) => { this.#show_line  = v; this.#render(); }));
+		objects.appendChild(this.#buildObjectToggle(t('Area'),  this.#show_area,  (v) => { this.#show_area  = v; this.#render(); }));
+		tb.appendChild(objects);
+
+		return tb;
+	}
+
+	#buildObjectToggle(label, checked, on_change) {
+		const wrap = document.createElement('label');
+		wrap.className = 'orc-obj-toggle';
+
+		const cb = document.createElement('input');
+		cb.type    = 'checkbox';
+		cb.checked = checked;
+		cb.addEventListener('change', () => on_change(cb.checked));
+
+		wrap.appendChild(cb);
+		wrap.appendChild(document.createTextNode(label));
+
+		return wrap;
+	}
+
+	// 凡例を構築して this._body に追加する。
+	// 行/ページ判定は実際に描画されたチップの offsetTop を計測して行うため、
+	// 骨組みを先にドキュメントへ接続してからチップを追加・計測する（未接続DOMはoffsetTopが常に0になる）。
+	#buildLegend(candidates, host_color) {
+		const container = document.createElement('div');
+		container.className = 'orc-legend';
+
+		// ページング行（前へ/ページ数/次へ/リセット）— 内容に応じて後で表示/非表示を決める
+		const paging = document.createElement('div');
+		paging.className = 'orc-legend-paging';
+
+		const prev = document.createElement('button');
+		prev.className = 'btn-icon zi-chevron-left';
+		prev.title = t('Previous page');
+		prev.addEventListener('click', () => { this.#legend_page--; this.#render(); });
+
+		const page_info = document.createElement('span');
+		page_info.className = 'orc-legend-page-info';
+
+		const next = document.createElement('button');
+		next.className = 'btn-icon zi-chevron-right';
+		next.title = t('Next page');
+		next.addEventListener('click', () => { this.#legend_page++; this.#render(); });
+
+		const reset = document.createElement('button');
+		reset.className = 'btn-icon zi-reload';
+		reset.title = t('Reset legend filter');
+		reset.addEventListener('click', () => {
+			this.#hidden_hosts.clear();
+			this.#render();
+		});
+
+		paging.append(prev, page_info, next, reset);
+		container.appendChild(paging);
+
+		// 本体行（チップ一覧 + 行数増減ボタン列）
+		const main = document.createElement('div');
+		main.className = 'orc-legend-main';
+
+		const list = document.createElement('div');
+		list.className = 'orc-legend-list';
+		main.appendChild(list);
+
+		const rowbtns = document.createElement('div');
+		rowbtns.className = 'orc-legend-rowbtns';
+
+		const row_inc = document.createElement('button');
+		row_inc.className = 'btn-icon zi-expand';
+		row_inc.title = t('Show more legend rows');
+		row_inc.disabled = this.#legend_rows >= CWidgetOverlayRadarChart.#LEGEND_MAX_ROWS;
+		row_inc.addEventListener('click', () => {
+			this.#legend_rows = Math.min(CWidgetOverlayRadarChart.#LEGEND_MAX_ROWS, this.#legend_rows + 1);
+			this.#legend_page = 0;
+			this.#render();
+		});
+		rowbtns.appendChild(row_inc);
+
+		const row_dec = document.createElement('button');
+		row_dec.className = 'btn-icon zi-collapse';
+		row_dec.title = t('Show fewer legend rows');
+		row_dec.addEventListener('click', () => {
+			this.#legend_rows = Math.max(CWidgetOverlayRadarChart.#LEGEND_MIN_ROWS, this.#legend_rows - 1);
+			this.#legend_page = 0;
+			this.#render();
+		});
+		// 減らすボタンは2行以上の時だけ表示（1行の状態では増やすボタンのみ）
+		if (this.#legend_rows >= 2) {
+			rowbtns.appendChild(row_dec);
+		}
+
+		main.appendChild(rowbtns);
+		container.appendChild(main);
+
+		// ここで初めてドキュメントに接続する。以降の offsetTop 計測が正しく機能する。
+		this._body.appendChild(container);
+
+		if (candidates.length === 0) {
+			paging.style.display = 'none';
+			return;
+		}
+
+		const chips = candidates.map((host) => {
+			const chip = document.createElement('button');
+			chip.type = 'button';
+			chip.className = 'orc-legend-chip' + (this.#hidden_hosts.has(host.hostid) ? ' is-hidden' : '');
+			chip.title = host.name;
+
+			const swatch = document.createElement('span');
+			swatch.className = 'orc-legend-swatch';
+			swatch.style.backgroundColor = host_color.get(host.hostid);
+			chip.appendChild(swatch);
+
+			chip.appendChild(document.createTextNode(host.name));
+
+			chip.addEventListener('click', () => {
+				if (this.#hidden_hosts.has(host.hostid)) {
+					this.#hidden_hosts.delete(host.hostid);
+				}
+				else {
+					this.#hidden_hosts.add(host.hostid);
+				}
+				this.#render();
+			});
+
+			list.appendChild(chip);
+			return chip;
+		});
+
+		// list は既にドキュメントに接続済みなので、ここでの offsetTop 計測は実レイアウトを反映する
+		const tops = [];
+		const row_of = chips.map((chip) => {
+			const top = chip.offsetTop;
+			let row = tops.indexOf(top);
+			if (row === -1) {
+				tops.push(top);
+				row = tops.length - 1;
+			}
+			return row;
+		});
+
+		const total_rows = tops.length;
+		const page_count  = Math.max(1, Math.ceil(total_rows / this.#legend_rows));
+		if (this.#legend_page >= page_count) this.#legend_page = Math.max(0, page_count - 1);
+		if (this.#legend_page < 0) this.#legend_page = 0;
+
+		const row_start = this.#legend_page * this.#legend_rows;
+		const row_end   = row_start + this.#legend_rows;
+
+		chips.forEach((chip, i) => {
+			chip.style.display = (row_of[i] >= row_start && row_of[i] < row_end) ? '' : 'none';
+		});
+
+		// ページング機能はページが複数ある場合のみ表示。リセットは操作の手数削減のため、
+		// フィルタが有効な間はページ数に関わらず常に表示する。
+		const show_pager = page_count > 1;
+		const show_reset = this.#hidden_hosts.size > 0;
+
+		prev.style.display = show_pager ? '' : 'none';
+		next.style.display = show_pager ? '' : 'none';
+		page_info.style.display = show_pager ? '' : 'none';
+		reset.style.display = show_reset ? '' : 'none';
+		paging.style.display = (show_pager || show_reset) ? '' : 'none';
+
+		page_info.textContent = `${this.#legend_page + 1} / ${page_count}`;
+		prev.disabled = this.#legend_page === 0;
+		next.disabled = this.#legend_page >= page_count - 1;
 	}
 
 	// HTML特殊文字をエスケープする（tooltip に埋め込む値に適用）
@@ -171,21 +360,22 @@ class CWidgetOverlayRadarChart extends CWidget {
 		return lines.join('\n');
 	}
 
-	#buildOption(filtered, indicators, style, chart_width, getAxis) {
-		const line_width       = style.line_width       ?? 2;
-		const fill_opacity     = (style.fill_opacity    ?? 25) / 100;
-		const point_size       = (style.point_size      ?? 4) * 2;
+	#buildOption(chart_hosts, host_color, indicators, style, getAxis) {
+		const line_width       = this.#show_line  ? (style.line_width   ?? 2)         : 0;
+		const point_size       = this.#show_point ? (style.point_size   ?? 4) * 2      : 0;
+		const fill_opacity     = this.#show_area  ? (style.fill_opacity ?? 25) / 100   : 0;
 		const chart_color      = '#' + (style.chart_color      || 'b0c4de');
 		const chart_line_width = style.chart_line_width ?? 1;
 
-		const tip_fs  = Math.max(10, Math.min(13, Math.floor((chart_width ?? 200) / 30)));
+		const size    = this._getContentsSize();
+		const tip_fs  = Math.max(10, Math.min(13, Math.floor((size.width ?? 200) / 30)));
 		const time_fs = Math.max(9, tip_fs - 1);
 
 		const {period_from, period_to} = this.#data;
 
 		// 表示中の全ホストで欠損している軸は赤色にする
 		const axis_no_data = indicators.map((_, i) =>
-			filtered.length > 0 && filtered.every(h => (h.no_data_indices ?? []).includes(i))
+			chart_hosts.length > 0 && chart_hosts.every(h => (h.no_data_indices ?? []).includes(i))
 		);
 
 		return {
@@ -196,7 +386,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 				padding:   [6, 8],
 				textStyle: {fontSize: tip_fs},
 				formatter: (params) => {
-					const host = filtered[params.dataIndex];
+					const host = chart_hosts[params.dataIndex];
 					const i    = getAxis?.() ?? -1;
 					if (!host || i < 0 || i >= indicators.length) return '';
 
@@ -228,20 +418,14 @@ class CWidgetOverlayRadarChart extends CWidget {
 					return `<strong>${name_e}</strong><br>${val_str}${time_html}`;
 				},
 			},
-			legend: {
-				type:      'scroll',
-				bottom:    0,
-				textStyle: {fontSize: 10},
-				data:      filtered.map(h => h.name),
-			},
 			radar: {
 				indicator: indicators.map((ind, i) => ({
 					name:  CWidgetOverlayRadarChart.#wrapLabel(ind.label, 8),
 					max:   ind.max_val,
 					color: axis_no_data[i] ? '#e53935' : undefined,
 				})),
-				radius:   '55%',
-				center:   ['50%', '44%'],
+				radius:   '60%',
+				center:   ['50%', '50%'],
 				nameGap:  4,
 				axisName: {
 					fontSize: 10,
@@ -255,8 +439,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 				type:       'radar',
 				lineStyle:  {width: line_width},
 				symbolSize: point_size,
-				data: filtered.map((host, idx) => {
-					const color = CWidgetOverlayRadarChart.#PALETTE[idx % CWidgetOverlayRadarChart.#PALETTE.length];
+				data: chart_hosts.map((host) => {
+					const color = host_color.get(host.hostid);
 					return {
 						value:     host.values,
 						name:      host.name,

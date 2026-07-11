@@ -23,6 +23,22 @@ class Widget extends CWidget {
 					=> _orc('Showing all hosts — click to hide all-missing hosts'),
 				'All-missing hosts are hidden — click to show'
 					=> _orc('All-missing hosts are hidden — click to show'),
+				'Point'
+					=> _orc('Point'),
+				'Line'
+					=> _orc('Line'),
+				'Area'
+					=> _orc('Area'),
+				'Show fewer legend rows'
+					=> _orc('Show fewer legend rows'),
+				'Show more legend rows'
+					=> _orc('Show more legend rows'),
+				'Previous page'
+					=> _orc('Previous page'),
+				'Next page'
+					=> _orc('Next page'),
+				'Reset legend filter'
+					=> _orc('Reset legend filter'),
 			]
 		];
 	}

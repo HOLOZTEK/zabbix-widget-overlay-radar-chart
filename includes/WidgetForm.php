@@ -10,6 +10,7 @@ use Zabbix\Widgets\{
 };
 
 use Zabbix\Widgets\Fields\{
+	CWidgetFieldCheckBox,
 	CWidgetFieldColor,
 	CWidgetFieldIntegerBox,
 	CWidgetFieldMultiSelectGroup,
@@ -54,6 +55,15 @@ class WidgetForm extends CWidgetForm {
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('chart_line_width', _('Chart line width'), 1, 5))->setDefault(1)
+			)
+			->addField(
+				(new CWidgetFieldCheckBox('point_default'))->setDefault(1)
+			)
+			->addField(
+				(new CWidgetFieldCheckBox('line_default'))->setDefault(1)
+			)
+			->addField(
+				(new CWidgetFieldCheckBox('area_default'))->setDefault(1)
 			)
 			->addField(
 				(new CWidgetFieldTimePeriod('time_period', _('Time period')))

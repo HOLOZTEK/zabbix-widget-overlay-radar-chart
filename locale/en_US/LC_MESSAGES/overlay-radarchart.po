@@ -22,6 +22,33 @@ msgstr ""
 msgid "Chart"
 msgstr ""
 
+msgid "Default display"
+msgstr ""
+
+msgid "Point"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Area"
+msgstr ""
+
+msgid "Show fewer legend rows"
+msgstr ""
+
+msgid "Show more legend rows"
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Next page"
+msgstr ""
+
+msgid "Reset legend filter"
+msgstr ""
+
 msgid "Max value"
 msgstr ""
 

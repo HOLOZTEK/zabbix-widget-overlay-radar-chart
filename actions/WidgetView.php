@@ -27,6 +27,9 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'point_size'       => max(1, (int) ($fields['point_size']       ?? 4)),
 			'chart_color'      => $fields['chart_color']      ?: 'b0c4de',
 			'chart_line_width' => max(1, (int) ($fields['chart_line_width'] ?? 1)),
+			'point_default'    => (bool) ($fields['point_default'] ?? 1),
+			'line_default'     => (bool) ($fields['line_default']  ?? 1),
+			'area_default'     => (bool) ($fields['area_default']  ?? 1),
 		];
 
 		$time_period = $fields['time_period'] ?? [];

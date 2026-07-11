@@ -42,6 +42,21 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 					(new CColor('chart_color', $data['fields']['chart_color']->getValue())),
 					(new CNumericBox('chart_line_width', $data['fields']['chart_line_width']->getValue(), 2)),
 				]))->addClass('orc-style-row'),
+				(new CDiv([
+					(new CTag('span', true, _orc('Default display')))->addClass('orc-style-label'),
+					(new CVar('point_default', '0'))->removeId(),
+					(new CCheckBox('point_default'))
+						->setChecked((bool) $data['fields']['point_default']->getValue())
+						->setLabel(_orc('Point')),
+					(new CVar('line_default', '0'))->removeId(),
+					(new CCheckBox('line_default'))
+						->setChecked((bool) $data['fields']['line_default']->getValue())
+						->setLabel(_orc('Line')),
+					(new CVar('area_default', '0'))->removeId(),
+					(new CCheckBox('area_default'))
+						->setChecked((bool) $data['fields']['area_default']->getValue())
+						->setLabel(_orc('Area')),
+				]))->addClass('orc-style-row'),
 			]))->addClass('orc-style-block')
 		)
 	])

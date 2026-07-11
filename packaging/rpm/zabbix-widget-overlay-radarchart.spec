@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.1.0
+Version:        0.1.1
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -15,9 +15,12 @@ outliers and deviations from the norm at a glance.
 
 Features:
 - Overlays multiple hosts' radar charts onto a single chart (transparent fill)
+- Custom legend with row count control, paging, and filter reset (filter state
+  persists across widget auto-refresh)
+- Point/line/area visibility toggles (applies to all hosts uniformly)
 - Flexible host selection: host groups, individual hosts, or host patterns (wildcard)
 - Integration with Tree Navigator / Topology Navigator via host group linkage
-- Latest value only per item (v0.1.0 scope)
+- Latest value only per item (v0.1.x scope)
 - Numeric items only (float and unsigned integer); non-numeric items are rejected
 - Hover tooltip showing value, unit, and collection time
 - Japanese and English locale support
@@ -90,6 +93,11 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sat Jul 11 2026 claude <noreply> - 0.1.1-0
+- 凡例をカスタムHTML実装に置き換え（行数増減・ページング・フィルタ状態の自動更新間永続化・リセットアイコン）
+- ウィジェット上部に点/線/面の表示切り替えチェックボックスを追加（全ホスト共通）
+- 設定画面に点/線/面の初期表示チェックボックスを追加（横並び1行レイアウト）
+
 * Sat Jul 11 2026 claude <noreply> - 0.1.0-0
 - 初回リリース（zabbix-widget-radar-chart 0.1.3をベースに新規作成）
 - 複数ホストのレーダーチャートを1枚のチャートに透過重ね合わせ表示

@@ -25,6 +25,33 @@ msgstr "重ね合わせの不透明度"
 msgid "Chart"
 msgstr "チャート"
 
+msgid "Default display"
+msgstr "デフォルト表示"
+
+msgid "Point"
+msgstr "点"
+
+msgid "Line"
+msgstr "線"
+
+msgid "Area"
+msgstr "面"
+
+msgid "Show fewer legend rows"
+msgstr "凡例の表示行数を減らす"
+
+msgid "Show more legend rows"
+msgstr "凡例の表示行数を増やす"
+
+msgid "Previous page"
+msgstr "前のページ"
+
+msgid "Next page"
+msgstr "次のページ"
+
+msgid "Reset legend filter"
+msgstr "凡例のフィルタリングを初期化"
+
 msgid "Max value"
 msgstr "最大値"
 
