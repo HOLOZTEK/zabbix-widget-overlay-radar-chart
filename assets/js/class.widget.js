@@ -2,26 +2,24 @@
 
 class CWidgetOverlayRadarChart extends CWidget {
 
-	#charts          = [];
-	#data            = null;
-	#page            = 0;
-	#hide_empty      = false;
-	#filtered_total  = 0;
-	#effective_grid  = {columns: 1, rows: 1};
+	static #PALETTE = [
+		'#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de',
+		'#3ba272', '#fc8452', '#9a60b4', '#ea7ccc', '#37a2da',
+		'#ffb980', '#e78ac3',
+	];
+
+	#chart      = null;
+	#data       = null;
+	#hide_empty = false;
 
 	onStop() {
-		this.#disposeCharts();
+		this.#disposeChart();
 	}
 
 	onResize() {
-		if (!this.#data || this.#charts.length === 0) return;
+		if (!this.#chart) return;
 
-		requestAnimationFrame(() => {
-			const cell_size = this.#computeCellSize();
-			this.#charts.forEach(c => {
-				if (c) c.resize(cell_size);
-			});
-		});
+		requestAnimationFrame(() => this.#chart.resize(this.#computeChartSize()));
 	}
 
 	setContents(response) {
@@ -38,52 +36,38 @@ class CWidgetOverlayRadarChart extends CWidget {
 		}
 
 		this.#data = response.chart_data;
-		this.#page = 0;
 		requestAnimationFrame(() => this.#render());
 	}
 
-	#disposeCharts() {
-		this.#charts.forEach(c => { if (c) c.dispose(); });
-		this.#charts = [];
+	#disposeChart() {
+		if (this.#chart) {
+			this.#chart.dispose();
+			this.#chart = null;
+		}
 	}
 
-	#computeCellSize() {
-		const {grid_columns, grid_rows} = this.#data;
-		const total    = this.#filtered_total;
-		const per_page = grid_columns * grid_rows;
-		const pages    = Math.max(1, Math.ceil(total / per_page));
-		const {columns, rows} = this.#effective_grid;
+	#computeChartSize() {
 		const size    = this._getContentsSize();
-		const warnings = this.#data.warnings?.length ? 20 : 0;
-		const toolbar  = 30;
-		const gap      = 4;
-		const padding  = 4;
-		const w = Math.max(40, Math.floor((size.width  - padding * 2 - gap * (columns - 1)) / columns));
-		const h = Math.max(40, Math.floor((size.height - toolbar - warnings - padding * 2 - gap * (rows - 1)) / rows));
-		return {width: w, height: h};
+		const toolbar = 30;
+		const padding = 4;
+		return {
+			width:  Math.max(100, size.width  - padding * 2),
+			height: Math.max(100, size.height - toolbar - padding * 2),
+		};
 	}
 
 	#render() {
 		if (!this.#data) return;
 
-		const {hosts, indicators, grid_columns, grid_rows} = this.#data;
+		const {hosts, indicators} = this.#data;
 
 		// #hide_empty が true のとき、指定アイテムが「すべて欠損」のホストを除外する
 		const total_items = indicators.length;
-		const filtered    = this.#hide_empty
+		const filtered     = this.#hide_empty
 			? hosts.filter(h => (h.no_data_indices?.length ?? 0) < total_items)
 			: hosts;
 
-		this.#filtered_total = filtered.length;
-
-		const per_page = grid_columns * grid_rows;
-		const pages    = Math.max(1, Math.ceil(this.#filtered_total / per_page));
-
-		if (this.#page >= pages) this.#page = Math.max(0, pages - 1);
-
-		const page_hosts = filtered.slice(this.#page * per_page, (this.#page + 1) * per_page);
-
-		this.#disposeCharts();
+		this.#disposeChart();
 		this._body.innerHTML = '';
 
 		// ─── ツールバー（常時表示）──────────────────────────────────────
@@ -98,100 +82,53 @@ class CWidgetOverlayRadarChart extends CWidget {
 			: t('Showing all hosts — click to hide all-missing hosts');
 		toggle.addEventListener('click', () => {
 			this.#hide_empty = !this.#hide_empty;
-			this.#page = 0;
 			this.#render();
 		});
 		tb.appendChild(toggle);
 
-		// ページング（複数ページのときのみ）
-		if (pages > 1) {
-			const paging = document.createElement('div');
-			paging.className = 'orc-paging';
-
-			const prev = document.createElement('button');
-			prev.className = 'btn-icon zi-chevron-left';
-			prev.title = t('Previous page');
-			prev.disabled = this.#page === 0;
-			prev.addEventListener('click', () => { this.#page--; this.#render(); });
-
-			const info = document.createElement('span');
-			info.textContent = `${this.#page + 1} / ${pages}  (${this.#filtered_total} hosts)`;
-
-			const next = document.createElement('button');
-			next.className = 'btn-icon zi-chevron-right';
-			next.title = t('Next page');
-			next.disabled = this.#page >= pages - 1;
-			next.addEventListener('click', () => { this.#page++; this.#render(); });
-
-			paging.append(prev, info, next);
-			tb.appendChild(paging);
-		}
+		const info = document.createElement('span');
+		info.className = 'orc-host-count';
+		info.textContent = `${filtered.length} ${t('hosts')}`;
+		tb.appendChild(info);
 
 		this._body.appendChild(tb);
 
-		// ─── 集計データ不完全警告（History limit 到達時）──────────────
-		const warnings = this.#data.warnings ?? [];
-		if (warnings.length) {
-			const warn = document.createElement('div');
-			warn.className = 'orc-warning';
-			warn.textContent = t('History data limit reached. Aggregated values may be incomplete.');
-			this._body.appendChild(warn);
-		}
+		// ─── チャート構築 ────────────────────────────────────────────────
+		const chart_div = document.createElement('div');
+		chart_div.style.cssText = 'width:100%;height:100%;';
+		this._body.appendChild(chart_div);
 
-		// ─── グリッド構築 ──────────────────────────────────────────────
-		const count    = page_hosts.length;
-		const eff_cols = count <= 1 ? 1 : Math.min(count, grid_columns);
-		const eff_rows = count <= 1 ? 1 : Math.ceil(count / eff_cols);
-		this.#effective_grid = {columns: eff_cols, rows: eff_rows};
+		const chart_size = this.#computeChartSize();
+		this.#chart = echarts.init(chart_div, null, chart_size);
 
-		const grid = document.createElement('div');
-		grid.className = 'orc-grid';
-		grid.style.gridTemplateColumns = `repeat(${eff_cols}, 1fr)`;
-		grid.style.gridTemplateRows    = `repeat(${eff_rows}, 1fr)`;
-		this._body.appendChild(grid);
+		// ─── 最近傍軸トラッキング ──────────────────────────────────────
+		// ECharts レーダーチャートは tooltip trigger:'item' が頂点/線の直上でのみ発火するため、
+		// マウス座標からレーダー中心への角度で最近傍軸インデックスを特定する。
+		// startAngle=90（デフォルト）+ 時計回り → 軸 i の画面角 = -π/2 + i*2π/n
+		let hovered_axis = -1;
 
-		const cell_size = this.#computeCellSize();
-		const style     = this.#data.style ?? {};
-
-		page_hosts.forEach((host) => {
-			const cell = document.createElement('div');
-			cell.className = 'orc-cell';
-			grid.appendChild(cell);
-
-			const chart_div = document.createElement('div');
-			chart_div.style.cssText = 'width:100%;height:100%;';
-			cell.appendChild(chart_div);
-
-			const chart = echarts.init(chart_div, null, cell_size);
-			this.#charts.push(chart);
-
-			// ─── 最近傍軸トラッキング ──────────────────────────────────
-			// ECharts レーダーチャートは tooltip trigger:'item' が系列全体で発火するため、
-			// マウス座標からレーダー中心への角度で最近傍軸インデックスを特定する。
-			// startAngle=90（デフォルト）+ 時計回り → 軸 i の画面角 = -π/2 + i*2π/n
-			let hovered_axis = -1;
-
-			chart.getZr().on('mousemove', (e) => {
-				const n = indicators.length;
-				if (n === 0) return;
-				const cx    = chart.getWidth()  * 0.50;
-				const cy    = chart.getHeight() * 0.56;
-				const angle = Math.atan2(e.offsetY - cy, e.offsetX - cx);
-				let minDist = Infinity;
-				let nearest = 0;
-				for (let i = 0; i < n; i++) {
-					const a = -Math.PI / 2 + i * 2 * Math.PI / n;
-					let d = Math.abs(angle - a);
-					if (d > Math.PI) d = 2 * Math.PI - d;
-					if (d < minDist) { minDist = d; nearest = i; }
-				}
-				hovered_axis = nearest;
-			});
-
-			chart.getZr().on('mouseout', () => { hovered_axis = -1; });
-
-			chart.setOption(this.#buildOption(host, indicators, style, cell_size.width, () => hovered_axis));
+		this.#chart.getZr().on('mousemove', (e) => {
+			const n = indicators.length;
+			if (n === 0) return;
+			const cx    = this.#chart.getWidth()  * 0.50;
+			const cy    = this.#chart.getHeight() * 0.44;
+			const angle = Math.atan2(e.offsetY - cy, e.offsetX - cx);
+			let minDist = Infinity;
+			let nearest = 0;
+			for (let i = 0; i < n; i++) {
+				const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+				let d = Math.abs(angle - a);
+				if (d > Math.PI) d = 2 * Math.PI - d;
+				if (d < minDist) { minDist = d; nearest = i; }
+			}
+			hovered_axis = nearest;
 		});
+
+		this.#chart.getZr().on('mouseout', () => { hovered_axis = -1; });
+
+		this.#chart.setOption(
+			this.#buildOption(filtered, indicators, this.#data.style ?? {}, chart_size.width, () => hovered_axis)
+		);
 	}
 
 	// HTML特殊文字をエスケープする（tooltip に埋め込む値に適用）
@@ -234,46 +171,42 @@ class CWidgetOverlayRadarChart extends CWidget {
 		return lines.join('\n');
 	}
 
-	#buildOption(host, indicators, style, cell_width, getAxis) {
-		const line_color       = '#' + (style.line_color       || '4a90d9');
+	#buildOption(filtered, indicators, style, chart_width, getAxis) {
 		const line_width       = style.line_width       ?? 2;
-		const fill_color       = '#' + (style.fill_color       || '4a90d9');
-		const fill_opacity     = (style.fill_opacity    ?? 15) / 100;
-		const point_color      = '#' + (style.point_color      || '4a90d9');
+		const fill_opacity     = (style.fill_opacity    ?? 25) / 100;
 		const point_size       = (style.point_size      ?? 4) * 2;
 		const chart_color      = '#' + (style.chart_color      || 'b0c4de');
 		const chart_line_width = style.chart_line_width ?? 1;
-		const title_color      = '#' + (style.title_color      || '333333');
-		const title_size       = style.title_size       ?? 11;
 
-		const tip_fs  = Math.max(10, Math.min(13, Math.floor((cell_width ?? 200) / 16)));
+		const tip_fs  = Math.max(10, Math.min(13, Math.floor((chart_width ?? 200) / 30)));
 		const time_fs = Math.max(9, tip_fs - 1);
 
 		const {period_from, period_to} = this.#data;
 
+		// 表示中の全ホストで欠損している軸は赤色にする
+		const axis_no_data = indicators.map((_, i) =>
+			filtered.length > 0 && filtered.every(h => (h.no_data_indices ?? []).includes(i))
+		);
+
 		return {
 			backgroundColor: 'transparent',
-			title: {
-				text:      host.name,
-				textStyle: {fontSize: title_size, color: title_color, fontWeight: 'normal'},
-				left:      'center',
-				top:       2,
-			},
 			tooltip: {
 				trigger:   'item',
 				confine:   true,
 				padding:   [6, 8],
 				textStyle: {fontSize: tip_fs},
-				formatter: () => {
-					const i = getAxis?.() ?? -1;
-					if (i < 0 || i >= indicators.length) return '';
+				formatter: (params) => {
+					const host = filtered[params.dataIndex];
+					const i    = getAxis?.() ?? -1;
+					if (!host || i < 0 || i >= indicators.length) return '';
 
 					const ind   = indicators[i];
 					const val   = host.values?.[i] ?? 0;
 					const clock = host.clocks?.[i]  ?? 0;
 					// tooltip は HTML で描画されるためエスケープ必須
-					const unit  = CWidgetOverlayRadarChart.#escapeHtml(ind.units ?? '');
-					const val_e = CWidgetOverlayRadarChart.#escapeHtml(val);
+					const name_e = CWidgetOverlayRadarChart.#escapeHtml(host.name);
+					const unit   = CWidgetOverlayRadarChart.#escapeHtml(ind.units ?? '');
+					const val_e  = CWidgetOverlayRadarChart.#escapeHtml(val);
 
 					const val_str = unit ? `${val_e} ${unit}` : `${val_e}`;
 
@@ -292,18 +225,24 @@ class CWidgetOverlayRadarChart extends CWidget {
 						? `<br><span style="color:#888;font-size:${time_fs}px">${time_str}</span>`
 						: '';
 
-					return `${val_str}${time_html}`;
+					return `<strong>${name_e}</strong><br>${val_str}${time_html}`;
 				},
+			},
+			legend: {
+				type:      'scroll',
+				bottom:    0,
+				textStyle: {fontSize: 10},
+				data:      filtered.map(h => h.name),
 			},
 			radar: {
 				indicator: indicators.map((ind, i) => ({
 					name:  CWidgetOverlayRadarChart.#wrapLabel(ind.label, 8),
 					max:   ind.max_val,
-					color: (host.no_data_indices ?? []).includes(i) ? '#e53935' : undefined,
+					color: axis_no_data[i] ? '#e53935' : undefined,
 				})),
-				radius:    '58%',
-				center:    ['50%', '56%'],
-				nameGap:   4,
+				radius:   '55%',
+				center:   ['50%', '44%'],
+				nameGap:  4,
 				axisName: {
 					fontSize: 10,
 					color:    '#555',
@@ -313,15 +252,19 @@ class CWidgetOverlayRadarChart extends CWidget {
 				axisLine:  {lineStyle: {color: chart_color, width: chart_line_width}},
 			},
 			series: [{
-				type: 'radar',
-				data: [{
-					value:      host.values,
-					name:       host.name,
-					areaStyle:  {color: fill_color, opacity: fill_opacity},
-					lineStyle:  {width: line_width, color: line_color},
-					itemStyle:  {color: point_color},
-					symbolSize: point_size,
-				}],
+				type:       'radar',
+				lineStyle:  {width: line_width},
+				symbolSize: point_size,
+				data: filtered.map((host, idx) => {
+					const color = CWidgetOverlayRadarChart.#PALETTE[idx % CWidgetOverlayRadarChart.#PALETTE.length];
+					return {
+						value:     host.values,
+						name:      host.name,
+						lineStyle: {color},
+						itemStyle: {color},
+						areaStyle: {color, opacity: fill_opacity},
+					};
+				}),
 			}],
 		};
 	}

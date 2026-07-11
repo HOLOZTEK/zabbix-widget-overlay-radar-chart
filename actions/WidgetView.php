@@ -20,20 +20,13 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$hostids       = array_values(array_filter(array_map('intval', (array) ($fields['hostids']       ?? []))));
 		$host_patterns = array_values(array_filter((array) ($fields['host_patterns'] ?? [])));
 		$items_cfg     = (array) ($fields['items'] ?? []);
-		$grid_columns  = max(1, (int) ($fields['grid_columns'] ?? 3));
-		$grid_rows     = max(1, (int) ($fields['grid_rows'] ?? 2));
 
 		$style = [
-			'line_color'       => $fields['line_color']       ?: '4a90d9',
 			'line_width'       => max(1, (int) ($fields['line_width']       ?? 2)),
-			'fill_color'       => $fields['fill_color']       ?: '4a90d9',
-			'fill_opacity'     => max(0, min(100, (int) ($fields['fill_opacity']  ?? 15))),
-			'point_color'      => $fields['point_color']      ?: '4a90d9',
+			'fill_opacity'     => max(0, min(100, (int) ($fields['fill_opacity']  ?? 25))),
 			'point_size'       => max(1, (int) ($fields['point_size']       ?? 4)),
 			'chart_color'      => $fields['chart_color']      ?: 'b0c4de',
 			'chart_line_width' => max(1, (int) ($fields['chart_line_width'] ?? 1)),
-			'title_color'      => $fields['title_color']      ?: '333333',
-			'title_size'       => max(8, min(24, (int) ($fields['title_size']      ?? 11))),
 		];
 
 		$time_period = $fields['time_period'] ?? [];
@@ -134,7 +127,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		}
 		unset($ic);
 
-		// 各アイテムキーについて全ホストのアイテムを検索（数値アイテムのみ）
+		// 各アイテムキーについて全ホストのアイテムを検索（数値アイテムのみ、最新値のみ使用）
 		$key_items = [];
 		foreach ($items_cfg as $ic) {
 			if ($ic['key_'] === '') continue;
@@ -152,73 +145,16 @@ class WidgetView extends CControllerDashboardWidgetView {
 			}
 		}
 
-		// value_type ごとにヒストリー集計が必要なアイテムを収集
-		$hist_need = []; // [key_ => [hostid => [itemid, value_type]]]
-		foreach ($items_cfg as $ic) {
-			if ($ic['agg_func'] == CWidgetFieldItems::AGG_LAST) continue;
-			if ($ic['key_'] === '') continue;
-			foreach ($key_items[$ic['key_']] ?? [] as $hid => $fi) {
-				$vt = (int) $fi['value_type'];
-				$hist_need[$ic['key_']][$hid] = ['itemid' => (int) $fi['itemid'], 'value_type' => $vt];
-			}
-		}
-
-		// ヒストリー集計: value_type ごとにバッチ取得
-		// limit 到達時は不完全な集計になるため警告フラグを立てる
-		$hist_agg  = []; // [key_ => [hostid => [max, min, sum, cnt]]]
-		$limit_hit = false;
-		$hist_limit = 50000;
-
-		foreach ($hist_need as $key_ => $hid_map) {
-			$vtype_iids = [];
-			$iid_hid    = [];
-			foreach ($hid_map as $hid => $info) {
-				$vtype_iids[$info['value_type']][] = $info['itemid'];
-				$iid_hid[$info['itemid']] = $hid;
-			}
-			foreach ($vtype_iids as $vtype => $iids) {
-				$history = API::History()->get([
-					'output'    => ['itemid', 'value'],
-					'itemids'   => $iids,
-					'time_from' => $period_from,
-					'time_till' => $period_to,
-					'history'   => $vtype,
-					'limit'     => $hist_limit,
-				]);
-
-				if (count($history) >= $hist_limit) {
-					$limit_hit = true;
-				}
-
-				foreach ($history as $row) {
-					$hid = $iid_hid[$row['itemid']] ?? null;
-					if ($hid === null) continue;
-					$v = (float) $row['value'];
-					if (!isset($hist_agg[$key_][$hid])) {
-						$hist_agg[$key_][$hid] = ['max' => $v, 'min' => $v, 'sum' => $v, 'cnt' => 1];
-					} else {
-						$a = &$hist_agg[$key_][$hid];
-						if ($v > $a['max']) $a['max'] = $v;
-						if ($v < $a['min']) $a['min'] = $v;
-						$a['sum'] += $v;
-						$a['cnt']++;
-						unset($a);
-					}
-				}
-			}
-		}
-
-		// ホストごとのチャートデータ構築
+		// ホストごとのチャートデータ構築（最新値のみ）
 		$chart_hosts = [];
 		foreach ($hosts as $host) {
 			$hid             = (int) $host['hostid'];
 			$values          = [];
-			$clocks          = [];  // 最新値: lastclock、集計値: 0（時間帯表示）
+			$clocks          = [];
 			$no_data_indices = [];  // データなし / 非数値アイテムのインデックス
 
 			foreach ($items_cfg as $idx => $ic) {
 				$key_ = $ic['key_'];
-				$agg  = (int) $ic['agg_func'];
 				$fi   = $key_items[$key_][$hid] ?? null;
 
 				if ($fi === null || $key_ === '') {
@@ -228,29 +164,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 					continue;
 				}
 
-				if ($agg === CWidgetFieldItems::AGG_LAST) {
-					$clock    = (int) ($fi['lastclock'] ?? 0);
-					$values[] = $clock ? round((float) $fi['lastvalue'], 4) : 0.0;
-					$clocks[] = $clock;
-					if (!$clock) $no_data_indices[] = $idx;
-				} else {
-					$agg_data = $hist_agg[$key_][$hid] ?? null;
-					$clocks[] = 0;  // 集計値は時間帯で表示
-					if ($agg_data === null) {
-						$values[]          = 0.0;
-						$no_data_indices[] = $idx;
-					} else {
-						$values[] = round(
-							match ($agg) {
-								CWidgetFieldItems::AGG_MAX => $agg_data['max'],
-								CWidgetFieldItems::AGG_MIN => $agg_data['min'],
-								CWidgetFieldItems::AGG_AVG => $agg_data['sum'] / $agg_data['cnt'],
-								default                    => 0.0,
-							},
-							4
-						);
-					}
-				}
+				$clock    = (int) ($fi['lastclock'] ?? 0);
+				$values[] = $clock ? round((float) $fi['lastvalue'], 4) : 0.0;
+				$clocks[] = $clock;
+				if (!$clock) $no_data_indices[] = $idx;
 			}
 
 			$chart_hosts[] = [
@@ -270,26 +187,18 @@ class WidgetView extends CControllerDashboardWidgetView {
 				'label'   => $ic['label'] ?: ($ic['name'] ?: $ic['key_']),
 				'max_val' => (float) ($ic['max_val'] ?: 100),
 				'units'   => $ref ? (string) $ref['units'] : '',
-				'agg'     => (int) $ic['agg_func'],
 			];
 		}
-
-		$warnings = $limit_hit
-			? [_orc('History data limit reached. Aggregated values may be incomplete.')]
-			: [];
 
 		$this->setResponse(new CControllerResponseData([
 			'name'       => $widget_name,
 			'chart_data' => [
-				'hosts'        => $chart_hosts,
-				'indicators'   => $indicators,
-				'period_from'  => $period_from,
-				'period_to'    => $period_to,
-				'grid_columns' => $grid_columns,
-				'grid_rows'    => $grid_rows,
-				'total'        => count($chart_hosts),
-				'style'        => $style,
-				'warnings'     => $warnings,
+				'hosts'       => $chart_hosts,
+				'indicators'  => $indicators,
+				'period_from' => $period_from,
+				'period_to'   => $period_to,
+				'total'       => count($chart_hosts),
+				'style'       => $style,
 			],
 			'user' => ['debug_mode' => $this->getDebugMode()],
 		]));

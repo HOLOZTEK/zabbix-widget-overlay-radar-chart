@@ -41,27 +41,10 @@ class WidgetForm extends CWidgetForm {
 				new CWidgetFieldItems()
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('grid_columns', _('Columns'), 1, 6))
-					->setDefault(3)
-			)
-			->addField(
-				(new CWidgetFieldIntegerBox('grid_rows', _('Rows'), 1, 6))
-					->setDefault(2)
-			)
-			->addField(
-				(new CWidgetFieldColor('line_color', _('Line color')))->setDefault('4a90d9')
-			)
-			->addField(
 				(new CWidgetFieldIntegerBox('line_width', _('Line width'), 1, 10))->setDefault(2)
 			)
 			->addField(
-				(new CWidgetFieldColor('fill_color', _('Fill color')))->setDefault('4a90d9')
-			)
-			->addField(
-				(new CWidgetFieldIntegerBox('fill_opacity', _('Fill opacity (%)'), 0, 100))->setDefault(15)
-			)
-			->addField(
-				(new CWidgetFieldColor('point_color', _('Point color')))->setDefault('4a90d9')
+				(new CWidgetFieldIntegerBox('fill_opacity', _('Overlay opacity (%)'), 0, 100))->setDefault(25)
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('point_size', _('Point size'), 1, 20))->setDefault(4)
@@ -71,12 +54,6 @@ class WidgetForm extends CWidgetForm {
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('chart_line_width', _('Chart line width'), 1, 5))->setDefault(1)
-			)
-			->addField(
-				(new CWidgetFieldColor('title_color', _('Title color')))->setDefault('333333')
-			)
-			->addField(
-				(new CWidgetFieldIntegerBox('title_size', _('Title size'), 8, 24))->setDefault(11)
 			)
 			->addField(
 				(new CWidgetFieldTimePeriod('time_period', _('Time period')))

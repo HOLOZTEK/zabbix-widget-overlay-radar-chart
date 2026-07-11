@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0); ?>
 
-window.rc_item_edit = new class {
+window.orc_item_edit = new class {
 
 	#overlay;
 	#dialogue;
@@ -16,13 +16,13 @@ window.rc_item_edit = new class {
 		this.#form.addEventListener('submit', () => this.submit());
 
 		// アイテム選択ボタン
-		this.#dialogue.querySelector('[name="rc_item_select"]')
+		this.#dialogue.querySelector('[name="orc_item_select"]')
 			.addEventListener('click', () => this.#selectItem());
 
 		// popup.generic は element.value = v の直接代入でフィールドを更新するため
 		// Object.defineProperty でセッターを横取りしてラベルを自動入力する
-		const name_input  = document.getElementById('rc_item_name');
-		const label_input = document.getElementById('rc_label');
+		const name_input  = document.getElementById('orc_item_name');
+		const label_input = document.getElementById('orc_label');
 		if (name_input && label_input) {
 			const proto_desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 			Object.defineProperty(name_input, 'value', {
@@ -46,8 +46,8 @@ window.rc_item_edit = new class {
 			srcfld1:         'itemid',
 			srcfld2:         'name',
 			dstfrm:          form_name,
-			dstfld1:         'rc_itemid',
-			dstfld2:         'rc_item_name',
+			dstfld1:         'orc_itemid',
+			dstfld2:         'orc_item_name',
 			real_hosts:      1,
 			resolve_macros:  1,
 			numeric:         1,
@@ -61,8 +61,8 @@ window.rc_item_edit = new class {
 		const curl   = new Curl(this.#form.getAttribute('action'));
 		const fields = getFormFields(this.#form);
 
-		// name フィールドは読み取り専用テキストボックス（id=rc_item_name）から取得
-		const name_el = document.getElementById('rc_item_name');
+		// name フィールドは読み取り専用テキストボックス（id=orc_item_name）から取得
+		const name_el = document.getElementById('orc_item_name');
 		if (name_el) fields.name = name_el.value;
 
 		this.#overlay.setLoading();

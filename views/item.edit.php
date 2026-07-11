@@ -5,11 +5,9 @@
  * @var array $data
  */
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
-
 $form = (new CForm())
-	->setId('rc_item_edit_form')
-	->setName('rc_item_edit_form')
+	->setId('orc_item_edit_form')
+	->setName('orc_item_edit_form')
 	->addStyle('display: none;')
 	->addVar('action', $data['action'])
 	->addVar('update', 1);
@@ -20,63 +18,44 @@ if ($data['edit']) {
 
 $form->addItem((new CSubmitButton())->addClass(ZBX_STYLE_FORM_SUBMIT_HIDDEN));
 
-$agg_options = [
-	CWidgetFieldItems::AGG_LAST => _orc('Latest'),
-	CWidgetFieldItems::AGG_MAX  => _orc('Max'),
-	CWidgetFieldItems::AGG_MIN  => _orc('Min'),
-	CWidgetFieldItems::AGG_AVG  => _orc('Avg'),
-];
-
-$agg_select = (new CSelect('agg_func'))
-	->setId('rc_agg_func')
-	->setValue($data['agg_func']);
-
-foreach ($agg_options as $val => $label) {
-	$agg_select->addOption(new CSelectOption($val, $label));
-}
-
 $form->addItem(
 	(new CFormGrid())
 		->addItem([
-			(new CLabel(_orc('Item'), 'rc_item_name'))->setAsteriskMark(),
+			(new CLabel(_orc('Item'), 'orc_item_name'))->setAsteriskMark(),
 			new CFormField(
 				(new CDiv([
 					(new CTextBox('name', $data['name'], true))
-						->setId('rc_item_name')
+						->setId('orc_item_name')
 						->setWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
 						->setAttribute('placeholder', _orc('Select item...')),
-					(new CButton('rc_item_select', _orc('Select')))
+					(new CButton('orc_item_select', _orc('Select')))
 						->addClass(ZBX_STYLE_BTN_GREY)
 						->removeId(),
-					(new CInput('hidden', 'itemid', $data['itemid']))->setId('rc_itemid'),
+					(new CInput('hidden', 'itemid', $data['itemid']))->setId('orc_itemid'),
 				]))->addClass('input-group')
 			),
 		])
 		->addItem([
-			new CLabel(_orc('Label'), 'rc_label'),
+			new CLabel(_orc('Label'), 'orc_label'),
 			new CFormField(
 				(new CTextBox('label', $data['label']))
-					->setId('rc_label')
+					->setId('orc_label')
 					->setWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
 					->setAttribute('placeholder', _orc('defaults to item name'))
 			),
 		])
 		->addItem([
-			(new CLabel(_orc('Max value'), 'rc_max_val'))->setAsteriskMark(),
+			(new CLabel(_orc('Max value'), 'orc_max_val'))->setAsteriskMark(),
 			new CFormField(
 				(new CTextBox('max_val', $data['max_val']))
-					->setId('rc_max_val')
+					->setId('orc_max_val')
 					->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
 					->setAttribute('placeholder', '100')
 			),
 		])
-		->addItem([
-			new CLabel(_orc('Aggregation'), 'rc_agg_func'),
-			new CFormField($agg_select),
-		])
 )->addItem(
-	(new CScriptTag('rc_item_edit.init(' . json_encode([
-		'form_id'  => 'rc_item_edit_form',
+	(new CScriptTag('orc_item_edit.init(' . json_encode([
+		'form_id'  => 'orc_item_edit_form',
 		'itemid'   => $data['itemid'],
 		'item_name'=> $data['name'],
 	], JSON_THROW_ON_ERROR) . ');'))->setOnDocumentReady()
@@ -89,7 +68,7 @@ $output = [
 		'title'    => $data['edit'] ? _orc('Update') : _orc('Add'),
 		'keepOpen' => true,
 		'isSubmit' => true,
-		'action'   => 'rc_item_edit.submit()',
+		'action'   => 'orc_item_edit.submit()',
 	]],
 	'script_inline' => $this->readJsFile('item.edit.js.php', null, ''),
 ];

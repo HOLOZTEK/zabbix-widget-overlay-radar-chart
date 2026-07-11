@@ -10,47 +10,20 @@ msgstr ""
 msgid "Overlay Radar Chart"
 msgstr "重ね合わせレーダーチャート"
 
-msgid "Grid"
-msgstr "グリッド"
-
-msgid "columns ×"
-msgstr "列 ×"
-
-msgid "rows"
-msgstr "行"
-
 msgid "Style"
 msgstr "スタイル"
 
-msgid "Line"
-msgstr "線"
+msgid "Line width"
+msgstr "線の太さ"
 
-msgid "Point"
-msgstr "点"
+msgid "Point size"
+msgstr "点の大きさ"
 
-msgid "Fill"
-msgstr "面"
+msgid "Overlay opacity"
+msgstr "重ね合わせの不透明度"
 
 msgid "Chart"
 msgstr "チャート"
-
-msgid "Title"
-msgstr "タイトル"
-
-msgid "Aggregation"
-msgstr "集計方法"
-
-msgid "Latest"
-msgstr "最新値"
-
-msgid "Max"
-msgstr "最大"
-
-msgid "Min"
-msgstr "最小"
-
-msgid "Avg"
-msgstr "平均"
 
 msgid "Max value"
 msgstr "最大値"
@@ -88,23 +61,17 @@ msgstr "最大値には正の数を入力してください。"
 msgid "Only numeric (float or unsigned integer) items are supported."
 msgstr "数値アイテム（float または unsigned integer）のみ選択できます。"
 
-msgid "History data limit reached. Aggregated values may be incomplete."
-msgstr "ヒストリーデータの件数上限に達しました。集計値が不完全な場合があります。"
-
 msgid "Showing all hosts — click to hide all-missing hosts"
 msgstr "全ホストを表示中 — クリックで全欠損ホストを非表示"
 
 msgid "All-missing hosts are hidden — click to show"
 msgstr "全欠損ホストを非表示中 — クリックで再表示"
 
+msgid "hosts"
+msgstr "ホスト"
+
 msgid "No data available."
 msgstr "データがありません。"
-
-msgid "Previous page"
-msgstr "前のページ"
-
-msgid "Next page"
-msgstr "次のページ"
 
 msgid "Unexpected server error."
 msgstr "予期しないサーバーエラーが発生しました。"

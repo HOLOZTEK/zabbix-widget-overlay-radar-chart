@@ -17,16 +17,12 @@ class Widget extends CWidget {
 			'class.widget.js' => [
 				'No data available.'
 					=> _orc('No data available.'),
-				'Previous page'
-					=> _orc('Previous page'),
-				'Next page'
-					=> _orc('Next page'),
+				'hosts'
+					=> _orc('hosts'),
 				'Showing all hosts — click to hide all-missing hosts'
 					=> _orc('Showing all hosts — click to hide all-missing hosts'),
 				'All-missing hosts are hidden — click to show'
 					=> _orc('All-missing hosts are hidden — click to show'),
-				'History data limit reached. Aggregated values may be incomplete.'
-					=> _orc('History data limit reached. Aggregated values may be incomplete.'),
 			]
 		];
 	}

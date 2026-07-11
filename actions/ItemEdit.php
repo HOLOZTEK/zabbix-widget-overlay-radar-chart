@@ -6,8 +6,6 @@ use API,
 	CController,
 	CControllerResponseData;
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
-
 class ItemEdit extends CController {
 
 	protected function init(): void {
@@ -16,13 +14,12 @@ class ItemEdit extends CController {
 
 	protected function checkInput(): bool {
 		$fields = [
-			'itemid'   => 'int32',
-			'name'     => 'string',
-			'label'    => 'string',
-			'max_val'  => 'string',
-			'agg_func' => 'in 0,1,2,3',
-			'edit'     => 'in 1',
-			'update'   => 'in 1',
+			'itemid'  => 'int32',
+			'name'    => 'string',
+			'label'   => 'string',
+			'max_val' => 'string',
+			'edit'    => 'in 1',
+			'update'  => 'in 1',
 		];
 
 		$ret = $this->validateInput($fields);
@@ -96,26 +93,24 @@ class ItemEdit extends CController {
 
 			$this->setResponse(
 				(new CControllerResponseData(['main_block' => json_encode([
-					'itemid'   => $itemid,
-					'name'     => $this->getInput('name', ''),
-					'label'    => $this->getInput('label', ''),
-					'max_val'  => $max_val,
-					'agg_func' => (int) $this->getInput('agg_func', CWidgetFieldItems::AGG_LAST),
-					'edit'     => $this->hasInput('edit') ? 1 : null,
+					'itemid'  => $itemid,
+					'name'    => $this->getInput('name', ''),
+					'label'   => $this->getInput('label', ''),
+					'max_val' => $max_val,
+					'edit'    => $this->hasInput('edit') ? 1 : null,
 				], JSON_THROW_ON_ERROR)]))->disableView()
 			);
 			return;
 		}
 
 		$this->setResponse(new CControllerResponseData([
-			'action'   => $this->getAction(),
-			'itemid'   => (int) $this->getInput('itemid', 0),
-			'name'     => $this->getInput('name', ''),
-			'label'    => $this->getInput('label', ''),
-			'max_val'  => $this->getInput('max_val', '100'),
-			'agg_func' => (int) $this->getInput('agg_func', CWidgetFieldItems::AGG_LAST),
-			'edit'     => $this->hasInput('edit') ? 1 : null,
-			'user'     => ['debug_mode' => $this->getDebugMode()],
+			'action'  => $this->getAction(),
+			'itemid'  => (int) $this->getInput('itemid', 0),
+			'name'    => $this->getInput('name', ''),
+			'label'   => $this->getInput('label', ''),
+			'max_val' => $this->getInput('max_val', '100'),
+			'edit'    => $this->hasInput('edit') ? 1 : null,
+			'user'    => ['debug_mode' => $this->getDebugMode()],
 		]));
 	}
 }

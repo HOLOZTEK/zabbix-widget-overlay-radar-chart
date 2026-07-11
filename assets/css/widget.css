@@ -46,45 +46,7 @@
 	color: #1f93ff !important;
 }
 
-.orc-paging {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.orc-warning {
-	flex-shrink: 0;
-	padding: 2px 8px;
+.orc-host-count {
+	color: #777;
 	font-size: 11px;
-	color: #d35400;
-	background: #fef9e7;
-	border-bottom: 1px solid #f9d030;
-}
-
-.orc-grid {
-	display: grid;
-	gap: 4px;
-	padding: 4px;
-	flex: 1;
-	min-height: 0;
-}
-
-.orc-cell {
-	position: relative;
-	border: 1px solid #e0e0e0;
-	border-radius: 4px;
-	overflow: hidden;
-	background: #fff;
-	min-height: 0;
-}
-
-.orc-nodata {
-	position: absolute;
-	bottom: 4px;
-	left: 0;
-	right: 0;
-	text-align: center;
-	font-size: 10px;
-	color: #e53935;
-	pointer-events: none;
 }

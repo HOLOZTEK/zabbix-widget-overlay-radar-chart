@@ -7,46 +7,19 @@ msgstr ""
 msgid "Overlay Radar Chart"
 msgstr ""
 
-msgid "Grid"
-msgstr ""
-
-msgid "columns ×"
-msgstr ""
-
-msgid "rows"
-msgstr ""
-
 msgid "Style"
 msgstr ""
 
-msgid "Line"
+msgid "Line width"
 msgstr ""
 
-msgid "Point"
+msgid "Point size"
 msgstr ""
 
-msgid "Fill"
+msgid "Overlay opacity"
 msgstr ""
 
 msgid "Chart"
-msgstr ""
-
-msgid "Title"
-msgstr ""
-
-msgid "Aggregation"
-msgstr ""
-
-msgid "Latest"
-msgstr ""
-
-msgid "Max"
-msgstr ""
-
-msgid "Min"
-msgstr ""
-
-msgid "Avg"
 msgstr ""
 
 msgid "Max value"
@@ -85,22 +58,16 @@ msgstr ""
 msgid "Only numeric (float or unsigned integer) items are supported."
 msgstr ""
 
-msgid "History data limit reached. Aggregated values may be incomplete."
-msgstr ""
-
 msgid "Showing all hosts — click to hide all-missing hosts"
 msgstr ""
 
 msgid "All-missing hosts are hidden — click to show"
 msgstr ""
 
+msgid "hosts"
+msgstr ""
+
 msgid "No data available."
-msgstr ""
-
-msgid "Previous page"
-msgstr ""
-
-msgid "Next page"
 msgstr ""
 
 msgid "Unexpected server error."
