@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zabbix-widget-overlay-radarchart 0.1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Overlay Radar Chart"
+msgstr ""
+
+msgid "Grid"
+msgstr ""
+
+msgid "columns ×"
+msgstr ""
+
+msgid "rows"
+msgstr ""
+
+msgid "Style"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Point"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Chart"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Aggregation"
+msgstr ""
+
+msgid "Latest"
+msgstr ""
+
+msgid "Max"
+msgstr ""
+
+msgid "Min"
+msgstr ""
+
+msgid "Avg"
+msgstr ""
+
+msgid "Max value"
+msgstr ""
+
+msgid "Select item..."
+msgstr ""
+
+msgid "defaults to item name"
+msgstr ""
+
+msgid "Update item"
+msgstr ""
+
+msgid "New item"
+msgstr ""
+
+msgid "At least 3 items must be configured."
+msgstr ""
+
+msgid "Specify at least one host or host group."
+msgstr ""
+
+msgid "No hosts found."
+msgstr ""
+
+msgid "Cannot save item"
+msgstr ""
+
+msgid "Item is required."
+msgstr ""
+
+msgid "Max value must be a positive number."
+msgstr ""
+
+msgid "Only numeric (float or unsigned integer) items are supported."
+msgstr ""
+
+msgid "History data limit reached. Aggregated values may be incomplete."
+msgstr ""
+
+msgid "Showing all hosts — click to hide all-missing hosts"
+msgstr ""
+
+msgid "All-missing hosts are hidden — click to show"
+msgstr ""
+
+msgid "No data available."
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Next page"
+msgstr ""
+
+msgid "Unexpected server error."
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "(not selected)"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Remove"
+msgstr ""

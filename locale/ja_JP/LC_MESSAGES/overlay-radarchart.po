@@ -1,0 +1,137 @@
+# Japanese translations for Overlay Radar Chart widget
+# Copyright (C) 2026
+msgid ""
+msgstr ""
+"Project-Id-Version: zabbix-widget-overlay-radarchart 0.1.0\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Overlay Radar Chart"
+msgstr "重ね合わせレーダーチャート"
+
+msgid "Grid"
+msgstr "グリッド"
+
+msgid "columns ×"
+msgstr "列 ×"
+
+msgid "rows"
+msgstr "行"
+
+msgid "Style"
+msgstr "スタイル"
+
+msgid "Line"
+msgstr "線"
+
+msgid "Point"
+msgstr "点"
+
+msgid "Fill"
+msgstr "面"
+
+msgid "Chart"
+msgstr "チャート"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Aggregation"
+msgstr "集計方法"
+
+msgid "Latest"
+msgstr "最新値"
+
+msgid "Max"
+msgstr "最大"
+
+msgid "Min"
+msgstr "最小"
+
+msgid "Avg"
+msgstr "平均"
+
+msgid "Max value"
+msgstr "最大値"
+
+msgid "Select item..."
+msgstr "アイテムを選択..."
+
+msgid "defaults to item name"
+msgstr "未指定時はアイテム名を使用"
+
+msgid "Update item"
+msgstr "アイテムの更新"
+
+msgid "New item"
+msgstr "アイテムの追加"
+
+msgid "At least 3 items must be configured."
+msgstr "アイテムを3つ以上設定してください。"
+
+msgid "Specify at least one host or host group."
+msgstr "ホストまたはホストグループを指定してください。"
+
+msgid "No hosts found."
+msgstr "ホストが見つかりません。"
+
+msgid "Cannot save item"
+msgstr "アイテムを保存できません"
+
+msgid "Item is required."
+msgstr "アイテムは必須です。"
+
+msgid "Max value must be a positive number."
+msgstr "最大値には正の数を入力してください。"
+
+msgid "Only numeric (float or unsigned integer) items are supported."
+msgstr "数値アイテム（float または unsigned integer）のみ選択できます。"
+
+msgid "History data limit reached. Aggregated values may be incomplete."
+msgstr "ヒストリーデータの件数上限に達しました。集計値が不完全な場合があります。"
+
+msgid "Showing all hosts — click to hide all-missing hosts"
+msgstr "全ホストを表示中 — クリックで全欠損ホストを非表示"
+
+msgid "All-missing hosts are hidden — click to show"
+msgstr "全欠損ホストを非表示中 — クリックで再表示"
+
+msgid "No data available."
+msgstr "データがありません。"
+
+msgid "Previous page"
+msgstr "前のページ"
+
+msgid "Next page"
+msgstr "次のページ"
+
+msgid "Unexpected server error."
+msgstr "予期しないサーバーエラーが発生しました。"
+
+msgid "Select"
+msgstr "選択"
+
+msgid "Label"
+msgstr "ラベル"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "Item"
+msgstr "アイテム"
+
+msgid "Action"
+msgstr "操作"
+
+msgid "(not selected)"
+msgstr "（未選択）"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Remove"
+msgstr "削除"

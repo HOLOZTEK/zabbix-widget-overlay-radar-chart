@@ -1,0 +1,101 @@
+%define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
+Name:           zabbix-widget-overlay-radarchart
+Version:        0.1.0
+Release:        0
+Summary:        Overlay Radar Chart widget for Zabbix dashboard
+License:        Proprietary
+BuildArch:      noarch
+Requires:       php >= 8.3
+Requires:       php-fpm >= 8.3
+
+%description
+Zabbix dashboard widget that overlays multiple host item values
+onto a single radar chart with transparency, to help identify
+outliers and deviations from the norm at a glance.
+
+Features:
+- Overlays multiple hosts' radar charts onto a single chart (transparent fill)
+- Flexible host selection: host groups, individual hosts, or host patterns (wildcard)
+- Integration with Tree Navigator / Topology Navigator via host group linkage
+- Latest value only per item (v0.1.0 scope)
+- Numeric items only (float and unsigned integer); non-numeric items are rejected
+- Hover tooltip showing value, unit, and collection time
+- Japanese and English locale support
+
+%prep
+# nothing
+
+%install
+SRCDIR=%{_sourcedir}/zabbix-widget-overlay-radarchart
+STAGEDIR=%{buildroot}/usr/share/zabbix-widget-overlay-radarchart
+
+install -d ${STAGEDIR}/actions
+install -d ${STAGEDIR}/assets/css
+install -d ${STAGEDIR}/assets/js
+install -d ${STAGEDIR}/includes
+install -d ${STAGEDIR}/locale/ja_JP/LC_MESSAGES
+install -d ${STAGEDIR}/locale/en_US/LC_MESSAGES
+install -d ${STAGEDIR}/views
+
+install -m 644 ${SRCDIR}/LICENSE                                                    ${STAGEDIR}/
+install -m 644 ${SRCDIR}/NOTICE                                                     ${STAGEDIR}/
+install -m 644 ${SRCDIR}/README.md                                                  ${STAGEDIR}/
+install -m 644 ${SRCDIR}/THIRD_PARTY_NOTICES.md                                     ${STAGEDIR}/
+install -m 644 ${SRCDIR}/manifest.json                                              ${STAGEDIR}/
+install -m 644 ${SRCDIR}/Module.php                                                 ${STAGEDIR}/
+install -m 644 ${SRCDIR}/Widget.php                                                 ${STAGEDIR}/
+install -m 644 ${SRCDIR}/actions/ItemEdit.php                                       ${STAGEDIR}/actions/
+install -m 644 ${SRCDIR}/actions/WidgetView.php                                     ${STAGEDIR}/actions/
+install -m 644 ${SRCDIR}/assets/css/widget.css                                      ${STAGEDIR}/assets/css/
+install -m 644 ${SRCDIR}/assets/js/echarts.min.js                                   ${STAGEDIR}/assets/js/
+install -m 644 ${SRCDIR}/assets/js/class.widget.js                                  ${STAGEDIR}/assets/js/
+install -m 644 ${SRCDIR}/includes/CWidgetFieldItems.php                             ${STAGEDIR}/includes/
+install -m 644 ${SRCDIR}/includes/CWidgetFieldItemsView.php                         ${STAGEDIR}/includes/
+install -m 644 ${SRCDIR}/includes/helpers.php                                       ${STAGEDIR}/includes/
+install -m 644 ${SRCDIR}/includes/WidgetForm.php                                    ${STAGEDIR}/includes/
+install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.mo                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/en_US/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/overlay-radarchart.mo                   ${STAGEDIR}/locale/en_US/LC_MESSAGES/
+install -m 644 ${SRCDIR}/views/item.edit.js.php                                     ${STAGEDIR}/views/
+install -m 644 ${SRCDIR}/views/item.edit.php                                        ${STAGEDIR}/views/
+install -m 644 ${SRCDIR}/views/widget.edit.js.php                                   ${STAGEDIR}/views/
+install -m 644 ${SRCDIR}/views/widget.edit.php                                      ${STAGEDIR}/views/
+install -m 644 ${SRCDIR}/views/widget.view.php                                      ${STAGEDIR}/views/
+
+%files
+/usr/share/zabbix-widget-overlay-radarchart/
+
+%post
+if [ -d /usr/share/zabbix/ui/modules ]; then
+    ZBXMODDIR=/usr/share/zabbix/ui/modules
+elif [ -d /usr/share/zabbix/modules ]; then
+    ZBXMODDIR=/usr/share/zabbix/modules
+else
+    echo "Warning: Zabbix modules directory not found. Skipping module installation." >&2
+    exit 0
+fi
+
+SRCSTAGE=/usr/share/zabbix-widget-overlay-radarchart
+MODDIR=${ZBXMODDIR}/overlay-radarchart
+
+rm -rf "${MODDIR}"
+mkdir -p "${MODDIR}"
+cp -rp "${SRCSTAGE}/." "${MODDIR}/"
+
+%preun
+if [ $1 -eq 0 ]; then
+    rm -rf /usr/share/zabbix/ui/modules/overlay-radarchart 2>/dev/null || true
+    rm -rf /usr/share/zabbix/modules/overlay-radarchart 2>/dev/null || true
+fi
+
+%changelog
+* Sat Jul 11 2026 claude <noreply> - 0.1.0-0
+- 初回リリース（zabbix-widget-radar-chart 0.1.3をベースに新規作成）
+- 複数ホストのレーダーチャートを1枚のチャートに透過重ね合わせ表示
+- ホストグループ / 個別ホスト / ホストパターン（ワイルドカード）によるホスト指定
+- Tree Navigator / Topology Navigator とのホストグループ連動
+- アイテムごとに最新値を表示（v0.1.0時点では最新値のみ対応）
+- データなしアイテムの軸ラベルを赤色で表示
+- 頂点ホバーで値・単位・収集時刻をツールチップ表示
+- 日本語 / 英語ロケール対応

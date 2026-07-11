@@ -1,0 +1,29 @@
+{
+	"manifest_version": 2.0,
+	"id": "overlay-radarchart",
+	"type": "widget",
+	"name": "Overlay Radar Chart",
+	"namespace": "OverlayRadarChart",
+	"version": "0.1.0",
+	"widget": {
+		"size": {"width": 6, "height": 5},
+		"js_class": "CWidgetOverlayRadarChart",
+		"in": {
+			"groupids": {"type": "_hostgroupid"},
+			"hostids": {"type": "_hostid"},
+			"time_period": {"type": "_timeperiod"}
+		}
+	},
+	"actions": {
+		"widget.overlay-radarchart.view": {"class": "WidgetView"},
+		"widget.overlay-radarchart.item.edit": {
+			"class": "ItemEdit",
+			"view": "item.edit",
+			"layout": "layout.json"
+		}
+	},
+	"assets": {
+		"js": ["echarts.min.js", "class.widget.js"],
+		"css": ["widget.css"]
+	}
+}
