@@ -49,6 +49,15 @@ msgstr ""
 msgid "Reset legend filter"
 msgstr ""
 
+msgid "Average: hidden"
+msgstr ""
+
+msgid "Population average"
+msgstr ""
+
+msgid "Time average"
+msgstr "Period average"
+
 msgid "Max value"
 msgstr ""
 

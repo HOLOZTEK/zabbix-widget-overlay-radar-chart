@@ -11,6 +11,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 	static #LEGEND_MIN_ROWS = 1;
 	static #LEGEND_MAX_ROWS = 5;
 
+	static #AVG_HOST_ID = '__avg__';  // 平均値ポリゴンの疑似ホストID（凡例には出さない）
+
 	#chart          = null;
 	#data           = null;
 	#hide_empty     = false;
@@ -21,6 +23,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 	#show_line      = true;
 	#show_area      = true;
 	#defaults_applied = false;    // point/line/area の初期値は初回描画時のみ設定値から反映する
+	#avg_mode       = 'none';     // 'none' | 'population' | 'time'
 
 	onStop() {
 		this.#disposeChart();
@@ -83,6 +86,11 @@ class CWidgetOverlayRadarChart extends CWidget {
 		// 実際にチャートへ描画するホスト（凡例で非表示にされていないもの）
 		const chart_hosts = candidates.filter(h => !this.#hidden_hosts.has(h.hostid));
 
+		// 平均値ポリゴン（集団平均・集団時間平均）は凡例のホスト非表示に関わらず、
+		// 常に候補ホスト全体（candidates）から算定する。凡例チップは作らないため candidates には含めない。
+		const avg_host    = this.#buildAvgHost(candidates, indicators.length);
+		const render_hosts = avg_host ? [...chart_hosts, avg_host] : chart_hosts;
+
 		this.#disposeChart();
 		this._body.innerHTML = '';
 
@@ -122,8 +130,34 @@ class CWidgetOverlayRadarChart extends CWidget {
 		this.#chart.getZr().on('mouseout', () => { hovered_axis = -1; });
 
 		this.#chart.setOption(
-			this.#buildOption(chart_hosts, host_color, indicators, style, () => hovered_axis)
+			this.#buildOption(render_hosts, host_color, indicators, style, () => hovered_axis)
 		);
+	}
+
+	// 候補ホスト群（candidates）から平均値ポリゴン用の疑似ホストを構築する。
+	// 集団平均: 各ホストの最新値（values）をそのまま平均。
+	// 集団時間平均: 各ホストの期間平均（time_avg_values、サーバー側で算出済み）を平均。
+	// いずれもホスト単位で単純平均（データ件数による重み付けはしない）。
+	#buildAvgHost(candidates, n) {
+		if (this.#avg_mode === 'none' || candidates.length === 0) return null;
+
+		const key = this.#avg_mode === 'population' ? 'values' : 'time_avg_values';
+		const values = [];
+		for (let i = 0; i < n; i++) {
+			let sum = 0;
+			for (const h of candidates) sum += h[key]?.[i] ?? 0;
+			values.push(sum / candidates.length);
+		}
+
+		return {
+			hostid:      CWidgetOverlayRadarChart.#AVG_HOST_ID,
+			name:        this.#avg_mode === 'population' ? t('Population average') : t('Time average'),
+			values,
+			clocks:      values.map(() => 0),
+			no_data_indices: [],
+			is_avg:      true,
+			show_period: this.#avg_mode === 'time',  // 集団平均は最新値ベースのため期間表示は不要
+		};
 	}
 
 	#buildToolbar(chart_hosts) {
@@ -154,7 +188,35 @@ class CWidgetOverlayRadarChart extends CWidget {
 		objects.appendChild(this.#buildObjectToggle(t('Area'),  this.#show_area,  (v) => { this.#show_area  = v; this.#render(); }));
 		tb.appendChild(objects);
 
+		tb.appendChild(this.#buildAvgSelect());
+
 		return tb;
+	}
+
+	// 集団平均・集団時間平均の表示切り替えプルダウン（非表示/集団平均/時間平均）
+	#buildAvgSelect() {
+		const select = document.createElement('select');
+		select.className = 'orc-avg-select';
+
+		const options = [
+			['none',       t('Average: hidden')],
+			['population', t('Population average')],
+			['time',       t('Time average')],
+		];
+		for (const [value, label] of options) {
+			const opt = document.createElement('option');
+			opt.value       = value;
+			opt.textContent = label;
+			opt.selected    = value === this.#avg_mode;
+			select.appendChild(opt);
+		}
+
+		select.addEventListener('change', () => {
+			this.#avg_mode = select.value;
+			this.#render();
+		});
+
+		return select;
 	}
 
 	#buildObjectToggle(label, checked, on_change) {
@@ -373,9 +435,10 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 		const {period_from, period_to} = this.#data;
 
-		// 表示中の全ホストで欠損している軸は赤色にする
+		// 表示中の全ホストで欠損している軸は赤色にする（平均値ポリゴンは判定対象外）
+		const real_hosts = chart_hosts.filter(h => !h.is_avg);
 		const axis_no_data = indicators.map((_, i) =>
-			chart_hosts.length > 0 && chart_hosts.every(h => (h.no_data_indices ?? []).includes(i))
+			real_hosts.length > 0 && real_hosts.every(h => (h.no_data_indices ?? []).includes(i))
 		);
 
 		return {
@@ -403,7 +466,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 					let time_str = '';
 					if (clock > 0) {
 						time_str = CWidgetOverlayRadarChart.#escapeHtml(CWidgetOverlayRadarChart.#formatTime(clock));
-					} else if (period_from && period_to) {
+					} else if (period_from && period_to && host.show_period !== false) {
 						time_str = CWidgetOverlayRadarChart.#escapeHtml(
 							CWidgetOverlayRadarChart.#formatTime(period_from)
 							+ ' 〜 '
@@ -440,6 +503,19 @@ class CWidgetOverlayRadarChart extends CWidget {
 				lineStyle:  {width: line_width},
 				symbolSize: point_size,
 				data: chart_hosts.map((host) => {
+					// 平均値ポリゴンは他ホストと区別できるよう、固定色・破線・塗りつぶしなしにする
+					if (host.is_avg) {
+						const avg_color = '#333333';
+						return {
+							value:     host.values,
+							name:      host.name,
+							lineStyle: {color: avg_color, width: Math.max(2, line_width), type: 'dashed'},
+							itemStyle: {color: avg_color},
+							areaStyle: {opacity: 0},
+							symbolSize: this.#show_point ? Math.max(point_size, 6) : 0,
+							z: 10,
+						};
+					}
 					const color = host_color.get(host.hostid);
 					return {
 						value:     host.values,

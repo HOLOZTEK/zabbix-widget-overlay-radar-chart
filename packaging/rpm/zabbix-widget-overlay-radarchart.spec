@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.1.1
+Version:        0.1.2
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -18,6 +18,8 @@ Features:
 - Custom legend with row count control, paging, and filter reset (filter state
   persists across widget auto-refresh)
 - Point/line/area visibility toggles (applies to all hosts uniformly)
+- Population average / period average overlay (dropdown selectable; independent
+  of legend host masking)
 - Flexible host selection: host groups, individual hosts, or host patterns (wildcard)
 - Integration with Tree Navigator / Topology Navigator via host group linkage
 - Latest value only per item (v0.1.x scope)
@@ -93,6 +95,13 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sat Jul 11 2026 claude <noreply> - 0.1.2-0
+- 集団平均・集団期間平均のオーバーレイ表示機能を追加（ツールバーのプルダウンで
+  非表示/集団平均/期間平均を切り替え、既存のホスト別表示に重ねて破線ポリゴンを表示）
+- 集団期間平均は候補ホスト群（凡例の非表示フィルタとは独立）の期間平均を算出：
+  期間2時間未満はHistory、2時間以上はTrend（num重み付け）から算出し、ホスト間で単純平均
+- 凡例でホストを非表示にしても平均値は再計算されず、データセット全体を示し続ける
+
 * Sat Jul 11 2026 claude <noreply> - 0.1.1-0
 - 凡例をカスタムHTML実装に置き換え（行数増減・ページング・フィルタ状態の自動更新間永続化・リセットアイコン）
 - ウィジェット上部に点/線/面の表示切り替えチェックボックスを追加（全ホスト共通）

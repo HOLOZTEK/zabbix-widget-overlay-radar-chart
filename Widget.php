@@ -39,6 +39,12 @@ class Widget extends CWidget {
 					=> _orc('Next page'),
 				'Reset legend filter'
 					=> _orc('Reset legend filter'),
+				'Average: hidden'
+					=> _orc('Average: hidden'),
+				'Population average'
+					=> _orc('Population average'),
+				'Time average'
+					=> _orc('Time average'),
 			]
 		];
 	}

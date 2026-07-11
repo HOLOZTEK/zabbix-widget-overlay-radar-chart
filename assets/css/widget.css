@@ -71,6 +71,12 @@
 	margin: 0;
 }
 
+.orc-avg-select {
+	margin-left: 10px;
+	font-size: 12px;
+	max-width: 140px;
+}
+
 .orc-chart {
 	flex: 1;
 	min-height: 0;
