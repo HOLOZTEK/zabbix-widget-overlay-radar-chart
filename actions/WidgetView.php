@@ -7,6 +7,7 @@ use CControllerDashboardWidgetView;
 use CControllerResponseData;
 
 use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
+use Modules\OverlayRadarChart\Includes\WidgetForm;
 
 class WidgetView extends CControllerDashboardWidgetView {
 
@@ -15,13 +16,64 @@ class WidgetView extends CControllerDashboardWidgetView {
 	}
 
 	protected function doAction(): void {
-		$fields        = $this->fields_values;
+		$fields      = $this->fields_values;
+		$role        = (int) ($fields['role'] ?? WidgetForm::ROLE_STACKED);
+		$widget_name = $this->getInput('name', $this->widget->getDefaultName());
+
+		if ($role === WidgetForm::ROLE_CROSS_SECTION) {
+			$this->doActionCrossSection($fields, $widget_name);
+			return;
+		}
+
+		$this->doActionStacked($fields, $widget_name);
+	}
+
+	// 断面（Cross section）ロール: API呼び出しは一切行わず、参照元（積層）ウィジェットが
+	// ブロードキャストしたスナップショットをそのまま自身の grid_columns/grid_rows と併せて返す。
+	private function doActionCrossSection(array $fields, string $widget_name): void {
+		$source = $fields['source_ref'] ?? null;
+
+		if (empty($source)) {
+			$this->setResponse(new CControllerResponseData([
+				'name'  => $widget_name,
+				'error' => _orc('Select a source (Stacked) widget.'),
+				'user'  => ['debug_mode' => $this->getDebugMode()],
+			]));
+			return;
+		}
+
+		if (!is_array($source) || !array_key_exists('hosts', $source)) {
+			$this->setResponse(new CControllerResponseData([
+				'name'  => $widget_name,
+				'error' => _orc('Waiting for data from the source widget.'),
+				'user'  => ['debug_mode' => $this->getDebugMode()],
+			]));
+			return;
+		}
+
+		$grid_columns = max(1, (int) ($fields['grid_columns'] ?? 3));
+		$grid_rows    = max(1, (int) ($fields['grid_rows']    ?? 2));
+
+		// array union（+）は左辺のキーを優先するため、$source に含まれる role（積層側が
+		// 'stacked' として送信済み）を上書きできない。明示的な代入で確実に上書きする。
+		$chart_data                 = $source;
+		$chart_data['role']         = 'cross_section';
+		$chart_data['grid_columns'] = $grid_columns;
+		$chart_data['grid_rows']    = $grid_rows;
+
+		$this->setResponse(new CControllerResponseData([
+			'name'       => $widget_name,
+			'chart_data' => $chart_data,
+			'user' => ['debug_mode' => $this->getDebugMode()],
+		]));
+	}
+
+	// 積層（Stacked）ロール: 既存の全ホスト・全アイテムのAPI取得ロジック（v0.2.0から変更なし）。
+	private function doActionStacked(array $fields, string $widget_name): void {
 		$groupids_raw  = array_values(array_filter(array_map('intval', (array) ($fields['groupids']      ?? []))));
 		$hostids       = array_values(array_filter(array_map('intval', (array) ($fields['hostids']       ?? []))));
 		$host_patterns = array_values(array_filter((array) ($fields['host_patterns'] ?? [])));
 		$items_cfg     = (array) ($fields['items'] ?? []);
-		$grid_columns  = max(1, (int) ($fields['grid_columns'] ?? 3));
-		$grid_rows     = max(1, (int) ($fields['grid_rows'] ?? 2));
 
 		$style = [
 			'line_width'       => max(1, (int) ($fields['line_width']       ?? 2)),
@@ -42,7 +94,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$period_from = (int) ($time_period['from_ts'] ?? strtotime('-1 hour'));
 		$period_to   = (int) ($time_period['to_ts']   ?? time());
 
-		$widget_name = $this->getInput('name', $this->widget->getDefaultName());
+		// ローカル断面プレビュー（積層ウィジェット自身のツールバートグル）用。断面ロール側の
+		// grid_columns/grid_rows とは別インスタンスの独立した設定値。
+		$grid_columns = max(1, (int) ($fields['grid_columns'] ?? 3));
+		$grid_rows    = max(1, (int) ($fields['grid_rows']    ?? 2));
 
 		// アイテム設定（itemid が設定済みのもののみ）
 		$items_cfg = array_values(array_filter($items_cfg, fn($i) => (int) ($i['itemid'] ?? 0) > 0));
@@ -287,6 +342,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$this->setResponse(new CControllerResponseData([
 			'name'       => $widget_name,
 			'chart_data' => [
+				'role'         => 'stacked',
 				'hosts'        => $chart_hosts,
 				'indicators'   => $indicators,
 				'period_from'  => $period_from,

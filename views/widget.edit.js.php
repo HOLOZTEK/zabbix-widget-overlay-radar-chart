@@ -1,18 +1,27 @@
-<?php declare(strict_types = 0); ?>
+<?php declare(strict_types = 0);
+
+use Modules\OverlayRadarChart\Includes\WidgetForm;
+
+?>
 
 window.widget_overlay_radarchart_form = new class {
 
 	#form;
+	#role;
 	#list_items;
 	#item_index;
 
 	init() {
 		this.#form       = document.getElementById('widget-dialogue-form');
+		this.#role       = document.getElementById('role');
 		this.#list_items = document.getElementById('list_items');
 
 		for (const cp of this.#form.querySelectorAll('.color-picker input')) {
 			$(cp).colorpicker({appendTo: '.overlay-dialogue-body', use_default: false});
 		}
+
+		this.#role.addEventListener('change', () => this.#updateForm());
+		this.#updateForm();
 
 		// host_patterns フィールドで * や Server* 等を直接タグとして入力できるよう addNew を有効化する。
 		// zbx_formatDomId('host_patterns[]') = 'host_patterns_' なので、セレクターは #host_patterns_。
@@ -46,6 +55,32 @@ window.widget_overlay_radarchart_form = new class {
 
 		this.#list_items.addEventListener('click', (e) => this.#processAction(e));
 		this.#updateButtons();
+	}
+
+	// role（Stacked/Cross section）に応じてフォーム行の表示・入力可否を切り替える。
+	// 非表示行の入力は disabled にして送信対象から除外する（コアのclockウィジェットと同じ方式）。
+	#updateForm() {
+		const is_cross_section = this.#role.value == <?= WidgetForm::ROLE_CROSS_SECTION ?>;
+
+		this.#setRowsVisible('.js-row-stacked-only', !is_cross_section);
+		this.#setRowsVisible('.js-row-cross-section-only', is_cross_section);
+	}
+
+	#setRowsVisible(selector, visible) {
+		for (const row of this.#form.querySelectorAll(selector)) {
+			row.style.display = visible ? '' : 'none';
+
+			for (const field of row.querySelectorAll('input, select, textarea, button')) {
+				field.disabled = !visible;
+			}
+		}
+
+		for (const id of ['groupids', 'hostids', 'host_patterns', 'source_ref']) {
+			const $ms = jQuery(`#${id}_`);
+			if ($ms.length && $ms.closest(selector).length) {
+				$ms.multiSelect(visible ? 'enable' : 'disable');
+			}
+		}
 	}
 
 	// sort_order[items][] を持つ行だけをアイテム行として返す（Addボタン行を除外）
@@ -87,12 +122,25 @@ window.widget_overlay_radarchart_form = new class {
 				popup.addEventListener('dialogue.submit', (e) => this.#updateItems(e));
 				break;
 
-			case 'remove':
-				target.closest('tr').remove();
+			case 'remove': {
+				const row     = target.closest('tr');
+				const old_idx = row.querySelector('[name="sort_order[items][]"]')?.value;
+				row.remove();
+
+				// #updateItems() が編集直後に items[N][...] を行の外（<form> 直下）へ
+				// 一時的に追加していることがあるため、行を消すだけでは孤児フィールドが残る。
+				// 明示的に旧インデックスのフィールドをフォーム全体から掃除する。
+				if (old_idx !== undefined) {
+					for (const input of this.#form.querySelectorAll(`[name^="items[${old_idx}]["]`)) {
+						input.remove();
+					}
+				}
+
 				this.#renumber();
 				this.#updateButtons();
 				ZABBIX.Dashboard.reloadWidgetProperties();
 				break;
+			}
 		}
 	}
 
@@ -118,16 +166,33 @@ window.widget_overlay_radarchart_form = new class {
 		ZABBIX.Dashboard.reloadWidgetProperties();
 	}
 
+	// items[N][...] の隠しフィールドは、サーバー再描画直後は行(<tr>)内に埋め込まれているが、
+	// 追加・編集操作の直後は #updateItems() により <form> 直下へ一時的に緩く追加される
+	// （dialog reload が完了するまでの過渡状態）。そのため行内だけでなくフォーム全体を
+	// 旧インデックスで検索してリネームする必要がある。複数行が同時に入れ替わる場合の
+	// 名前衝突（例: 行Aが旧#0→新#1、行Bが旧#1→新#0のとき単純に上書きすると衝突する）を
+	// 避けるため、一時名前空間を経由する2段階リネームにする。
 	#renumber() {
-		let idx = 0;
-		for (const row of this.#list_items.querySelectorAll('tbody tr')) {
+		const rows = [...this.#list_items.querySelectorAll('tbody tr')]
+			.filter(row => row.querySelector('[name="sort_order[items][]"]'));
+
+		const moves = rows.map((row, idx) => {
 			const sort_input = row.querySelector('[name="sort_order[items][]"]');
-			if (!sort_input) continue;
+			const old_idx = sort_input.value;
 			sort_input.value = idx;
-			for (const input of row.querySelectorAll('[name^="items["]')) {
-				input.name = input.name.replace(/^items\[\d+\]/, `items[${idx}]`);
+			return {old_idx, idx};
+		});
+
+		for (const {old_idx, idx} of moves) {
+			if (old_idx === String(idx)) continue;
+			for (const input of this.#form.querySelectorAll(`[name^="items[${old_idx}]["]`)) {
+				input.name = input.name.replace(/^items\[\d+\]/, `items[tmp${idx}]`);
 			}
-			idx++;
+		}
+		for (const {idx} of moves) {
+			for (const input of this.#form.querySelectorAll(`[name^="items[tmp${idx}]["]`)) {
+				input.name = input.name.replace(/^items\[tmp\d+\]/, `items[${idx}]`);
+			}
 		}
 	}
 

@@ -46,6 +46,34 @@
 	color: #1f93ff !important;
 }
 
+.orc-mode-toggle {
+	display: flex;
+	align-items: center;
+	margin-left: 10px;
+	border: 1px solid #ccd5d9;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.orc-mode-toggle button {
+	border: none;
+	background: none;
+	padding: 2px 8px;
+	font-size: 11px;
+	line-height: 16px;
+	cursor: pointer;
+	color: #555;
+}
+
+.orc-mode-toggle button + button {
+	border-left: 1px solid #ccd5d9;
+}
+
+.orc-mode-toggle button.orc-toggle-active {
+	background: #1f93ff;
+	color: #fff !important;
+}
+
 .orc-host-count {
 	color: #777;
 	font-size: 11px;
@@ -168,34 +196,6 @@
 	flex-shrink: 0;
 }
 
-.orc-mode-toggle {
-	display: flex;
-	align-items: center;
-	margin-left: 10px;
-	border: 1px solid #ccd5d9;
-	border-radius: 3px;
-	overflow: hidden;
-}
-
-.orc-mode-toggle button {
-	border: none;
-	background: none;
-	padding: 2px 8px;
-	font-size: 11px;
-	line-height: 16px;
-	cursor: pointer;
-	color: #555;
-}
-
-.orc-mode-toggle button + button {
-	border-left: 1px solid #ccd5d9;
-}
-
-.orc-mode-toggle button.orc-toggle-active {
-	background: #1f93ff;
-	color: #fff !important;
-}
-
 .orc-grid {
 	display: grid;
 	gap: 4px;
@@ -211,6 +211,11 @@
 	overflow: hidden;
 	background: #fff;
 	min-height: 0;
+}
+
+.orc-cell.is-masked {
+	opacity: 0.4;
+	filter: grayscale(1);
 }
 
 .orc-paging {

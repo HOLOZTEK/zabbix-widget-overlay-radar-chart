@@ -6,19 +6,31 @@
  */
 
 use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
+use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceView;
 
 (new CWidgetFormView($data))
 	->addField(
-		new CWidgetFieldMultiSelectGroupView($data['fields']['groupids'])
+		new CWidgetFieldSelectView($data['fields']['role'])
 	)
 	->addField(
-		new CWidgetFieldMultiSelectHostView($data['fields']['hostids'])
+		(new CWidgetFieldMultiSelectBroadcastSourceView($data['fields']['source_ref']))
+			->addRowClass('js-row-cross-section-only')
 	)
 	->addField(
-		new CWidgetFieldPatternSelectHostView($data['fields']['host_patterns'])
+		(new CWidgetFieldMultiSelectGroupView($data['fields']['groupids']))
+			->addRowClass('js-row-stacked-only')
 	)
 	->addField(
-		new CWidgetFieldItemsView($data['fields']['items'])
+		(new CWidgetFieldMultiSelectHostView($data['fields']['hostids']))
+			->addRowClass('js-row-stacked-only')
+	)
+	->addField(
+		(new CWidgetFieldPatternSelectHostView($data['fields']['host_patterns']))
+			->addRowClass('js-row-stacked-only')
+	)
+	->addField(
+		(new CWidgetFieldItemsView($data['fields']['items']))
+			->addRowClass('js-row-stacked-only')
 	)
 	->addItem([
 		new CLabel(_orc('Grid')),
@@ -32,8 +44,8 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 		)
 	])
 	->addItem([
-		new CLabel(_orc('Style')),
-		new CFormField(
+		(new CLabel(_orc('Style')))->addClass('js-row-stacked-only'),
+		(new CFormField(
 			(new CDiv([
 				(new CDiv([
 					(new CTag('span', true, _orc('Line width')))->addClass('orc-style-label'),
@@ -69,11 +81,11 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 						->setLabel(_orc('Area')),
 				]))->addClass('orc-style-row'),
 			]))->addClass('orc-style-block')
-		)
+		))->addClass('js-row-stacked-only')
 	])
 	->addItem([
-		new CLabel(_orc('Average style')),
-		new CFormField(
+		(new CLabel(_orc('Average style')))->addClass('js-row-stacked-only'),
+		(new CFormField(
 			(new CDiv([
 				(new CDiv([
 					(new CTag('span', true, _orc('Color')))->addClass('orc-style-label'),
@@ -89,10 +101,11 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 					(new CWidgetFieldSelectView($data['fields']['avg_line_style']))->getView(),
 				]))->addClass('orc-style-row'),
 			]))->addClass('orc-style-block')
-		)
+		))->addClass('js-row-stacked-only')
 	])
 	->addField(
-		new CWidgetFieldTimePeriodView($data['fields']['time_period'])
+		(new CWidgetFieldTimePeriodView($data['fields']['time_period']))
+			->addRowClass('js-row-stacked-only')
 	)
 	->includeJsFile('widget.edit.js.php')
 	->addJavaScript('widget_overlay_radarchart_form.init();')

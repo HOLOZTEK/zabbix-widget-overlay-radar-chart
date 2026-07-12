@@ -168,3 +168,15 @@ msgstr "編集"
 
 msgid "Remove"
 msgstr "削除"
+
+msgid "Role"
+msgstr "役割"
+
+msgid "Data source widget"
+msgstr "参照元ウィジェット"
+
+msgid "Select a source (Stacked) widget."
+msgstr "参照元となる積層ウィジェットを指定してください。"
+
+msgid "Waiting for data from the source widget."
+msgstr "参照元ウィジェットからのデータを待機しています。"

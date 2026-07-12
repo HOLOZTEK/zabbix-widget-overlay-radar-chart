@@ -14,9 +14,9 @@ class CWidgetOverlayRadarChart extends CWidget {
 	static #AVG_HOST_ID = '__avg__';  // 平均値ポリゴンの疑似ホストID（凡例には出さない）
 
 	#chart          = null;
-	#grid_charts    = [];         // 断面モードで生成する複数の ECharts インスタンス
-	#display_mode   = 'overlay';  // 'overlay'（積層） | 'grid'（断面）
-	#page           = 0;          // 断面モードのページング状態
+	#grid_charts    = [];         // 断面（受信）ロール・積層のローカルグリッドプレビューで生成する複数の ECharts インスタンス
+	#page           = 0;          // 断面（受信）ロール・積層のローカルグリッドプレビュー共通のページング状態
+	#display_mode   = 'overlay';  // 積層ロール専用のローカル表示切替。'overlay'（積層）| 'grid'（断面プレビュー）
 	#data           = null;
 	#hide_empty     = false;
 	#hidden_hosts   = new Set();  // 凡例クリックで非表示にしたホストの hostid
@@ -74,23 +74,33 @@ class CWidgetOverlayRadarChart extends CWidget {
 	// マウス座標からレーダー中心への角度で最近傍軸インデックスを特定するトラッカーを
 	// 指定チャートに取り付ける（積層の単一チャート・断面の各グリッドセルの両方で共用）。
 	// ECharts レーダーチャートは tooltip trigger:'item' が頂点/線の直上でのみ発火するため。
-	// startAngle=90（デフォルト）+ 時計回り → 軸 i の画面角 = -π/2 + i*2π/n
-	#attachAxisTracker(chart, n, center_y_frac = 0.50) {
+	//
+	// 以前は中心座標(cx,cy)・軸角度ともに自前で推測していたが、コンテナのアスペクト比や
+	// タイトル有無によって ECharts が実際に描画する中心と一致しない場合があり、軸の取り違え
+	// （ツールチップの値が別の軸のものになる）が発生していた。ECharts の RadarCoordinateSystem
+	// が内部で保持する実際の cx/cy と各軸の angle（radar.coordinateSystem.getIndicatorAxes()）
+	// をそのまま使い、pointToData() と同じ角度規約（画面Y反転）で最近傍軸を求めることで、
+	// 描画結果と完全に一致させる。
+	#attachAxisTracker(chart) {
 		let hovered_axis = -1;
 
 		chart.getZr().on('mousemove', (e) => {
-			if (n === 0) return;
-			const cx    = chart.getWidth()  * 0.50;
-			const cy    = chart.getHeight() * center_y_frac;
-			const angle = Math.atan2(e.offsetY - cy, e.offsetX - cx);
+			const coord = chart.getModel().getComponent('radar')?.coordinateSystem;
+			const axes  = coord?.getIndicatorAxes?.() ?? [];
+			if (!coord || axes.length === 0) { hovered_axis = -1; return; }
+
+			const dx = e.offsetX - coord.cx;
+			const dy = e.offsetY - coord.cy;
+			if (dx === 0 && dy === 0) { hovered_axis = -1; return; }
+
+			const angle = Math.atan2(-dy, dx);
 			let minDist = Infinity;
-			let nearest = 0;
-			for (let i = 0; i < n; i++) {
-				const a = -Math.PI / 2 + i * 2 * Math.PI / n;
-				let d = Math.abs(angle - a);
+			let nearest = -1;
+			axes.forEach((axis, i) => {
+				let d = Math.abs(angle - axis.angle);
 				if (d > Math.PI) d = 2 * Math.PI - d;
 				if (d < minDist) { minDist = d; nearest = i; }
-			}
+			});
 			hovered_axis = nearest;
 		});
 
@@ -110,9 +120,20 @@ class CWidgetOverlayRadarChart extends CWidget {
 		return {width: w, height: h};
 	}
 
+	// role により積層（送信元）/断面（受信専用）の描画先を振り分けるエントリーポイント。
 	#render() {
 		if (!this.#data) return;
 
+		if (this.#data.role === 'cross_section') {
+			this.#renderReceiver();
+			return;
+		}
+
+		this.#renderStacked();
+	}
+
+	// ─── 積層（Stacked）ロール ─────────────────────────────────────
+	#renderStacked() {
 		const {hosts, indicators} = this.#data;
 		const style = this.#data.style ?? {};
 
@@ -123,12 +144,11 @@ class CWidgetOverlayRadarChart extends CWidget {
 			: hosts;
 
 		// 色はホストごとに固定（凡例での表示/非表示切り替えで他ホストの色が変わらないようにする）。
-		// 積層・断面の両モードで同一の Map を使い、同じホストは常に同じ色になるようにする。
 		const host_color = new Map(candidates.map((h, i) =>
 			[h.hostid, CWidgetOverlayRadarChart.#PALETTE[i % CWidgetOverlayRadarChart.#PALETTE.length]]
 		));
 
-		// 平均値ポリゴン（集団平均・集団時間平均）は凡例のホスト非表示・断面/積層に関わらず、
+		// 平均値ポリゴン（集団平均・集団時間平均）は凡例のホスト非表示に関わらず、
 		// 常に候補ホスト全体（candidates）から算定した単一の値を使う。
 		const avg_host = this.#buildAvgHost(candidates, indicators.length);
 
@@ -136,11 +156,21 @@ class CWidgetOverlayRadarChart extends CWidget {
 		this._body.innerHTML = '';
 
 		if (this.#display_mode === 'grid') {
-			this.#renderGrid(candidates, avg_host, host_color, indicators, style);
-			return;
+			this.#renderStackedGrid(candidates, avg_host, host_color, indicators, style);
+		}
+		else {
+			this.#renderStackedOverlay(candidates, avg_host, host_color, indicators, style);
 		}
 
-		// ─── 積層モード ──────────────────────────────────────────────
+		// 断面（受信）ウィジェットへ現在の表示状態一式をそのまま伝播する。ローカルの表示モード
+		// （積層プレビュー内のトグル）に関わらず常時ブロードキャストする。状態変化（凡例クリック・
+		// 点/線/面トグル・平均モード変更・全欠損トグル・データ再取得）のたびに #render() が呼ばれる
+		// ため、フック箇所はここ1箇所で全条件を満たす。
+		this.#broadcastState(candidates, host_color, avg_host, indicators, style);
+	}
+
+	// 積層モードの本来の描画（単一チャート重ね合わせ＋カスタム凡例）。
+	#renderStackedOverlay(candidates, avg_host, host_color, indicators, style) {
 		// 実際にチャートへ描画するホスト（凡例で非表示にされていないもの）
 		const chart_hosts = candidates.filter(h => !this.#hidden_hosts.has(h.hostid));
 		const render_hosts = avg_host ? [...chart_hosts, avg_host] : chart_hosts;
@@ -155,19 +185,20 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 		this.#chart = echarts.init(chart_div);
 
-		const getAxis = this.#attachAxisTracker(this.#chart, indicators.length);
+		const getAxis = this.#attachAxisTracker(this.#chart);
 
 		this.#chart.setOption(
 			this.#buildOption(render_hosts, host_color, indicators, style, getAxis)
 		);
 	}
 
-	// ─── 断面モード ────────────────────────────────────────────────────
+	// 積層ウィジェット自身のローカル断面プレビュー（v0.2.0の断面モードを復元）。
 	// zabbix-widget-radar-chart と同一のグリッド・ページング仕様で、候補ホストごとに
 	// 個別の ECharts インスタンスを生成する。凡例フィルタ（#hidden_hosts）は適用せず、
-	// candidates 全件を対象にする。
-	#renderGrid(candidates, avg_host, host_color, indicators, style) {
-		const {grid_columns, grid_rows} = this.#data;
+	// candidates 全件を対象にする（このプレビューには凡例UI自体が無いため）。
+	#renderStackedGrid(candidates, avg_host, host_color, indicators, style) {
+		const grid_columns = this.#data.grid_columns ?? 3;
+		const grid_rows    = this.#data.grid_rows    ?? 2;
 		const per_page = Math.max(1, grid_columns * grid_rows);
 		const pages    = Math.max(1, Math.ceil(candidates.length / per_page));
 
@@ -204,7 +235,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 			const chart = echarts.init(chart_div, null, cell_size);
 			this.#grid_charts.push(chart);
 
-			const getAxis = this.#attachAxisTracker(chart, indicators.length, 0.56);
+			const getAxis = this.#attachAxisTracker(chart);
 
 			// 平均値ポリゴンは全チャートに同一の値を重ねる（ホストごとの再計算はしない）
 			const cell_hosts = avg_host ? [host, avg_host] : [host];
@@ -213,6 +244,119 @@ class CWidgetOverlayRadarChart extends CWidget {
 				this.#buildOption(cell_hosts, host_color, indicators, style, getAxis, host.name)
 			);
 		});
+	}
+
+	// 積層の現在の表示状態（トグル適用後の実効値）を orc_snapshot 型としてブロードキャストする。
+	// 断面（受信）側は独自の表示トグルを持たないため、この実効値をそのまま #buildOption() に渡す。
+	#broadcastState(candidates, host_color, avg_host, indicators, style) {
+		this.broadcast({
+			orc_snapshot: {
+				role: 'stacked',
+				hosts: candidates.map(h => ({
+					hostid:          h.hostid,
+					name:            h.name,
+					color:           host_color.get(h.hostid),
+					masked:          this.#hidden_hosts.has(h.hostid),
+					values:          h.values,
+					clocks:          h.clocks,
+					no_data_indices: h.no_data_indices,
+					time_avg_values: h.time_avg_values,
+				})),
+				indicators,
+				avg_host,
+				style: {
+					line_width:       this.#show_line  ? (style.line_width       ?? 2)  : 0,
+					point_size:       this.#show_point ? (style.point_size       ?? 4)  : 0,
+					fill_opacity:     this.#show_area  ? (style.fill_opacity     ?? 25) : 0,
+					chart_color:      style.chart_color      ?? 'b0c4de',
+					chart_line_width: style.chart_line_width ?? 1,
+					avg_color:        style.avg_color        ?? '666699',
+					avg_line_width:   this.#show_line  ? (style.avg_line_width   ?? 2) : 0,
+					avg_point_size:   this.#show_point ? (style.avg_point_size   ?? 3) : 0,
+					avg_line_style:   style.avg_line_style   ?? 1,
+				},
+				period_from: this.#data.period_from,
+				period_to:   this.#data.period_to,
+			}
+		});
+	}
+
+	// ─── 断面（Cross section・受信専用）ロール ─────────────────────
+	// zabbix-widget-radar-chart と同一のグリッド・ページング仕様で、受信した各ホストごとに
+	// 個別の ECharts インスタンスを生成する。積層側の凡例フィルタは適用せず全ホストを描画し、
+	// masked なホストのみセルを CSS でグレーアウトする（除外はしない）。
+	#renderReceiver() {
+		const {hosts, indicators, avg_host, style, grid_columns, grid_rows} = this.#data;
+
+		// 色は積層側の割り当てをそのまま使う（受信側で独自にパレットを割り当てない）。
+		const host_color = new Map(hosts.map(h => [h.hostid, h.color]));
+
+		this.#disposeCharts();
+		this._body.innerHTML = '';
+
+		const per_page = Math.max(1, grid_columns * grid_rows);
+		const pages    = Math.max(1, Math.ceil(hosts.length / per_page));
+
+		if (this.#page >= pages) this.#page = Math.max(0, pages - 1);
+		if (this.#page < 0) this.#page = 0;
+
+		const page_hosts = hosts.slice(this.#page * per_page, (this.#page + 1) * per_page);
+
+		this._body.appendChild(
+			this.#buildReceiverToolbar(hosts.length, pages > 1 ? {page: this.#page, pages} : null)
+		);
+
+		const count    = page_hosts.length;
+		const eff_cols = count <= 1 ? 1 : Math.min(count, grid_columns);
+		const eff_rows = count <= 1 ? 1 : Math.ceil(count / eff_cols);
+
+		const grid = document.createElement('div');
+		grid.className = 'orc-grid';
+		grid.style.gridTemplateColumns = `repeat(${eff_cols}, 1fr)`;
+		grid.style.gridTemplateRows    = `repeat(${eff_rows}, 1fr)`;
+		this._body.appendChild(grid);
+
+		const cell_size = this.#computeCellSize(eff_cols, eff_rows);
+
+		page_hosts.forEach((host) => {
+			const cell = document.createElement('div');
+			cell.className = 'orc-cell' + (host.masked ? ' is-masked' : '');
+			grid.appendChild(cell);
+
+			const chart_div = document.createElement('div');
+			chart_div.style.cssText = 'width:100%;height:100%;';
+			cell.appendChild(chart_div);
+
+			const chart = echarts.init(chart_div, null, cell_size);
+			this.#grid_charts.push(chart);
+
+			const getAxis = this.#attachAxisTracker(chart);
+
+			// 平均値ポリゴンは全チャートに同一の値を重ねる（積層側で算定済みのものをそのまま使う）
+			const cell_hosts = avg_host ? [host, avg_host] : [host];
+
+			chart.setOption(
+				this.#buildOption(cell_hosts, host_color, indicators, style, getAxis, host.name)
+			);
+		});
+	}
+
+	// 断面（受信）専用の簡略ツールバー。積層側の状態をそのまま反映するのみで、点/線/面トグル・
+	// 平均オーバーレイ選択・全欠損非表示トグルなど独自の操作UIは持たない。
+	#buildReceiverToolbar(host_count, grid_paging) {
+		const tb = document.createElement('div');
+		tb.className = 'orc-toolbar';
+
+		const info = document.createElement('span');
+		info.className = 'orc-host-count';
+		info.textContent = `${host_count} ${t('hosts')}`;
+		tb.appendChild(info);
+
+		if (grid_paging) {
+			tb.appendChild(this.#buildPaging(grid_paging));
+		}
+
+		return tb;
 	}
 
 	// 候補ホスト群（candidates）から平均値ポリゴン用の疑似ホストを構築する。
@@ -241,8 +385,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 		};
 	}
 
-	// host_count: ツールバーに表示するホスト数（積層=凡例フィルタ後、断面=候補全体）。
-	// grid_paging: 断面モードでページが複数あるときのみ {page, pages} を渡す（積層では null）。
+	// host_count: ツールバーに表示するホスト数（積層プレビュー=凡例フィルタ後、断面プレビュー=候補全体）。
+	// grid_paging: ローカル断面プレビューでページが複数あるときのみ {page, pages} を渡す（積層表示では null）。
 	#buildToolbar(host_count, grid_paging) {
 		const tb = document.createElement('div');
 		tb.className = 'orc-toolbar';
@@ -283,8 +427,10 @@ class CWidgetOverlayRadarChart extends CWidget {
 		return tb;
 	}
 
-	// 積層/断面 切り替えスイッチ。状態は #hidden_hosts 等と同じくランタイムのみで保持し、
-	// ダッシュボードリロードで初期値（積層）に戻る（永続設定フィールドにはしない）。
+	// 積層ウィジェット自身のローカル表示切替（積層プレビュー/断面プレビュー）。ダッシュボードの
+	// Role設定（Stacked/Cross section の永続フィールド）とは別物で、ランタイムのみで保持し
+	// ダッシュボードリロードで初期値（積層プレビュー）に戻る。断面ロールの受信専用ウィジェットには
+	// このトグルは出さない（#buildReceiverToolbar 側で構築するため）。
 	#buildModeToggle() {
 		const wrap = document.createElement('div');
 		wrap.className = 'orc-mode-toggle';

@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.2.0
+Version:        0.3.0
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -15,9 +15,11 @@ outliers and deviations from the norm at a glance.
 
 Features:
 - Overlays multiple hosts' radar charts onto a single chart (transparent fill)
-- Stacked / cross-section display mode toggle: switch between the single overlaid
-  chart and a per-host grid of individual radar charts (configurable columns/rows,
-  with paging)
+- Role field (Stacked / Cross section) lets a Stacked instance broadcast its live
+  display state (hosts, colors, masking, style, average overlay) to one or more
+  Cross section instances, which mirror it as a per-host grid of individual radar
+  charts (configurable columns/rows, with paging) without any host/item config of
+  their own
 - Custom legend with row count control, paging, and filter reset (filter state
   persists across widget auto-refresh)
 - Point/line/area visibility toggles (applies to all hosts uniformly)
@@ -60,6 +62,8 @@ install -m 644 ${SRCDIR}/assets/js/echarts.min.js                               
 install -m 644 ${SRCDIR}/assets/js/class.widget.js                                  ${STAGEDIR}/assets/js/
 install -m 644 ${SRCDIR}/includes/CWidgetFieldItems.php                             ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/CWidgetFieldItemsView.php                         ${STAGEDIR}/includes/
+install -m 644 ${SRCDIR}/includes/CWidgetFieldMultiSelectBroadcastSource.php        ${STAGEDIR}/includes/
+install -m 644 ${SRCDIR}/includes/CWidgetFieldMultiSelectBroadcastSourceView.php    ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/helpers.php                                       ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/WidgetForm.php                                    ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
@@ -99,6 +103,29 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sun Jul 12 2026 claude <noreply> - 0.3.0-0
+- 積層（Stacked）／断面（Cross section）を設定画面の「役割」フィールドで選択する構成に変更。
+  v0.2.0のツールバー上ランタイムトグルは廃止し、同一モジュールの2インスタンスを配置してつなぐ
+  構造に変更（例: Tree Navigator → 積層インスタンス → 断面インスタンス）
+- 積層インスタンスは表示状態（対象ホスト・色・凡例マスク状態・点/線/面トグル・平均オーバーレイ・
+  期間）が変化するたびに、新規ブロードキャスト型 orc_snapshot として常時ブロードキャスト
+- 断面インスタンスは新規フィールド「参照元ウィジェット」（source_ref）で積層インスタンスを選択し、
+  受信したスナップショットをそのままミラー表示。断面自身はホスト/アイテム/スタイル等を設定しない
+  （グリッド列数・行数のみ断面自身の設定として保持）
+- 積層側で凡例からマスクしたホストは、断面側では除外せずグレーアウト表示（is-masked）で維持
+- 新規フィールドクラス CWidgetFieldMultiSelectBroadcastSource / ...View を追加（コアの
+  CWidgetFieldMultiSelectOverrideHost と同様、手動選択不可・ブロードキャスト参照のみのUI）
+- 不具合修正: source_ref フィールドの検証ルールがID型チェックを要求しており、ブロードキャスト
+  経由のオブジェクト値を「1以上の数字で指定してください」と誤って拒否していた問題を修正
+  （API_ANY を許容するよう getValidationRules() を修正）
+- 不具合修正: 断面表示のツールチップで、アイテム軸の取り違えにより値・単位が別の軸のものと
+  入れ替わって表示される場合があった問題を修正（自前で推測していた中心座標・軸角度の算出をやめ、
+  ECharts の RadarCoordinateSystem が内部で保持する実際の cx/cy と各軸角度をそのまま使用するよう
+  #attachAxisTracker() を書き直し、ECharts自身のpointToData()と同じ角度規約に統一）
+- 設定画面の項目追加・並べ替え直後に稀に発生し得た、隠しフィールドのインデックスずれ
+  （フォーム直下に一時的に追加される items[N][...] がリネーム対象から漏れる場合があった問題）
+  を修正
+
 * Sun Jul 12 2026 claude <noreply> - 0.2.0-0
 - 積層/断面表示切り替え機能を追加（ツールバーのトグルで、単一チャートへの重ね合わせ表示と、
   ホストごとの個別レーダーチャートをグリッド表示する断面表示を切り替え可能。列数・行数を設定画面

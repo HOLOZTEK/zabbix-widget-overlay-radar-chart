@@ -22,8 +22,18 @@ use Zabbix\Widgets\Fields\{
 
 class WidgetForm extends CWidgetForm {
 
+	public const ROLE_STACKED       = 0;
+	public const ROLE_CROSS_SECTION = 1;
+
 	public const AVG_LINE_STYLE_SOLID  = 0;
 	public const AVG_LINE_STYLE_DASHED = 1;
+
+	private static function roleValues(): array {
+		return [
+			self::ROLE_STACKED       => _orc('Stacked'),
+			self::ROLE_CROSS_SECTION => _orc('Cross section'),
+		];
+	}
 
 	private static function avgLineStyleValues(): array {
 		return [
@@ -34,6 +44,13 @@ class WidgetForm extends CWidgetForm {
 
 	public function addFields(): self {
 		return $this
+			->addField(
+				(new CWidgetFieldSelect('role', _orc('Role'), self::roleValues()))
+					->setDefault(self::ROLE_STACKED)
+			)
+			->addField(
+				new CWidgetFieldMultiSelectBroadcastSource('source_ref', _orc('Data source widget'))
+			)
 			->addField(
 				(new CWidgetFieldMultiSelectGroup('groupids', _('Host groups')))
 					->setMultiple(true)
