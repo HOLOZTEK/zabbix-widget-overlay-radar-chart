@@ -167,3 +167,66 @@
 	border-radius: 50%;
 	flex-shrink: 0;
 }
+
+.orc-mode-toggle {
+	display: flex;
+	align-items: center;
+	margin-left: 10px;
+	border: 1px solid #ccd5d9;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.orc-mode-toggle button {
+	border: none;
+	background: none;
+	padding: 2px 8px;
+	font-size: 11px;
+	line-height: 16px;
+	cursor: pointer;
+	color: #555;
+}
+
+.orc-mode-toggle button + button {
+	border-left: 1px solid #ccd5d9;
+}
+
+.orc-mode-toggle button.orc-toggle-active {
+	background: #1f93ff;
+	color: #fff !important;
+}
+
+.orc-grid {
+	display: grid;
+	gap: 4px;
+	padding: 4px;
+	flex: 1;
+	min-height: 0;
+}
+
+.orc-cell {
+	position: relative;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+	overflow: hidden;
+	background: #fff;
+	min-height: 0;
+}
+
+.orc-paging {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.orc-paging .btn-icon {
+	font-size: 16px;
+	line-height: 16px;
+}
+
+.orc-paging-info {
+	font-size: 11px;
+	color: #777;
+	min-width: 3em;
+	text-align: center;
+}

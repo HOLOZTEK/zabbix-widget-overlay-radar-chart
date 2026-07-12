@@ -20,6 +20,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$hostids       = array_values(array_filter(array_map('intval', (array) ($fields['hostids']       ?? []))));
 		$host_patterns = array_values(array_filter((array) ($fields['host_patterns'] ?? [])));
 		$items_cfg     = (array) ($fields['items'] ?? []);
+		$grid_columns  = max(1, (int) ($fields['grid_columns'] ?? 3));
+		$grid_rows     = max(1, (int) ($fields['grid_rows'] ?? 2));
 
 		$style = [
 			'line_width'       => max(1, (int) ($fields['line_width']       ?? 2)),
@@ -30,6 +32,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'point_default'    => (bool) ($fields['point_default'] ?? 1),
 			'line_default'     => (bool) ($fields['line_default']  ?? 1),
 			'area_default'     => (bool) ($fields['area_default']  ?? 1),
+			'avg_color'        => $fields['avg_color'] ?: '666699',
+			'avg_line_width'   => max(1, (int) ($fields['avg_line_width'] ?? 2)),
+			'avg_point_size'   => max(1, (int) ($fields['avg_point_size'] ?? 3)),
+			'avg_line_style'   => (int) ($fields['avg_line_style'] ?? 1),
 		];
 
 		$time_period = $fields['time_period'] ?? [];
@@ -281,12 +287,14 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$this->setResponse(new CControllerResponseData([
 			'name'       => $widget_name,
 			'chart_data' => [
-				'hosts'       => $chart_hosts,
-				'indicators'  => $indicators,
-				'period_from' => $period_from,
-				'period_to'   => $period_to,
-				'total'       => count($chart_hosts),
-				'style'       => $style,
+				'hosts'        => $chart_hosts,
+				'indicators'   => $indicators,
+				'period_from'  => $period_from,
+				'period_to'    => $period_to,
+				'total'        => count($chart_hosts),
+				'style'        => $style,
+				'grid_columns' => $grid_columns,
+				'grid_rows'    => $grid_rows,
 			],
 			'user' => ['debug_mode' => $this->getDebugMode()],
 		]));

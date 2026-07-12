@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.1.3
+Version:        0.2.0
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -15,11 +15,15 @@ outliers and deviations from the norm at a glance.
 
 Features:
 - Overlays multiple hosts' radar charts onto a single chart (transparent fill)
+- Stacked / cross-section display mode toggle: switch between the single overlaid
+  chart and a per-host grid of individual radar charts (configurable columns/rows,
+  with paging)
 - Custom legend with row count control, paging, and filter reset (filter state
   persists across widget auto-refresh)
 - Point/line/area visibility toggles (applies to all hosts uniformly)
 - Population average / period average overlay (dropdown selectable; independent
-  of legend host masking)
+  of legend host masking), with independently configurable style (color, line
+  width, point size, solid/dashed line) separate from per-host styling
 - Flexible host selection: host groups, individual hosts, or host patterns (wildcard)
 - Integration with Tree Navigator / Topology Navigator via host group linkage
 - Latest value only per item (v0.1.x scope)
@@ -95,6 +99,16 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sun Jul 12 2026 claude <noreply> - 0.2.0-0
+- 積層/断面表示切り替え機能を追加（ツールバーのトグルで、単一チャートへの重ね合わせ表示と、
+  ホストごとの個別レーダーチャートをグリッド表示する断面表示を切り替え可能。列数・行数を設定画面
+  で指定、ホスト数が容量を超える場合はページング）
+- 平均オーバーレイのスタイル（色・線の太さ・点の大きさ・線種（実線/破線））を各ホストのスタイル
+  設定とは独立して設定画面から制御可能に（初期値: 色666699・太さ2・点サイズ3・破線）
+- 断面表示時、平均オーバーレイが実データを覆い隠さないよう描画順を調整（実ホストの値を平均より
+  手前に表示）
+- 設定画面の一部の文言（線種プルダウンの「実線」「破線」）が日本語化されていなかった不具合を修正
+
 * Sun Jul 12 2026 claude <noreply> - 0.1.3-0
 - アイテムのマッチングロジックをキー（key_）基準からアイテム名（name）基準に変更
   （テンプレート・ホストの所属を無視し、アイテム名でのみマッチング）

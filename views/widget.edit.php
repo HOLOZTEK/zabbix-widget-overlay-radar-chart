@@ -21,6 +21,17 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 		new CWidgetFieldItemsView($data['fields']['items'])
 	)
 	->addItem([
+		new CLabel(_orc('Grid')),
+		new CFormField(
+			(new CDiv([
+				(new CNumericBox('grid_columns', $data['fields']['grid_columns']->getValue(), 2)),
+				(new CTag('span', true, _orc('columns ×'))),
+				(new CNumericBox('grid_rows', $data['fields']['grid_rows']->getValue(), 2)),
+				(new CTag('span', true, _orc('rows'))),
+			]))->addClass('orc-style-row')
+		)
+	])
+	->addItem([
 		new CLabel(_orc('Style')),
 		new CFormField(
 			(new CDiv([
@@ -56,6 +67,26 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 					(new CCheckBox('area_default'))
 						->setChecked((bool) $data['fields']['area_default']->getValue())
 						->setLabel(_orc('Area')),
+				]))->addClass('orc-style-row'),
+			]))->addClass('orc-style-block')
+		)
+	])
+	->addItem([
+		new CLabel(_orc('Average style')),
+		new CFormField(
+			(new CDiv([
+				(new CDiv([
+					(new CTag('span', true, _orc('Color')))->addClass('orc-style-label'),
+					(new CColor('avg_color', $data['fields']['avg_color']->getValue())),
+					(new CNumericBox('avg_line_width', $data['fields']['avg_line_width']->getValue(), 2)),
+				]))->addClass('orc-style-row'),
+				(new CDiv([
+					(new CTag('span', true, _orc('Point size')))->addClass('orc-style-label'),
+					(new CNumericBox('avg_point_size', $data['fields']['avg_point_size']->getValue(), 2)),
+				]))->addClass('orc-style-row'),
+				(new CDiv([
+					(new CTag('span', true, _orc('Line style')))->addClass('orc-style-label'),
+					(new CWidgetFieldSelectView($data['fields']['avg_line_style']))->getView(),
 				]))->addClass('orc-style-row'),
 			]))->addClass('orc-style-block')
 		)

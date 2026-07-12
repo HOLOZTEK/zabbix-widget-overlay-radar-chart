@@ -16,10 +16,21 @@ use Zabbix\Widgets\Fields\{
 	CWidgetFieldMultiSelectGroup,
 	CWidgetFieldMultiSelectHost,
 	CWidgetFieldPatternSelectHost,
+	CWidgetFieldSelect,
 	CWidgetFieldTimePeriod
 };
 
 class WidgetForm extends CWidgetForm {
+
+	public const AVG_LINE_STYLE_SOLID  = 0;
+	public const AVG_LINE_STYLE_DASHED = 1;
+
+	private static function avgLineStyleValues(): array {
+		return [
+			self::AVG_LINE_STYLE_SOLID  => _orc('Solid'),
+			self::AVG_LINE_STYLE_DASHED => _orc('Dashed'),
+		];
+	}
 
 	public function addFields(): self {
 		return $this
@@ -40,6 +51,14 @@ class WidgetForm extends CWidgetForm {
 			)
 			->addField(
 				new CWidgetFieldItems()
+			)
+			->addField(
+				(new CWidgetFieldIntegerBox('grid_columns', _('Columns'), 1, 6))
+					->setDefault(3)
+			)
+			->addField(
+				(new CWidgetFieldIntegerBox('grid_rows', _('Rows'), 1, 6))
+					->setDefault(2)
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('line_width', _('Line width'), 1, 10))->setDefault(2)
@@ -64,6 +83,19 @@ class WidgetForm extends CWidgetForm {
 			)
 			->addField(
 				(new CWidgetFieldCheckBox('area_default'))->setDefault(1)
+			)
+			->addField(
+				(new CWidgetFieldColor('avg_color', _('Average color')))->setDefault('666699')
+			)
+			->addField(
+				(new CWidgetFieldIntegerBox('avg_line_width', _('Average line width'), 1, 10))->setDefault(2)
+			)
+			->addField(
+				(new CWidgetFieldIntegerBox('avg_point_size', _('Average point size'), 1, 20))->setDefault(3)
+			)
+			->addField(
+				(new CWidgetFieldSelect('avg_line_style', _('Average line style'), self::avgLineStyleValues()))
+					->setDefault(self::AVG_LINE_STYLE_DASHED)
 			)
 			->addField(
 				(new CWidgetFieldTimePeriod('time_period', _('Time period')))

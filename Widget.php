@@ -45,6 +45,10 @@ class Widget extends CWidget {
 					=> _orc('Population average'),
 				'Time average'
 					=> _orc('Time average'),
+				'Stacked'
+					=> _orc('Stacked'),
+				'Cross section'
+					=> _orc('Cross section'),
 			]
 		];
 	}

@@ -14,6 +14,9 @@ class CWidgetOverlayRadarChart extends CWidget {
 	static #AVG_HOST_ID = '__avg__';  // 平均値ポリゴンの疑似ホストID（凡例には出さない）
 
 	#chart          = null;
+	#grid_charts    = [];         // 断面モードで生成する複数の ECharts インスタンス
+	#display_mode   = 'overlay';  // 'overlay'（積層） | 'grid'（断面）
+	#page           = 0;          // 断面モードのページング状態
 	#data           = null;
 	#hide_empty     = false;
 	#hidden_hosts   = new Set();  // 凡例クリックで非表示にしたホストの hostid
@@ -26,7 +29,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 	#avg_mode       = 'none';     // 'none' | 'population' | 'time'
 
 	onStop() {
-		this.#disposeChart();
+		this.#disposeCharts();
 	}
 
 	onResize() {
@@ -59,11 +62,52 @@ class CWidgetOverlayRadarChart extends CWidget {
 		requestAnimationFrame(() => this.#render());
 	}
 
-	#disposeChart() {
+	#disposeCharts() {
 		if (this.#chart) {
 			this.#chart.dispose();
 			this.#chart = null;
 		}
+		this.#grid_charts.forEach(c => { if (c) c.dispose(); });
+		this.#grid_charts = [];
+	}
+
+	// マウス座標からレーダー中心への角度で最近傍軸インデックスを特定するトラッカーを
+	// 指定チャートに取り付ける（積層の単一チャート・断面の各グリッドセルの両方で共用）。
+	// ECharts レーダーチャートは tooltip trigger:'item' が頂点/線の直上でのみ発火するため。
+	// startAngle=90（デフォルト）+ 時計回り → 軸 i の画面角 = -π/2 + i*2π/n
+	#attachAxisTracker(chart, n, center_y_frac = 0.50) {
+		let hovered_axis = -1;
+
+		chart.getZr().on('mousemove', (e) => {
+			if (n === 0) return;
+			const cx    = chart.getWidth()  * 0.50;
+			const cy    = chart.getHeight() * center_y_frac;
+			const angle = Math.atan2(e.offsetY - cy, e.offsetX - cx);
+			let minDist = Infinity;
+			let nearest = 0;
+			for (let i = 0; i < n; i++) {
+				const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+				let d = Math.abs(angle - a);
+				if (d > Math.PI) d = 2 * Math.PI - d;
+				if (d < minDist) { minDist = d; nearest = i; }
+			}
+			hovered_axis = nearest;
+		});
+
+		chart.getZr().on('mouseout', () => { hovered_axis = -1; });
+
+		return () => hovered_axis;
+	}
+
+	// 断面モードのグリッドセルサイズを算出する（zabbix-widget-radar-chart の #computeCellSize を移植）。
+	#computeCellSize(columns, rows) {
+		const size    = this._getContentsSize();
+		const toolbar = 30;
+		const gap     = 4;
+		const padding = 4;
+		const w = Math.max(40, Math.floor((size.width  - padding * 2 - gap * (columns - 1)) / columns));
+		const h = Math.max(40, Math.floor((size.height - toolbar - padding * 2 - gap * (rows - 1)) / rows));
+		return {width: w, height: h};
 	}
 
 	#render() {
@@ -78,23 +122,30 @@ class CWidgetOverlayRadarChart extends CWidget {
 			? hosts.filter(h => (h.no_data_indices?.length ?? 0) < total_items)
 			: hosts;
 
-		// 色はホストごとに固定（凡例での表示/非表示切り替えで他ホストの色が変わらないようにする）
+		// 色はホストごとに固定（凡例での表示/非表示切り替えで他ホストの色が変わらないようにする）。
+		// 積層・断面の両モードで同一の Map を使い、同じホストは常に同じ色になるようにする。
 		const host_color = new Map(candidates.map((h, i) =>
 			[h.hostid, CWidgetOverlayRadarChart.#PALETTE[i % CWidgetOverlayRadarChart.#PALETTE.length]]
 		));
 
-		// 実際にチャートへ描画するホスト（凡例で非表示にされていないもの）
-		const chart_hosts = candidates.filter(h => !this.#hidden_hosts.has(h.hostid));
+		// 平均値ポリゴン（集団平均・集団時間平均）は凡例のホスト非表示・断面/積層に関わらず、
+		// 常に候補ホスト全体（candidates）から算定した単一の値を使う。
+		const avg_host = this.#buildAvgHost(candidates, indicators.length);
 
-		// 平均値ポリゴン（集団平均・集団時間平均）は凡例のホスト非表示に関わらず、
-		// 常に候補ホスト全体（candidates）から算定する。凡例チップは作らないため candidates には含めない。
-		const avg_host    = this.#buildAvgHost(candidates, indicators.length);
-		const render_hosts = avg_host ? [...chart_hosts, avg_host] : chart_hosts;
-
-		this.#disposeChart();
+		this.#disposeCharts();
 		this._body.innerHTML = '';
 
-		this._body.appendChild(this.#buildToolbar(chart_hosts));
+		if (this.#display_mode === 'grid') {
+			this.#renderGrid(candidates, avg_host, host_color, indicators, style);
+			return;
+		}
+
+		// ─── 積層モード ──────────────────────────────────────────────
+		// 実際にチャートへ描画するホスト（凡例で非表示にされていないもの）
+		const chart_hosts = candidates.filter(h => !this.#hidden_hosts.has(h.hostid));
+		const render_hosts = avg_host ? [...chart_hosts, avg_host] : chart_hosts;
+
+		this._body.appendChild(this.#buildToolbar(chart_hosts.length, null));
 
 		const chart_div = document.createElement('div');
 		chart_div.className = 'orc-chart';
@@ -104,34 +155,64 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 		this.#chart = echarts.init(chart_div);
 
-		// ─── 最近傍軸トラッキング ──────────────────────────────────────
-		// ECharts レーダーチャートは tooltip trigger:'item' が頂点/線の直上でのみ発火するため、
-		// マウス座標からレーダー中心への角度で最近傍軸インデックスを特定する。
-		// startAngle=90（デフォルト）+ 時計回り → 軸 i の画面角 = -π/2 + i*2π/n
-		let hovered_axis = -1;
-
-		this.#chart.getZr().on('mousemove', (e) => {
-			const n = indicators.length;
-			if (n === 0) return;
-			const cx    = this.#chart.getWidth()  * 0.50;
-			const cy    = this.#chart.getHeight() * 0.50;
-			const angle = Math.atan2(e.offsetY - cy, e.offsetX - cx);
-			let minDist = Infinity;
-			let nearest = 0;
-			for (let i = 0; i < n; i++) {
-				const a = -Math.PI / 2 + i * 2 * Math.PI / n;
-				let d = Math.abs(angle - a);
-				if (d > Math.PI) d = 2 * Math.PI - d;
-				if (d < minDist) { minDist = d; nearest = i; }
-			}
-			hovered_axis = nearest;
-		});
-
-		this.#chart.getZr().on('mouseout', () => { hovered_axis = -1; });
+		const getAxis = this.#attachAxisTracker(this.#chart, indicators.length);
 
 		this.#chart.setOption(
-			this.#buildOption(render_hosts, host_color, indicators, style, () => hovered_axis)
+			this.#buildOption(render_hosts, host_color, indicators, style, getAxis)
 		);
+	}
+
+	// ─── 断面モード ────────────────────────────────────────────────────
+	// zabbix-widget-radar-chart と同一のグリッド・ページング仕様で、候補ホストごとに
+	// 個別の ECharts インスタンスを生成する。凡例フィルタ（#hidden_hosts）は適用せず、
+	// candidates 全件を対象にする。
+	#renderGrid(candidates, avg_host, host_color, indicators, style) {
+		const {grid_columns, grid_rows} = this.#data;
+		const per_page = Math.max(1, grid_columns * grid_rows);
+		const pages    = Math.max(1, Math.ceil(candidates.length / per_page));
+
+		if (this.#page >= pages) this.#page = Math.max(0, pages - 1);
+		if (this.#page < 0) this.#page = 0;
+
+		const page_hosts = candidates.slice(this.#page * per_page, (this.#page + 1) * per_page);
+
+		this._body.appendChild(
+			this.#buildToolbar(candidates.length, pages > 1 ? {page: this.#page, pages} : null)
+		);
+
+		const count    = page_hosts.length;
+		const eff_cols = count <= 1 ? 1 : Math.min(count, grid_columns);
+		const eff_rows = count <= 1 ? 1 : Math.ceil(count / eff_cols);
+
+		const grid = document.createElement('div');
+		grid.className = 'orc-grid';
+		grid.style.gridTemplateColumns = `repeat(${eff_cols}, 1fr)`;
+		grid.style.gridTemplateRows    = `repeat(${eff_rows}, 1fr)`;
+		this._body.appendChild(grid);
+
+		const cell_size = this.#computeCellSize(eff_cols, eff_rows);
+
+		page_hosts.forEach((host) => {
+			const cell = document.createElement('div');
+			cell.className = 'orc-cell';
+			grid.appendChild(cell);
+
+			const chart_div = document.createElement('div');
+			chart_div.style.cssText = 'width:100%;height:100%;';
+			cell.appendChild(chart_div);
+
+			const chart = echarts.init(chart_div, null, cell_size);
+			this.#grid_charts.push(chart);
+
+			const getAxis = this.#attachAxisTracker(chart, indicators.length, 0.56);
+
+			// 平均値ポリゴンは全チャートに同一の値を重ねる（ホストごとの再計算はしない）
+			const cell_hosts = avg_host ? [host, avg_host] : [host];
+
+			chart.setOption(
+				this.#buildOption(cell_hosts, host_color, indicators, style, getAxis, host.name)
+			);
+		});
 	}
 
 	// 候補ホスト群（candidates）から平均値ポリゴン用の疑似ホストを構築する。
@@ -160,7 +241,9 @@ class CWidgetOverlayRadarChart extends CWidget {
 		};
 	}
 
-	#buildToolbar(chart_hosts) {
+	// host_count: ツールバーに表示するホスト数（積層=凡例フィルタ後、断面=候補全体）。
+	// grid_paging: 断面モードでページが複数あるときのみ {page, pages} を渡す（積層では null）。
+	#buildToolbar(host_count, grid_paging) {
 		const tb = document.createElement('div');
 		tb.className = 'orc-toolbar';
 
@@ -172,14 +255,21 @@ class CWidgetOverlayRadarChart extends CWidget {
 			: t('Showing all hosts — click to hide all-missing hosts');
 		toggle.addEventListener('click', () => {
 			this.#hide_empty = !this.#hide_empty;
+			this.#page = 0;
 			this.#render();
 		});
 		tb.appendChild(toggle);
 
 		const info = document.createElement('span');
 		info.className = 'orc-host-count';
-		info.textContent = `${chart_hosts.length} ${t('hosts')}`;
+		info.textContent = `${host_count} ${t('hosts')}`;
 		tb.appendChild(info);
+
+		tb.appendChild(this.#buildModeToggle());
+
+		if (grid_paging) {
+			tb.appendChild(this.#buildPaging(grid_paging));
+		}
 
 		const objects = document.createElement('div');
 		objects.className = 'orc-obj-toggles';
@@ -191,6 +281,62 @@ class CWidgetOverlayRadarChart extends CWidget {
 		tb.appendChild(this.#buildAvgSelect());
 
 		return tb;
+	}
+
+	// 積層/断面 切り替えスイッチ。状態は #hidden_hosts 等と同じくランタイムのみで保持し、
+	// ダッシュボードリロードで初期値（積層）に戻る（永続設定フィールドにはしない）。
+	#buildModeToggle() {
+		const wrap = document.createElement('div');
+		wrap.className = 'orc-mode-toggle';
+
+		const modes = [
+			['overlay', t('Stacked')],
+			['grid',    t('Cross section')],
+		];
+
+		for (const [mode, label] of modes) {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.textContent = label;
+			if (mode === this.#display_mode) {
+				btn.classList.add('orc-toggle-active');
+			}
+			btn.addEventListener('click', () => {
+				if (this.#display_mode === mode) return;
+				this.#display_mode = mode;
+				this.#page = 0;
+				this.#render();
+			});
+			wrap.appendChild(btn);
+		}
+
+		return wrap;
+	}
+
+	// 断面モードのグリッドページング（前へ/ページ表示/次へ）
+	#buildPaging({page, pages}) {
+		const paging = document.createElement('div');
+		paging.className = 'orc-paging';
+
+		const prev = document.createElement('button');
+		prev.className = 'btn-icon zi-chevron-left';
+		prev.title = t('Previous page');
+		prev.disabled = page === 0;
+		prev.addEventListener('click', () => { this.#page--; this.#render(); });
+
+		const info = document.createElement('span');
+		info.className = 'orc-paging-info';
+		info.textContent = `${page + 1} / ${pages}`;
+
+		const next = document.createElement('button');
+		next.className = 'btn-icon zi-chevron-right';
+		next.title = t('Next page');
+		next.disabled = page >= pages - 1;
+		next.addEventListener('click', () => { this.#page++; this.#render(); });
+
+		paging.append(prev, info, next);
+
+		return paging;
 	}
 
 	// 集団平均・集団時間平均の表示切り替えプルダウン（非表示/集団平均/時間平均）
@@ -422,12 +568,21 @@ class CWidgetOverlayRadarChart extends CWidget {
 		return lines.join('\n');
 	}
 
-	#buildOption(chart_hosts, host_color, indicators, style, getAxis) {
+	// title: 断面モードの各グリッドセルにホスト名タイトルを表示する場合に指定する（積層モードでは null のまま）。
+	// 新規の色/サイズ設定は追加せず、積層モードの平均値ポリゴンと同系統の固定色・サイズを使う。
+	#buildOption(chart_hosts, host_color, indicators, style, getAxis, title = null) {
 		const line_width       = this.#show_line  ? (style.line_width   ?? 2)         : 0;
 		const point_size       = this.#show_point ? (style.point_size   ?? 4) * 2      : 0;
 		const fill_opacity     = this.#show_area  ? (style.fill_opacity ?? 25) / 100   : 0;
 		const chart_color      = '#' + (style.chart_color      || 'b0c4de');
 		const chart_line_width = style.chart_line_width ?? 1;
+
+		// 平均値ポリゴンのスタイルは各ホストの点/線設定とは独立して設定画面から制御する。
+		// 表示/非表示は既存の Point/Line トグルに引き続き連動させる。
+		const avg_color      = '#' + (style.avg_color || '666699');
+		const avg_line_width = this.#show_line  ? (style.avg_line_width ?? 2)     : 0;
+		const avg_point_size = this.#show_point ? (style.avg_point_size ?? 3) * 2 : 0;
+		const avg_line_type  = (style.avg_line_style ?? 1) === 0 ? 'solid' : 'dashed';
 
 		const size    = this._getContentsSize();
 		const tip_fs  = Math.max(10, Math.min(13, Math.floor((size.width ?? 200) / 30)));
@@ -441,7 +596,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 			real_hosts.length > 0 && real_hosts.every(h => (h.no_data_indices ?? []).includes(i))
 		);
 
-		return {
+		const option = {
 			backgroundColor: 'transparent',
 			tooltip: {
 				trigger:   'item',
@@ -488,7 +643,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 					color: axis_no_data[i] ? '#e53935' : undefined,
 				})),
 				radius:   '60%',
-				center:   ['50%', '50%'],
+				center:   title ? ['50%', '56%'] : ['50%', '50%'],
 				nameGap:  4,
 				axisName: {
 					fontSize: 10,
@@ -503,17 +658,17 @@ class CWidgetOverlayRadarChart extends CWidget {
 				lineStyle:  {width: line_width},
 				symbolSize: point_size,
 				data: chart_hosts.map((host) => {
-					// 平均値ポリゴンは他ホストと区別できるよう、固定色・破線・塗りつぶしなしにする
+					// 平均値ポリゴンは他ホストと区別できるよう塗りつぶしなしにする（色/線幅/点サイズ/線種は独立設定）。
+					// 実データが平均の陰に埋没しないよう、z を実ホストより低く設定して背面に描画する。
 					if (host.is_avg) {
-						const avg_color = '#333333';
 						return {
 							value:     host.values,
 							name:      host.name,
-							lineStyle: {color: avg_color, width: Math.max(2, line_width), type: 'dashed'},
+							lineStyle: {color: avg_color, width: avg_line_width, type: avg_line_type},
 							itemStyle: {color: avg_color},
 							areaStyle: {opacity: 0},
-							symbolSize: this.#show_point ? Math.max(point_size, 6) : 0,
-							z: 10,
+							symbolSize: avg_point_size,
+							z: 1,
 						};
 					}
 					const color = host_color.get(host.hostid);
@@ -523,9 +678,21 @@ class CWidgetOverlayRadarChart extends CWidget {
 						lineStyle: {color},
 						itemStyle: {color},
 						areaStyle: {color, opacity: fill_opacity},
+						z: 5,
 					};
 				}),
 			}],
 		};
+
+		if (title) {
+			option.title = {
+				text:      title,
+				textStyle: {fontSize: 11, color: '#333333', fontWeight: 'normal'},
+				left:      'center',
+				top:       2,
+			};
+		}
+
+		return option;
 	}
 }

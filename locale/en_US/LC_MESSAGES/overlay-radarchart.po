@@ -58,6 +58,36 @@ msgstr ""
 msgid "Time average"
 msgstr "Period average"
 
+msgid "Stacked"
+msgstr ""
+
+msgid "Cross section"
+msgstr ""
+
+msgid "Grid"
+msgstr ""
+
+msgid "columns ×"
+msgstr ""
+
+msgid "rows"
+msgstr ""
+
+msgid "Average style"
+msgstr ""
+
+msgid "Color"
+msgstr ""
+
+msgid "Line style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
 msgid "Max value"
 msgstr ""
 
