@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.1.2
+Version:        0.1.3
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -95,6 +95,11 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sun Jul 12 2026 claude <noreply> - 0.1.3-0
+- アイテムのマッチングロジックをキー（key_）基準からアイテム名（name）基準に変更
+  （テンプレート・ホストの所属を無視し、アイテム名でのみマッチング）
+- 同一ホスト内でアイテム名が重複する場合はアイテムIDが若番の方を採用
+
 * Sat Jul 11 2026 claude <noreply> - 0.1.2-0
 - 集団平均・集団期間平均のオーバーレイ表示機能を追加（ツールバーのプルダウンで
   非表示/集団平均/期間平均を切り替え、既存のホスト別表示に重ねて破線ポリゴンを表示）

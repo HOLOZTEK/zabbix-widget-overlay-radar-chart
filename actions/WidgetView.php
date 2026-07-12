@@ -114,37 +114,47 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$hosts    = array_values($hosts_map);
 		$all_hids = array_column($hosts, 'hostid');
 
-		// 参照アイテムのキー・value_type・単位を取得
+		// 参照アイテムの名前・value_type・単位を取得
+		// マッチングはアイテム名（テンプレート・ホストの所属は無視）を基準に行う
 		$ref_itemids = array_column($items_cfg, 'itemid');
 		$ref_items   = API::Item()->get([
-			'output'  => ['itemid', 'key_', 'value_type', 'units'],
+			'output'  => ['itemid', 'name', 'value_type', 'units'],
 			'itemids' => $ref_itemids,
 		]);
 		$ref_by_id = array_column($ref_items, null, 'itemid');
 
-		// アイテム設定にキーと value_type を付加
+		// アイテム設定にマッチング用アイテム名と value_type を付加
 		foreach ($items_cfg as &$ic) {
 			$ref = $ref_by_id[$ic['itemid']] ?? null;
-			$ic['key_']       = $ref ? $ref['key_']       : '';
+			$ic['item_name']  = $ref ? $ref['name']            : '';
 			$ic['value_type'] = $ref ? (int) $ref['value_type'] : -1;
 		}
 		unset($ic);
 
-		// 各アイテムキーについて全ホストのアイテムを検索（数値アイテムのみ、最新値のみ使用）
-		$key_items = [];
+		// 各アイテム名について全ホストのアイテムを検索（数値アイテムのみ、最新値のみ使用）。
+		// 同一ホスト内でアイテム名が重複する場合はアイテムIDが若番の方を採用する
+		// （itemid昇順で取得し、ホストごとに最初の1件のみ採用することで実現）。
+		$name_items = [];
 		foreach ($items_cfg as $ic) {
-			if ($ic['key_'] === '') continue;
+			$item_name = $ic['item_name'];
+			if ($item_name === '' || isset($name_items[$item_name])) continue;
+
 			$found = API::Item()->get([
-				'output'    => ['itemid', 'hostid', 'key_', 'lastvalue', 'lastclock', 'value_type'],
+				'output'    => ['itemid', 'hostid', 'name', 'lastvalue', 'lastclock', 'value_type'],
 				'hostids'   => $all_hids,
-				'filter'    => ['key_' => $ic['key_']],
+				'filter'    => ['name' => $item_name],
 				'monitored' => true,
+				'sortfield' => 'itemid',
+				'sortorder' => ZBX_SORT_UP,
 			]);
 			foreach ($found as $fi) {
 				// 数値以外のアイテムはスキップ（表示しない）
 				$vt = (int) $fi['value_type'];
 				if ($vt !== ITEM_VALUE_TYPE_FLOAT && $vt !== ITEM_VALUE_TYPE_UINT64) continue;
-				$key_items[$ic['key_']][(int) $fi['hostid']] = $fi;
+
+				$hid = (int) $fi['hostid'];
+				if (isset($name_items[$item_name][$hid])) continue;
+				$name_items[$item_name][$hid] = $fi;
 			}
 		}
 
@@ -162,10 +172,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 			$no_data_indices = [];  // データなし / 非数値アイテムのインデックス
 
 			foreach ($items_cfg as $idx => $ic) {
-				$key_ = $ic['key_'];
-				$fi   = $key_items[$key_][$hid] ?? null;
+				$item_name = $ic['item_name'];
+				$fi        = $name_items[$item_name][$hid] ?? null;
 
-				if ($fi === null || $key_ === '') {
+				if ($fi === null || $item_name === '') {
 					$values[]          = 0.0;
 					$clocks[]          = 0;
 					$no_data_indices[] = $idx;
@@ -262,7 +272,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		foreach ($items_cfg as $ic) {
 			$ref = $ref_by_id[$ic['itemid']] ?? null;
 			$indicators[] = [
-				'label'   => $ic['label'] ?: ($ic['name'] ?: $ic['key_']),
+				'label'   => $ic['label'] ?: ($ic['name'] ?: $ic['item_name']),
 				'max_val' => (float) ($ic['max_val'] ?: 100),
 				'units'   => $ref ? (string) $ref['units'] : '',
 			];

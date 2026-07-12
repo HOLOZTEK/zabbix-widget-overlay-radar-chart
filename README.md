@@ -43,10 +43,10 @@
 
 ```bash
 # Rocky Linux 9 (el9)
-rpm -ivh zabbix-widget-overlay-radarchart-0.1.2.el9.noarch.rpm
+rpm -ivh zabbix-widget-overlay-radarchart-0.1.3.el9.noarch.rpm
 
 # Rocky Linux 10 (el10)
-rpm -ivh zabbix-widget-overlay-radarchart-0.1.2.el10.noarch.rpm
+rpm -ivh zabbix-widget-overlay-radarchart-0.1.3.el10.noarch.rpm
 ```
 
 インストール後、Zabbix フロントエンドの **管理 → モジュール** からモジュールを有効化してください。
