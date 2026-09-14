@@ -1,6 +1,6 @@
-%define _rpmfilename %%{NAME}-%%{VERSION}%{dist}.%%{ARCH}.rpm
+%define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.3.0
+Version:        0.4.0
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -103,6 +103,62 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sun Sep 13 2026 claude <noreply> - 0.4.0-0
+- 積層（Stacked）ロールに新規フィールド「データソース」を追加し、従来の「固定アイテム」
+  （ホスト欄＋アイテム設定）に加えて「Metric Navigator」を選択可能に（両者は排他）
+- Metric Navigator モードでは Metric Navigator ウィジェットの mn_selection ブロードキャスト
+  （対象ホスト × Metric の組み合わせと itemid）をそのまま使用し、アイテムキーの再解決は行わない。
+  ホストの並びは metrics[] → targets[] の順で安定生成し、ホスト表示名は mn_selection の
+  hosts[] マップ（Metric Navigator v0.2.2 以降）から取得
+- Metric Navigator モードの軸（Max value）は、アイテムごとの管理者設定が存在しないため動的算出。
+  軸最小値は常に0固定（負値は本フェーズ非対応）。軸上限は Metric 単位で算出し全ホスト共通
+  （ホストごとに異なる軸は使わない）。単位が「%」の場合は observed_max が100以下なら軸100固定、
+  100を超える場合は実データをクリップしないよう Nice Ceiling で拡張。「%」以外は常に
+  Nice Ceiling（人が読みやすいキリのよい値へ切り上げ。例: 8.7→10 / 47→50 / 66→70程度 /
+  289→300程度 / 1730→2000程度）を使用。observed_max の算出は null/NaN/Infinity等の非有限値を
+  除外した有効値のみが対象で、有効値が1件もない・0以下の場合のみフォールバック（%は100、それ
+  以外は1。0が軸上限になることはない）。軸は「現在のSelection＋現在の期間」に対して固定され、
+  断面（Cross section）側は積層側の算出結果を純粋にミラーするだけで独自の再計算を行わないため、
+  断面の表示ページ（時点）切替だけでは軸は動かない。ヘッドルーム等の過度な補正は行わない
+  （ECharts本体・同梱バンドル・姉妹ウィジェットのいずれにも再利用できるNiceスケール算出処理が
+  存在しないことを確認したため、本ウィジェット内に小さなhelperとして新規実装）
+- 選択された Metric が3未満（CWidgetFieldItems::MIN_ITEMS と同じ閾値）の間は専用メッセージを
+  表示し描画を行わず、3以上になった時点で自動的に描画へ復帰（Metric Navigator 側の選択数自体には
+  制限を設けない）
+- 新規フィールドクラス CWidgetFieldMultiSelectBroadcastSource / ...View を、Overlay Linechart
+  と同様にコンストラクタ引数（ブロードキャスト型・ラベル文言）でパラメータ化し、orc_snapshot
+  （断面ロール用）と mn_selection（Metric Navigator用）の両方で共用できるように変更
+- 集団期間平均（Time average）算定ロジックを fetchTimeAverages() として共通ヘルパー化し、
+  固定アイテムモード・Metric Navigatorモードの双方から呼び出す形にリファクタリング
+  （算定結果・挙動に変更なし）
+- クライアント側（class.widget.js）に revision ガードを追加し、Metric Navigator からの
+  非同期応答が旧い revision の場合は描画を破棄するように変更（Overlay Linechartと同様）
+- 申し送り: 本フェーズの指示書内で「軸の最小値・方向反転・正規化は本ウィジェットの既存機能」と
+  記載されていたが、これらは別ウィジェット zabbix-widget-radar-chart 固有の機能であり、
+  overlay-radarchart には実装が存在しないことを確認。本フェーズでは新規実装せず対象外とした
+- 本リリース（v0.3.0以来初のリリース）から、2026-08-09以降の標準工程に合わせて
+  DEB梱包（190/191向け debian/ 一式）を新設。RPMも単一noarchファイル形式に統一
+  （`_rpmfilename` から `%{dist}` を除去、el9/el10個別ビルド廃止）
+- 積層（Stacked）ロールの設定画面に新規フィールド「ホストあたりの最小有効メトリック数」
+  （min_available_metrics、既定値1、最大値は CWidgetFieldItems::MAX_ITEMS を流用）を追加。
+  ホストごとの「有効Metric数」（対象/itemが存在し、かつ値が有限・非null・非NaNで取得できている
+  軸の数）がこの設定値未満のホストを、レーダー描画対象から除外する表示側フィルター。判定は
+  欠損値補正（0埋め）が適用される前の状態（no_data_indices）で行うため、補正によって表示対象
+  資格が水増しされることはない。固定アイテムモード・Metric Navigatorモードの両方に同一ロジック
+  で適用（js-row-mn-only ではなく js-row-stacked-only）
+- 本フィルターは doActionStacked() / doActionMetricNavigator() の $chart_hosts 構築直後、
+  Metric Navigatorモードでは軸上限（Dynamic Axis Scale の max_val）自動算出ループより前に適用。
+  これにより、除外されたホストの極端な値が可視レーダーの軸スケールを圧縮することを防ぐ
+- 3以上のMetricが選択されていても、本フィルター適用後に対象ホストが0件になった場合は
+  専用の空状態メッセージ（respondError() 経由）を表示し、既存のレーダー描画をクリアする。
+  Radar全体の「Metric 3未満は描画しない」ルールとは独立した別ルールであり、混同しない
+- 断面（Cross section）は本フィルターを独自に再実装せず、積層側が確定した表示対象ホスト集合を
+  orc_snapshot ブロードキャスト経由でそのままミラー（class.widget.js の変更は不要と確認）。
+  グリッド・ページング（最終ページのグリッド固定を含む）はフィルター後のホスト数で算定される
+- ロケール文字列を追加（"Minimum available metrics per host" /
+  "No hosts have enough available metrics to display."）。README.md（機能・制約事項・設定項目）
+  も更新
+
 * Sun Jul 12 2026 claude <noreply> - 0.3.0-0
 - 積層（Stacked）／断面（Cross section）を設定画面の「役割」フィールドで選択する構成に変更。
   v0.2.0のツールバー上ランタイムトグルは廃止し、同一モジュールの2インスタンスを配置してつなぐ

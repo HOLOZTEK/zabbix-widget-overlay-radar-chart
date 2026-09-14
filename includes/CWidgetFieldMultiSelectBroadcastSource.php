@@ -4,22 +4,40 @@ namespace Modules\OverlayRadarChart\Includes;
 
 use Zabbix\Widgets\Fields\CWidgetFieldMultiSelect;
 
-// 断面（Cross section）ロールが参照する積層（Stacked）ウィジェットを選択するための専用フィールド。
+// あるブロードキャスト型を送出しているウィジェットを1つ選ぶための専用フィールド。
 // preventDefault()+acceptWidget()（acceptDashboard()は呼ばない）により、手動でのオブジェクト選択
-// ポップアップは表示されず、「orc_snapshot型をブロードキャストしているウィジェットを選ぶ」だけの
+// ポップアップは表示されず、「指定した型をブロードキャストしているウィジェットを選ぶ」だけの
 // UIになる（コアの CWidgetFieldMultiSelectOverrideHost と同じ仕組み）。
+// 既定の in 型は 'orc_snapshot'（断面ロールが参照する積層ウィジェット）。第4フェーズで
+// 'mn_selection'（Metric Navigator）を選ぶ用途にも使えるよう in 型と表示ラベルを引数化した
+// （zabbix-widget-overlay-linechart 第3フェーズと同じパターン）。
 class CWidgetFieldMultiSelectBroadcastSource extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = CWidgetFieldMultiSelectBroadcastSourceView::class;
 
-	public function __construct(string $name, ?string $label = null) {
+	private string $object_label;
+	private string $objects_label;
+
+	public function __construct(string $name, ?string $label = null, string $in_type = 'orc_snapshot',
+			?string $object_label = null, ?string $objects_label = null) {
 		parent::__construct($name, $label);
+
+		$this->object_label  = $object_label  ?? _orc('Stacked widget');
+		$this->objects_label = $objects_label ?? _orc('Stacked widgets');
 
 		$this
 			->setMultiple(false)
-			->setInType('orc_snapshot')
+			->setInType($in_type)
 			->preventDefault()
 			->acceptWidget();
+	}
+
+	public function getObjectLabel(): string {
+		return $this->object_label;
+	}
+
+	public function getObjectsLabel(): string {
+		return $this->objects_label;
 	}
 
 	// この値は「参照元ウィジェット」ポインタ（{_reference: ...}、親クラス CWidgetFieldMultiSelect

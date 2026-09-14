@@ -15,6 +15,8 @@ class CWidgetFieldMultiSelectBroadcastSourceView extends CWidgetFieldMultiSelect
 	}
 
 	protected function getObjectLabels(): array {
-		return ['object' => _orc('Stacked widget'), 'objects' => _orc('Stacked widgets')];
+		$field = $this->field;
+
+		return ['object' => $field->getObjectLabel(), 'objects' => $field->getObjectsLabel()];
 	}
 }

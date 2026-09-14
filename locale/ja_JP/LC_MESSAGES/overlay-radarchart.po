@@ -180,3 +180,41 @@ msgstr "参照元となる積層ウィジェットを指定してください。
 
 msgid "Waiting for data from the source widget."
 msgstr "参照元ウィジェットからのデータを待機しています。"
+
+# Phase 4: Metric Navigator データソース連携
+msgid "Data source"
+msgstr "データソース"
+
+msgid "Fixed items"
+msgstr "固定アイテム"
+
+msgid "Metric Navigator"
+msgstr "Metric Navigator"
+
+msgid "Metric Navigator widget"
+msgstr "Metric Navigator ウィジェット"
+
+msgid "Metric Navigator widgets"
+msgstr "Metric Navigator ウィジェット"
+
+msgid "Select a Metric Navigator widget."
+msgstr "Metric Navigator ウィジェットを選択してください。"
+
+msgid "Waiting for a selection from Metric Navigator."
+msgstr "Metric Navigator の選択を待機しています。"
+
+msgid "Metric Navigator reported an error state."
+msgstr "Metric Navigator がエラー状態を通知しました。"
+
+msgid "No metrics selected in Metric Navigator."
+msgstr "Metric Navigator で Metric が選択されていません。"
+
+msgid "Radar chart requires at least 3 metrics."
+msgstr "レーダーチャートには Metric が3つ以上必要です。"
+
+# Phase 4: Minimum available metrics per host（第5フェーズ追加改善指示書）
+msgid "Minimum available metrics per host"
+msgstr "ホストあたりの最小有効メトリック数"
+
+msgid "No hosts have enough available metrics to display."
+msgstr "表示に必要なメトリック数を満たすホストがありません。"

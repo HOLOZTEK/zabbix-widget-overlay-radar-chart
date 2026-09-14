@@ -177,3 +177,40 @@ msgstr ""
 
 msgid "Waiting for data from the source widget."
 msgstr ""
+
+msgid "Data source"
+msgstr ""
+
+msgid "Fixed items"
+msgstr ""
+
+msgid "Metric Navigator"
+msgstr ""
+
+msgid "Metric Navigator widget"
+msgstr ""
+
+msgid "Metric Navigator widgets"
+msgstr ""
+
+msgid "Select a Metric Navigator widget."
+msgstr ""
+
+msgid "Waiting for a selection from Metric Navigator."
+msgstr ""
+
+msgid "Metric Navigator reported an error state."
+msgstr ""
+
+msgid "No metrics selected in Metric Navigator."
+msgstr ""
+
+msgid "Radar chart requires at least 3 metrics."
+msgstr ""
+
+# Phase 4: Minimum available metrics per host
+msgid "Minimum available metrics per host"
+msgstr ""
+
+msgid "No hosts have enough available metrics to display."
+msgstr ""

@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Overlay Radar Chart",
 	"namespace": "OverlayRadarChart",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"widget": {
 		"size": {"width": 6, "height": 5},
 		"js_class": "CWidgetOverlayRadarChart",
@@ -13,7 +13,8 @@
 			"groupids": {"type": "_hostgroupid"},
 			"hostids": {"type": "_hostid"},
 			"time_period": {"type": "_timeperiod"},
-			"source_ref": {"type": "orc_snapshot", "prevent_default": true}
+			"source_ref": {"type": "orc_snapshot", "prevent_default": true},
+			"mn_source": {"type": "mn_selection", "prevent_default": true}
 		}
 	},
 	"actions": {

@@ -1,0 +1,59 @@
+zabbix-widget-overlay-radarchart (0.4.0) unstable; urgency=medium
+
+  * 積層（Stacked）ロールに新規フィールド「データソース」を追加し、従来の「固定
+    アイテム」（ホスト欄＋アイテム設定）に加えて「Metric Navigator」を選択可能に
+    （両者は排他）。
+  * Metric Navigator モードでは Metric Navigator ウィジェットの mn_selection
+    ブロードキャスト（対象ホスト × Metric の組み合わせと itemid）をそのまま使用
+    し、アイテムキーの再解決は行わない。ホストの並びは metrics[] → targets[] の
+    順で安定生成し、ホスト表示名は mn_selection の hosts[] マップ（Metric
+    Navigator v0.2.2 以降）から取得。
+  * Metric Navigator モードの軸（Max value）は、アイテムごとの管理者設定が存在
+    しないため動的算出（Dynamic Radar Axis Scale）。軸最小値は常に0固定（負値は
+    本フェーズ非対応）。軸上限は Metric 単位で算出し全ホスト共通。単位が「%」の
+    場合は observed_max が100以下なら軸100固定、100を超える場合は実データを
+    クリップしないよう Nice Ceiling で拡張。「%」以外は常に Nice Ceiling（人が
+    読みやすいキリのよい値へ切り上げ）を使用。断面（Cross section）側は積層側の
+    算出結果を純粋にミラーするだけで、時点（ページ）切替だけでは軸は動かない。
+  * 選択された Metric が3未満（CWidgetFieldItems::MIN_ITEMS）の間は専用メッセー
+    ジを表示し描画を行わず、3以上になった時点で自動的に描画へ復帰。
+  * 積層（Stacked）ロールの設定画面に新規フィールド「ホストあたりの最小有効
+    メトリック数」（min_available_metrics、既定値1、最大値は
+    CWidgetFieldItems::MAX_ITEMS を流用）を追加。ホストごとの「有効Metric数」
+    （対象/itemが存在し、値が有限・非null・非NaNで取得できている軸の数）が設定
+    値未満のホストをレーダー描画対象から除外する表示側フィルター。判定は欠損値
+    補正（0埋め）より前の状態で行うため、補正によって表示資格が水増しされること
+    はない。固定アイテムモード・Metric Navigatorモードの両方に同一ロジックで
+    適用。
+  * 上記フィルターは Dynamic Radar Axis Scale の軸上限自動算出より前に適用され
+    るため、除外されたホストの極端な値が可視レーダーの軸スケールを圧縮しない。
+    3以上のMetricが選択されていても本フィルター適用後にホストが0件になった
+    場合は専用の空状態メッセージを表示する（「Metric 3未満は描画しない」ルール
+    とは独立）。断面（Cross section）は本フィルターを再実装せず、積層側が確定
+    した表示対象ホスト集合をそのままミラーする（グリッド・ページングもフィル
+    ター後のホスト数で算定）。
+  * 新規フィールドクラス CWidgetFieldMultiSelectBroadcastSource / ...View を、
+    Overlay Linechart と同様にパラメータ化し、orc_snapshot（断面ロール用）と
+    mn_selection（Metric Navigator用）の両方で共用できるように変更。
+  * 集団期間平均（Time average）算定ロジックを fetchTimeAverages() として共通
+    ヘルパー化し、固定アイテムモード・Metric Navigatorモードの双方から呼び出す
+    形にリファクタリング（算定結果・挙動に変更なし）。
+  * クライアント側（class.widget.js）に revision ガードを追加し、Metric
+    Navigator からの非同期応答が旧い revision の場合は描画を破棄するように変更。
+  * 本リリース（v0.3.0以来初のリリース）から、RPM を単一noarchファイル形式に
+    統一（el9/el10個別ビルド廃止）し、本 DEB パッケージ（190/191向け）を新設。
+
+ -- claude <noreply@example.com>  Mon, 14 Sep 2026 14:41:01 +0000
+
+zabbix-widget-overlay-radarchart (0.3.0) unstable; urgency=medium
+
+  * 積層（Stacked）／断面（Cross section）を設定画面の「役割」フィールドで選択
+    する構成に変更。積層インスタンスは表示状態（対象ホスト・色・凡例マスク状態・
+    点/線/面トグル・平均オーバーレイ・期間）が変化するたびに、新規ブロードキャス
+    ト型 orc_snapshot として常時ブロードキャスト。
+  * 断面インスタンスは新規フィールド「参照元ウィジェット」（source_ref）で積層
+    インスタンスを選択し、受信したスナップショットをそのままミラー表示。
+  * 積層側で凡例からマスクしたホストは、断面側では除外せずグレーアウト表示
+    （is-masked）で維持。
+
+ -- claude <noreply@example.com>  Sun, 12 Jul 2026 00:00:00 +0000

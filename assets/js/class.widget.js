@@ -27,6 +27,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 	#show_area      = true;
 	#defaults_applied = false;    // point/line/area の初期値は初回描画時のみ設定値から反映する
 	#avg_mode       = 'none';     // 'none' | 'population' | 'time'
+	#last_revision  = null;       // Metric Navigator データソース時、古い非同期応答を破棄するための最新 revision
 
 	onStop() {
 		this.#disposeCharts();
@@ -47,6 +48,23 @@ class CWidgetOverlayRadarChart extends CWidget {
 		if (!response.chart_data) {
 			this._body.textContent = t('No data available.');
 			return;
+		}
+
+		// Metric Navigator データソース時のみ chart_data.revision が付く。選択が更新されるたびに
+		// Metric Navigator 側で単調増加するため、遅れて届いた古い応答（revision が現在値より小さい）は
+		// 破棄する（zabbix-widget-overlay-linechart 第3フェーズと同じ方式）。revision が無い＝
+		// 固定アイテム／断面モードでは素通し。
+		const revision = response.chart_data.revision;
+		if (typeof revision === 'number') {
+			if (this.#last_revision !== null && revision < this.#last_revision) {
+				return;
+			}
+			this.#last_revision = revision;
+		}
+		else {
+			// 固定アイテム／断面モードの応答には revision が無い。次に Metric Navigator
+			// モードへ戻ったとき別ソースの小さい revision で取りこぼさないよう基準を戻す。
+			this.#last_revision = null;
 		}
 
 		this.#data = response.chart_data;

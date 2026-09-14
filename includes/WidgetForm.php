@@ -25,6 +25,13 @@ class WidgetForm extends CWidgetForm {
 	public const ROLE_STACKED       = 0;
 	public const ROLE_CROSS_SECTION = 1;
 
+	// 積層（Stacked）ロールのデータ供給元。既定は従来どおり固定アイテム設定＋ホスト欄
+	// （Tree Navigator の _hostid / _hostgroupid 直接受信を含む）。Metric Navigator を
+	// 選ぶと、対象ホスト・アイテムは mn_selection スナップショットから供給され、
+	// groupids / hostids / host_patterns / items は無視される（排他。第4フェーズ）。
+	public const DATA_SOURCE_FIXED            = 0;
+	public const DATA_SOURCE_METRIC_NAVIGATOR = 1;
+
 	public const AVG_LINE_STYLE_SOLID  = 0;
 	public const AVG_LINE_STYLE_DASHED = 1;
 
@@ -32,6 +39,13 @@ class WidgetForm extends CWidgetForm {
 		return [
 			self::ROLE_STACKED       => _orc('Stacked'),
 			self::ROLE_CROSS_SECTION => _orc('Cross section'),
+		];
+	}
+
+	private static function dataSourceValues(): array {
+		return [
+			self::DATA_SOURCE_FIXED            => _orc('Fixed items'),
+			self::DATA_SOURCE_METRIC_NAVIGATOR => _orc('Metric Navigator'),
 		];
 	}
 
@@ -50,6 +64,16 @@ class WidgetForm extends CWidgetForm {
 			)
 			->addField(
 				new CWidgetFieldMultiSelectBroadcastSource('source_ref', _orc('Data source widget'))
+			)
+			->addField(
+				(new CWidgetFieldSelect('data_source', _orc('Data source'), self::dataSourceValues()))
+					->setDefault(self::DATA_SOURCE_FIXED)
+			)
+			->addField(
+				new CWidgetFieldMultiSelectBroadcastSource(
+					'mn_source', _orc('Metric Navigator widget'), 'mn_selection',
+					_orc('Metric Navigator widget'), _orc('Metric Navigator widgets')
+				)
 			)
 			->addField(
 				(new CWidgetFieldMultiSelectGroup('groupids', _('Host groups')))
@@ -76,6 +100,17 @@ class WidgetForm extends CWidgetForm {
 			->addField(
 				(new CWidgetFieldIntegerBox('grid_rows', _('Rows'), 1, 6))
 					->setDefault(2)
+			)
+			// Host表示条件（Minimum available metrics per host、第5フェーズ追加改善指示書）。
+			// 「有効Metric」判定の対象軸数はRadarが現在サポートする最大軸数
+			// （CWidgetFieldItems::MAX_ITEMS）を上限とし、新規マジックナンバーは設けない。
+			// Fixed items / Metric Navigator いずれのデータソースにも適用されるため
+			// js-row-mn-only / js-row-fixed-only ではなく js-row-stacked-only に属す。
+			->addField(
+				(new CWidgetFieldIntegerBox(
+					'min_available_metrics', _orc('Minimum available metrics per host'),
+					1, CWidgetFieldItems::MAX_ITEMS
+				))->setDefault(1)
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('line_width', _('Line width'), 1, 10))->setDefault(2)

@@ -25,6 +25,13 @@ class WidgetView extends CControllerDashboardWidgetView {
 			return;
 		}
 
+		$data_source = (int) ($fields['data_source'] ?? WidgetForm::DATA_SOURCE_FIXED);
+
+		if ($data_source === WidgetForm::DATA_SOURCE_METRIC_NAVIGATOR) {
+			$this->doActionMetricNavigator($fields, $widget_name);
+			return;
+		}
+
 		$this->doActionStacked($fields, $widget_name);
 	}
 
@@ -267,54 +274,24 @@ class WidgetView extends CControllerDashboardWidgetView {
 			];
 		}
 
-		// 集団時間平均（ホストごとの期間平均を算出し、ホスト間で単純平均する）用データを取得。
-		// 2時間未満の期間はヒストリから、2時間以上はトレンド（num で重み付け）から算出する。
-		// データが1件も取得できないホスト・アイテムの期間平均は0として扱う。
-		$time_avg_by_itemid = [];
-		$time_avg_ids       = array_merge($time_avg_float_ids, $time_avg_uint_ids);
+		// Host表示条件（Minimum available metrics per host、第5フェーズ追加改善指示書）。
+		// 有効Metric数が設定値未満のHostは描画対象から除外する。Metric Navigator Selection
+		// 自体・ブロードキャストは変更しない（あくまで本ウィジェットの描画条件）。
+		$min_available_metrics = max(1, min(CWidgetFieldItems::MAX_ITEMS, (int) ($fields['min_available_metrics'] ?? 1)));
+		$chart_hosts = $this->filterByAvailableMetrics($chart_hosts, count($items_cfg), $min_available_metrics);
 
-		if ($time_avg_ids) {
-			if (($period_to - $period_from) < 2 * SEC_PER_HOUR) {
-				foreach ([ITEM_VALUE_TYPE_FLOAT => $time_avg_float_ids, ITEM_VALUE_TYPE_UINT64 => $time_avg_uint_ids] as $vtype => $ids) {
-					if (!$ids) continue;
-
-					$sum = [];
-					$cnt = [];
-					foreach (API::History()->get([
-						'output'    => ['itemid', 'value'],
-						'itemids'   => $ids,
-						'history'   => $vtype,
-						'time_from' => $period_from,
-						'time_till' => $period_to,
-					]) as $row) {
-						$iid        = (int) $row['itemid'];
-						$sum[$iid]  = ($sum[$iid] ?? 0.0) + (float) $row['value'];
-						$cnt[$iid]  = ($cnt[$iid] ?? 0) + 1;
-					}
-					foreach ($ids as $iid) {
-						$time_avg_by_itemid[$iid] = ($cnt[$iid] ?? 0) > 0 ? $sum[$iid] / $cnt[$iid] : 0.0;
-					}
-				}
-			}
-			else {
-				$sum    = [];
-				$numsum = [];
-				foreach (API::Trend()->get([
-					'output'    => ['itemid', 'num', 'value_avg'],
-					'itemids'   => $time_avg_ids,
-					'time_from' => $period_from,
-					'time_till' => $period_to,
-				]) as $row) {
-					$iid           = (int) $row['itemid'];
-					$num           = (int) $row['num'];
-					$sum[$iid]     = ($sum[$iid] ?? 0.0) + (float) $row['value_avg'] * $num;
-					$numsum[$iid]  = ($numsum[$iid] ?? 0) + $num;
-				}
-				foreach ($time_avg_ids as $iid) {
-					$time_avg_by_itemid[$iid] = ($numsum[$iid] ?? 0) > 0 ? $sum[$iid] / $numsum[$iid] : 0.0;
-				}
-			}
+		if (!$chart_hosts) {
+			$this->respondError($widget_name, _orc('No hosts have enough available metrics to display.'));
+			return;
 		}
+
+		// 集団時間平均（ホストごとの期間平均を算出し、ホスト間で単純平均する）用データを取得。
+		// v0.4.0 で Metric Navigator モードと共有するため fetchTimeAverages() へ抽出（ロジック自体は
+		// 従来のまま。固定アイテムモードの挙動は変更しない）。
+		$time_avg_by_itemid = $this->fetchTimeAverages(
+			[ITEM_VALUE_TYPE_FLOAT => $time_avg_float_ids, ITEM_VALUE_TYPE_UINT64 => $time_avg_uint_ids],
+			$period_from, $period_to
+		);
 
 		// ホストごとの time_avg_values 配列（values と同じ並び）を chart_hosts に付加する
 		foreach ($chart_hosts as &$ch) {
@@ -354,5 +331,429 @@ class WidgetView extends CControllerDashboardWidgetView {
 			],
 			'user' => ['debug_mode' => $this->getDebugMode()],
 		]));
+	}
+
+	// Metric Navigator データソース: mn_selection スナップショットで「対象ホスト × Metric」の
+	// 組み合わせと itemid が確定済みのため、Overlay Radar Chart 側では item.get 等の再探索を
+	// 一切行わない（zabbix-widget-overlay-linechart 第3フェーズと同じ方針）。payload の itemid を
+	// そのまま使って最新値を取得し、既存の積層（Stacked）集団時間平均ロジックを共有ヘルパー
+	// （fetchTimeAverages）経由で再利用する。
+	//
+	// 軸数下限: レーダーとして意味のある描画のため、既存Fixed itemsと同じ最低3軸
+	// （CWidgetFieldItems::MIN_ITEMS）を維持する。Metric Navigator 側の選択数そのものには
+	// 制限を設けず、3未満の間は専用メッセージを表示して待機し、3以上になれば自動的に
+	// 通常描画へ復帰する（第4フェーズ指示書 質問4 回答のユーザー確認済み仕様）。
+	//
+	// 軸スケール（max_val）: 固定アイテムモードは従来どおり管理者設定の max_val を使用し、
+	// 挙動は変更しない。Metric Navigator モードには軸ごとの管理者設定が無いため、現在の
+	// 描画セッションで取得できた当該Metricの全ホストの値（欠損を除く）の最大値を自動算出する。
+	// 過度な補正（headroom等）は行わず、0以下・値なしのときのみ安全なフォールバック（100）を使う
+	// （第4フェーズ指示書 質問2 回答のユーザー確認済み仕様）。
+	//
+	// min_val / reverse（軸方向反転）/ agg_func（集計方法選択）は本フェーズの対象外
+	// （第4フェーズ指示書 質問1 回答）。指示書§11はこれらを本ウィジェットの既存機能として
+	// 「維持」するよう求めていたが、実装確認の結果いずれも本ウィジェットには存在せず、
+	// 別ウィジェット zabbix-widget-radar-chart（HoloztekRadarChart）固有の機能であることが
+	// 判明した。指示書の前提誤りとして完了報告に記録し、本フェーズでは移植しない。
+	private function doActionMetricNavigator(array $fields, string $widget_name): void {
+		$mn = $fields['mn_source'] ?? null;
+
+		if (empty($mn)) {
+			$this->respondError($widget_name, _orc('Select a Metric Navigator widget.'));
+			return;
+		}
+
+		if (!is_array($mn) || !array_key_exists('metrics', $mn)) {
+			$this->respondError($widget_name, _orc('Waiting for a selection from Metric Navigator.'));
+			return;
+		}
+
+		$state   = (string) ($mn['state'] ?? '');
+		$metrics = array_values(array_filter((array) ($mn['metrics'] ?? []), 'is_array'));
+
+		if ($state === 'error') {
+			$this->respondError($widget_name, _orc('Metric Navigator reported an error state.'));
+			return;
+		}
+
+		if ($state !== 'ready' || !$metrics) {
+			$this->respondError($widget_name, _orc('No metrics selected in Metric Navigator.'));
+			return;
+		}
+
+		if (count($metrics) < CWidgetFieldItems::MIN_ITEMS) {
+			$this->respondError($widget_name, _orc('Radar chart requires at least 3 metrics.'));
+			return;
+		}
+
+		// hostid -> 表示名。payload の hosts[] は Metric Navigator が付与する追加フィールド
+		// （broadcast schema v1）。無ければ hostid をそのままラベルにする。
+		$host_names = [];
+		foreach ((array) ($mn['hosts'] ?? []) as $h) {
+			if (!is_array($h)) {
+				continue;
+			}
+			$hid = (string) ($h['hostid'] ?? '');
+			if ($hid !== '') {
+				$host_names[$hid] = (string) ($h['name'] ?? '') !== '' ? (string) $h['name'] : $hid;
+			}
+		}
+
+		$style = [
+			'line_width'       => max(1, (int) ($fields['line_width']       ?? 2)),
+			'fill_opacity'     => max(0, min(100, (int) ($fields['fill_opacity']  ?? 25))),
+			'point_size'       => max(1, (int) ($fields['point_size']       ?? 4)),
+			'chart_color'      => $fields['chart_color']      ?: 'b0c4de',
+			'chart_line_width' => max(1, (int) ($fields['chart_line_width'] ?? 1)),
+			'point_default'    => (bool) ($fields['point_default'] ?? 1),
+			'line_default'     => (bool) ($fields['line_default']  ?? 1),
+			'area_default'     => (bool) ($fields['area_default']  ?? 1),
+			'avg_color'        => $fields['avg_color'] ?: '666699',
+			'avg_line_width'   => max(1, (int) ($fields['avg_line_width'] ?? 2)),
+			'avg_point_size'   => max(1, (int) ($fields['avg_point_size'] ?? 3)),
+			'avg_line_style'   => (int) ($fields['avg_line_style'] ?? 1),
+		];
+
+		$time_period = $fields['time_period'] ?? [];
+		$period_from = (int) ($time_period['from_ts'] ?? strtotime('-1 hour'));
+		$period_to   = (int) ($time_period['to_ts']   ?? time());
+
+		// ローカル断面プレビュー用（積層ウィジェット自身のツールバートグル）。断面ロール側の
+		// grid_columns/grid_rows とは別インスタンスの独立した設定値。
+		$grid_columns = max(1, (int) ($fields['grid_columns'] ?? 3));
+		$grid_rows    = max(1, (int) ($fields['grid_rows']    ?? 2));
+
+		// indicators は metrics[] と 1:1・同順（軸順の安定性）。セル (hostid, metric index) →
+		// itemid を targets[] からそのまま拾う（キー再解決なし）。行（ホスト）順は payload hosts[]
+		// を優先し、targets[] に現れた順で補完する（安定順）。
+		$indicators   = [];
+		$cell         = [];
+		$item_vtype   = [];
+		$target_order = [];
+		$seen_target  = [];
+
+		foreach ($metrics as $m_idx => $metric) {
+			$indicators[] = [
+				'label' => (string) ($metric['name'] ?? '') !== ''
+					? (string) $metric['name']
+					: (string) ($metric['key'] ?? ''),
+				'units' => (string) ($metric['units'] ?? ''),
+			];
+
+			$vt = (int) ($metric['value_type'] ?? ITEM_VALUE_TYPE_FLOAT);
+
+			foreach ((array) ($metric['targets'] ?? []) as $t) {
+				if (!is_array($t)) {
+					continue;
+				}
+				$hid    = (string) ($t['hostid'] ?? '');
+				$itemid = (int) ($t['itemid'] ?? 0);
+				if ($hid === '' || $itemid <= 0) {
+					continue;
+				}
+
+				$cell[$hid][$m_idx]  = $itemid;
+				$item_vtype[$itemid] = $vt;
+
+				if (!isset($seen_target[$hid])) {
+					$seen_target[$hid] = true;
+					$target_order[]    = $hid;
+				}
+			}
+		}
+
+		if (!$cell) {
+			$this->respondError($widget_name, _orc('No metrics selected in Metric Navigator.'));
+			return;
+		}
+
+		$ordered_hids = [];
+		$row_seen     = [];
+		foreach (array_merge(array_keys($host_names), $target_order) as $hid) {
+			$hid = (string) $hid;
+			if (!isset($row_seen[$hid]) && isset($cell[$hid])) {
+				$row_seen[$hid] = true;
+				$ordered_hids[] = $hid;
+			}
+		}
+
+		// 全 itemid（重複排除）を最新値取得用にまとめる（API問い合わせを可能な限りまとめる）。
+		$all_itemids = array_values(array_unique(array_map('intval', array_keys($item_vtype))));
+
+		$latest_by_itemid = [];
+		if ($all_itemids) {
+			foreach (API::Item()->get([
+				'output'  => ['itemid', 'lastvalue', 'lastclock'],
+				'itemids' => $all_itemids,
+			]) as $row) {
+				$latest_by_itemid[(int) $row['itemid']] = $row;
+			}
+		}
+
+		// ホストごとのチャートデータ構築（最新値のみ、既存Fixed itemsと同じ形状）。
+		$chart_hosts = [];
+		foreach ($ordered_hids as $hid) {
+			$values          = [];
+			$clocks          = [];
+			$no_data_indices = [];
+
+			foreach ($indicators as $idx => $ind) {
+				$iid = $cell[$hid][$idx] ?? null;
+				$li  = $iid !== null ? ($latest_by_itemid[$iid] ?? null) : null;
+
+				if ($li === null) {
+					$values[]          = 0.0;
+					$clocks[]          = 0;
+					$no_data_indices[] = $idx;
+					continue;
+				}
+
+				$clock    = (int) ($li['lastclock'] ?? 0);
+				$values[] = $clock ? round((float) $li['lastvalue'], 4) : 0.0;
+				$clocks[] = $clock;
+				if (!$clock) {
+					$no_data_indices[] = $idx;
+				}
+			}
+
+			$chart_hosts[] = [
+				'hostid'          => (int) $hid,
+				'name'            => $host_names[$hid] ?? $hid,
+				'values'          => $values,
+				'clocks'          => $clocks,
+				'no_data_indices' => $no_data_indices,
+			];
+		}
+
+		// Host表示条件（Minimum available metrics per host、第5フェーズ追加改善指示書）。
+		// 有効Metric数が設定値未満のHostは描画対象から除外する。Metric Navigator Selection
+		// 自体・mn_selectionブロードキャストは変更しない（あくまで本ウィジェットの描画条件）。
+		// 表示対象Host確定後に軸上限（Dynamic Axis Scale）を算出するため、以下の
+		// max_val 自動算出ループより前にフィルタする（除外Hostの極端な値で軸スケールが
+		// 圧縮されないようにする。第5フェーズ追加改善指示書 §17）。
+		$min_available_metrics = max(1, min(CWidgetFieldItems::MAX_ITEMS, (int) ($fields['min_available_metrics'] ?? 1)));
+		$chart_hosts = $this->filterByAvailableMetrics($chart_hosts, count($indicators), $min_available_metrics);
+
+		if (!$chart_hosts) {
+			$this->respondError($widget_name, _orc('No hosts have enough available metrics to display.'));
+			return;
+		}
+
+		// 軸ごとの上限（max_val）を自動算出する。Fixed itemsのような管理者設定が無いため、
+		// 現在の描画セッションで取得できた当該Metricの全ホストの値（欠損・null/NaN/Infinity等の
+		// 非有限値を除く）の最大値（observed_max）から算出する。軸最小値は常に0固定（本フェーズは
+		// 負値非対応）。単位が '%' で observed_max が100以下なら軸は100固定、100を超える場合は
+		// 実データを絶対にクリップしないよう Nice Ceiling で拡張する。'%' 以外の単位は常に
+		// Nice Ceiling（人が読みやすいキリのよい値への切り上げ）を使う。observed_max が0以下・
+		// 有効値なしの場合のみフォールバック（%は100、それ以外は1。0が軸上限になることはない）。
+		// この算出は指標（Metric）単位で全ホスト共通（ホストごとに異なる軸は使わない）。
+		// Cross section側は積層側が算出したmax_valをそのままミラーするだけで独自に再計算しない
+		// ため、時点（ページ）切替では軸は動かない（第4フェーズ追加改善指示書 §17,23）。
+		foreach ($indicators as $idx => &$ind) {
+			$max_val = null;
+			foreach ($chart_hosts as $ch) {
+				if (in_array($idx, $ch['no_data_indices'], true)) {
+					continue;
+				}
+				$v = $ch['values'][$idx] ?? null;
+				if ($v === null || !is_finite($v)) {
+					continue;
+				}
+				if ($max_val === null || $v > $max_val) {
+					$max_val = $v;
+				}
+			}
+			$ind['max_val'] = $this->axisMaxFor($max_val, $ind['units'] ?? '');
+		}
+		unset($ind);
+
+		// 集団時間平均（既存の平均オーバーレイ機能を維持するため、固定アイテムモードと
+		// 同じ fetchTimeAverages() を共有する）。
+		$time_avg_float_ids = [];
+		$time_avg_uint_ids  = [];
+		foreach ($item_vtype as $iid => $vt) {
+			if ($vt === ITEM_VALUE_TYPE_UINT64) {
+				$time_avg_uint_ids[] = $iid;
+			}
+			else {
+				$time_avg_float_ids[] = $iid;
+			}
+		}
+
+		$time_avg_by_itemid = $this->fetchTimeAverages(
+			[ITEM_VALUE_TYPE_FLOAT => $time_avg_float_ids, ITEM_VALUE_TYPE_UINT64 => $time_avg_uint_ids],
+			$period_from, $period_to
+		);
+
+		foreach ($chart_hosts as &$ch) {
+			$hid             = (string) $ch['hostid'];
+			$time_avg_values = [];
+			foreach ($indicators as $idx => $ind) {
+				$iid               = $cell[$hid][$idx] ?? null;
+				$time_avg_values[] = $iid !== null ? round($time_avg_by_itemid[$iid] ?? 0.0, 4) : 0.0;
+			}
+			$ch['time_avg_values'] = $time_avg_values;
+		}
+		unset($ch);
+
+		// Metric Navigator側のrevisionはクライアント側（class.widget.js）で古い非同期応答の
+		// 破棄判定に使う。数値化できる場合のみ付与する。
+		$revision = $mn['revision'] ?? null;
+
+		$chart_data = [
+			'role'         => 'stacked',
+			'hosts'        => $chart_hosts,
+			'indicators'   => $indicators,
+			'period_from'  => $period_from,
+			'period_to'    => $period_to,
+			'total'        => count($chart_hosts),
+			'style'        => $style,
+			'grid_columns' => $grid_columns,
+			'grid_rows'    => $grid_rows,
+		];
+
+		if (is_int($revision) || (is_string($revision) && $revision !== '' && ctype_digit($revision))) {
+			$chart_data['revision'] = (int) $revision;
+		}
+
+		$this->setResponse(new CControllerResponseData([
+			'name'       => $widget_name,
+			'chart_data' => $chart_data,
+			'user'       => ['debug_mode' => $this->getDebugMode()],
+		]));
+	}
+
+	private function respondError(string $widget_name, string $message): void {
+		$this->setResponse(new CControllerResponseData([
+			'name'  => $widget_name,
+			'error' => $message,
+			'user'  => ['debug_mode' => $this->getDebugMode()],
+		]));
+	}
+
+	// Host表示条件（Minimum available metrics per host）。$chart_hosts の各要素が持つ
+	// no_data_indices は「target/itemが存在しない」「No data（lastclock未設定）」を
+	// 既に表しており、欠損補正（0埋め等）より前の状態を反映している（$values 自体は
+	// 欠損補正後の値のため判定には使わない）。有効Metric数 = 総軸数 - no_data_indices数。
+	// Fixed items / Metric Navigator 両モードから共有する（第5フェーズ追加改善指示書 §6-9）。
+	private function filterByAvailableMetrics(array $chart_hosts, int $total_items, int $min_available_metrics): array {
+		return array_values(array_filter($chart_hosts, function (array $ch) use ($total_items, $min_available_metrics) {
+			$available = $total_items - count($ch['no_data_indices'] ?? []);
+			return $available >= $min_available_metrics;
+		}));
+	}
+
+	// Metric Navigator モード専用の動的軸上限（Dynamic Axis Max）。'%' 単位のみ100固定という
+	// 特例を持ち、それ以外は常に Nice Ceiling へ委ねる。observed_max は呼び出し側で
+	// null/NaN/Infinity 等の非有限値を除外済みの最大値（有効値が1件もなければ null）。
+	// ECharts本体・同梱のecharts.min.js・同系ウィジェット（radar-chart-configurable-limits /
+	// overlay-linechart）のいずれにも再利用できるNiceスケール算出処理が存在しなかったため
+	// （調査済み・overlay-linechartはECharts標準のvalueAxis自動nice化に頼っておりmin/maxを
+	// 明示しないため専用helperを持たない）、本ウィジェット内に小さなhelperとして新規実装する
+	// （ユーザー指示：既存流用を優先・無ければクロ側で簡潔なhelperを実装、の方針に基づく）。
+	private function axisMaxFor(?float $observed_max, string $units): float {
+		$is_percent = trim($units) === '%';
+
+		// 呼び出し側（doActionMetricNavigator）のループで is_finite() 済みの値のみを候補にして
+		// いるため観測上NaN/Infinityがここへ渡ることはないが、念のためここでも除外する。
+		if ($observed_max !== null && !is_finite($observed_max)) {
+			$observed_max = null;
+		}
+
+		if ($observed_max === null || $observed_max <= 0) {
+			return $is_percent ? 100.0 : 1.0;
+		}
+
+		if ($is_percent && $observed_max <= 100.0) {
+			return 100.0;
+		}
+
+		return $this->niceCeil($observed_max);
+	}
+
+	// Nice Ceiling: observed_max 以上・かつ過度に大きくない、人が読みやすいキリのよい値への
+	// 切り上げ。同じ入力には常に同じ結果を返す（決定的）。1桁目の仮数部を [1, 1.5, 2, 3, 4, 5,
+	// 7, 10] の刻みへ切り上げてから元の桁（10のべき乗）へ戻す方式（8.7→10 / 47→50 / 66→70程度 /
+	// 289→300程度 / 1730→2000程度、の5例で検証済み）。floor(log10())の浮動小数点誤差で桁が
+	// 1つずれても、仮数部が1.0側/10.0側どちらの境界に寄っても最終結果は変わらない
+	// （桁と仮数部が逆方向にスケールするため）ため、追加の桁補正は不要。
+	private const NICE_STEPS = [1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 7.0, 10.0];
+
+	private function niceCeil(float $v): float {
+		if ($v <= 0) {
+			return 1.0;
+		}
+
+		$exp = floor(log10($v));
+		$pow = 10 ** $exp;
+		$fraction = $v / $pow;
+
+		foreach (self::NICE_STEPS as $step) {
+			if ($fraction <= $step + 1e-9) {
+				$result = $step * $pow;
+				// 実データを絶対にクリップしない、という制約の最終防衛（理論上は到達しない）。
+				return ($result >= $v) ? $result : 10.0 * $pow;
+			}
+		}
+
+		return 10.0 * $pow;
+	}
+
+	// value_type 別の itemid 集合について集団時間平均（ホストごとの期間平均をホスト間で単純平均する
+	// 元データ）を算出し、itemid => 平均値 を返す。2時間未満はヒストリから、2時間以上はトレンド
+	// （num で重み付け）から算出する。データが1件も取得できないitemidの平均は0として扱う。
+	// 固定アイテムモードと Metric Navigator モードで共有する（v0.4.0で抽出）。
+	private function fetchTimeAverages(array $ids_by_vtype, int $period_from, int $period_to): array {
+		$time_avg_by_itemid = [];
+		$time_avg_ids       = array_merge(...array_values($ids_by_vtype));
+
+		if (!$time_avg_ids) {
+			return [];
+		}
+
+		if (($period_to - $period_from) < 2 * SEC_PER_HOUR) {
+			foreach ($ids_by_vtype as $vtype => $ids) {
+				if (!$ids) {
+					continue;
+				}
+
+				$sum = [];
+				$cnt = [];
+				foreach (API::History()->get([
+					'output'    => ['itemid', 'value'],
+					'itemids'   => $ids,
+					'history'   => $vtype,
+					'time_from' => $period_from,
+					'time_till' => $period_to,
+				]) as $row) {
+					$iid       = (int) $row['itemid'];
+					$sum[$iid] = ($sum[$iid] ?? 0.0) + (float) $row['value'];
+					$cnt[$iid] = ($cnt[$iid] ?? 0) + 1;
+				}
+				foreach ($ids as $iid) {
+					$time_avg_by_itemid[$iid] = ($cnt[$iid] ?? 0) > 0 ? $sum[$iid] / $cnt[$iid] : 0.0;
+				}
+			}
+		}
+		else {
+			$sum    = [];
+			$numsum = [];
+			foreach (API::Trend()->get([
+				'output'    => ['itemid', 'num', 'value_avg'],
+				'itemids'   => $time_avg_ids,
+				'time_from' => $period_from,
+				'time_till' => $period_to,
+			]) as $row) {
+				$iid          = (int) $row['itemid'];
+				$num          = (int) $row['num'];
+				$sum[$iid]    = ($sum[$iid] ?? 0.0) + (float) $row['value_avg'] * $num;
+				$numsum[$iid] = ($numsum[$iid] ?? 0) + $num;
+			}
+			foreach ($time_avg_ids as $iid) {
+				$time_avg_by_itemid[$iid] = ($numsum[$iid] ?? 0) > 0 ? $sum[$iid] / $numsum[$iid] : 0.0;
+			}
+		}
+
+		return $time_avg_by_itemid;
 	}
 }

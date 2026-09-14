@@ -17,20 +17,28 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceVie
 			->addRowClass('js-row-cross-section-only')
 	)
 	->addField(
-		(new CWidgetFieldMultiSelectGroupView($data['fields']['groupids']))
+		(new CWidgetFieldSelectView($data['fields']['data_source']))
 			->addRowClass('js-row-stacked-only')
+	)
+	->addField(
+		(new CWidgetFieldMultiSelectBroadcastSourceView($data['fields']['mn_source']))
+			->addRowClass('js-row-mn-only')
+	)
+	->addField(
+		(new CWidgetFieldMultiSelectGroupView($data['fields']['groupids']))
+			->addRowClass('js-row-fixed-only')
 	)
 	->addField(
 		(new CWidgetFieldMultiSelectHostView($data['fields']['hostids']))
-			->addRowClass('js-row-stacked-only')
+			->addRowClass('js-row-fixed-only')
 	)
 	->addField(
 		(new CWidgetFieldPatternSelectHostView($data['fields']['host_patterns']))
-			->addRowClass('js-row-stacked-only')
+			->addRowClass('js-row-fixed-only')
 	)
 	->addField(
 		(new CWidgetFieldItemsView($data['fields']['items']))
-			->addRowClass('js-row-stacked-only')
+			->addRowClass('js-row-fixed-only')
 	)
 	->addItem([
 		new CLabel(_orc('Grid')),
@@ -43,6 +51,10 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceVie
 			]))->addClass('orc-style-row')
 		)
 	])
+	->addField(
+		(new CWidgetFieldIntegerBoxView($data['fields']['min_available_metrics']))
+			->addRowClass('js-row-stacked-only')
+	)
 	->addItem([
 		(new CLabel(_orc('Style')))->addClass('js-row-stacked-only'),
 		(new CFormField(

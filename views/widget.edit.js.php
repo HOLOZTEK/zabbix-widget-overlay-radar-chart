@@ -8,19 +8,24 @@ window.widget_overlay_radarchart_form = new class {
 
 	#form;
 	#role;
+	#data_source;
 	#list_items;
 	#item_index;
 
 	init() {
-		this.#form       = document.getElementById('widget-dialogue-form');
-		this.#role       = document.getElementById('role');
-		this.#list_items = document.getElementById('list_items');
+		this.#form        = document.getElementById('widget-dialogue-form');
+		this.#role        = document.getElementById('role');
+		this.#data_source = document.getElementById('data_source');
+		this.#list_items  = document.getElementById('list_items');
 
 		for (const cp of this.#form.querySelectorAll('.color-picker input')) {
 			$(cp).colorpicker({appendTo: '.overlay-dialogue-body', use_default: false});
 		}
 
 		this.#role.addEventListener('change', () => this.#updateForm());
+		if (this.#data_source) {
+			this.#data_source.addEventListener('change', () => this.#updateForm());
+		}
 		this.#updateForm();
 
 		// host_patterns フィールドで * や Server* 等を直接タグとして入力できるよう addNew を有効化する。
@@ -57,13 +62,21 @@ window.widget_overlay_radarchart_form = new class {
 		this.#updateButtons();
 	}
 
-	// role（Stacked/Cross section）に応じてフォーム行の表示・入力可否を切り替える。
-	// 非表示行の入力は disabled にして送信対象から除外する（コアのclockウィジェットと同じ方式）。
+	// role（Stacked/Cross section）と data_source（Fixed items / Metric Navigator）に応じて
+	// フォーム行の表示・入力可否を切り替える。非表示行の入力は disabled にして送信対象から
+	// 除外する（コアのclockウィジェットと同じ方式）。
+	//   - Cross section:              cross-section-only のみ表示
+	//   - Stacked + Fixed items:      stacked-only + fixed-only 表示、mn-only 非表示
+	//   - Stacked + Metric Navigator: stacked-only + mn-only 表示、fixed-only 非表示（排他）
 	#updateForm() {
 		const is_cross_section = this.#role.value == <?= WidgetForm::ROLE_CROSS_SECTION ?>;
+		const is_mn = !is_cross_section && this.#data_source
+			&& this.#data_source.value == <?= WidgetForm::DATA_SOURCE_METRIC_NAVIGATOR ?>;
 
 		this.#setRowsVisible('.js-row-stacked-only', !is_cross_section);
 		this.#setRowsVisible('.js-row-cross-section-only', is_cross_section);
+		this.#setRowsVisible('.js-row-fixed-only', !is_cross_section && !is_mn);
+		this.#setRowsVisible('.js-row-mn-only', is_mn);
 	}
 
 	#setRowsVisible(selector, visible) {
@@ -75,7 +88,7 @@ window.widget_overlay_radarchart_form = new class {
 			}
 		}
 
-		for (const id of ['groupids', 'hostids', 'host_patterns', 'source_ref']) {
+		for (const id of ['groupids', 'hostids', 'host_patterns', 'source_ref', 'mn_source']) {
 			const $ms = jQuery(`#${id}_`);
 			if ($ms.length && $ms.closest(selector).length) {
 				$ms.multiSelect(visible ? 'enable' : 'disable');
