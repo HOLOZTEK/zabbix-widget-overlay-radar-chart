@@ -1,11 +1,11 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.0
+Version:        0.4.1
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
 BuildArch:      noarch
-Requires:       php >= 8.3
+Requires:       (php >= 8.3 or php-common >= 8.3)
 Requires:       php-fpm >= 8.3
 
 %description
@@ -103,6 +103,11 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Fri Oct 02 2026 claude <noreply> - 0.4.1-0
+- RPMのPHP依存を「php >= 8.3」から「(php >= 8.3 or php-common >= 8.3)」に変更。
+  phpメタパッケージを伴わない環境（PHP 8.3→8.4への切替時など、php8.4-common等のみが
+  入っている状態）で依存性の欠如エラーになる問題を修正。最小PHPバージョン(8.3)は変更なし
+
 * Sun Sep 13 2026 claude <noreply> - 0.4.0-0
 - 積層（Stacked）ロールに新規フィールド「データソース」を追加し、従来の「固定アイテム」
   （ホスト欄＋アイテム設定）に加えて「Metric Navigator」を選択可能に（両者は排他）
