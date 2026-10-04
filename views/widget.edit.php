@@ -8,6 +8,13 @@
 use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
 use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceView;
 
+// カラーピッカー: Zabbix 7.0 は CColor、8.0以降は CColorPicker（CColor は8.0で廃止）。
+$color_picker = static function(string $name, $value) {
+	return class_exists('CColor')
+		? new CColor($name, $value)
+		: (new CColorPicker($name))->setColor($value);
+};
+
 (new CWidgetFormView($data))
 	->addField(
 		new CWidgetFieldSelectView($data['fields']['role'])
@@ -74,7 +81,7 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceVie
 				]))->addClass('orc-style-row'),
 				(new CDiv([
 					(new CTag('span', true, _orc('Chart')))->addClass('orc-style-label'),
-					(new CColor('chart_color', $data['fields']['chart_color']->getValue())),
+					($color_picker('chart_color', $data['fields']['chart_color']->getValue())),
 					(new CNumericBox('chart_line_width', $data['fields']['chart_line_width']->getValue(), 2)),
 				]))->addClass('orc-style-row'),
 				(new CDiv([
@@ -101,7 +108,7 @@ use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceVie
 			(new CDiv([
 				(new CDiv([
 					(new CTag('span', true, _orc('Color')))->addClass('orc-style-label'),
-					(new CColor('avg_color', $data['fields']['avg_color']->getValue())),
+					($color_picker('avg_color', $data['fields']['avg_color']->getValue())),
 					(new CNumericBox('avg_line_width', $data['fields']['avg_line_width']->getValue(), 2)),
 				]))->addClass('orc-style-row'),
 				(new CDiv([

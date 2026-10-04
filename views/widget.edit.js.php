@@ -13,13 +13,19 @@ window.widget_overlay_radarchart_form = new class {
 	#item_index;
 
 	init() {
-		this.#form        = document.getElementById('widget-dialogue-form');
+		// フォームIDは Zabbix 7.0 では 'widget-dialogue-form'、8.0以降では 'widget-form'。
+		this.#form        = document.getElementById('widget-dialogue-form') ?? document.getElementById('widget-form');
 		this.#role        = document.getElementById('role');
 		this.#data_source = document.getElementById('data_source');
 		this.#list_items  = document.getElementById('list_items');
 
-		for (const cp of this.#form.querySelectorAll('.color-picker input')) {
-			$(cp).colorpicker({appendTo: '.overlay-dialogue-body', use_default: false});
+		// Zabbix 7.0: CColor（.color-picker 内の input）は jQuery colorpicker による初期化が必要。
+		// Zabbix 8.0以降: <z-color-picker> が自己初期化し、jQuery colorpicker は存在しない。
+		// PHP定数 ZBX_STYLE_COLOR_PICKER は8.0で廃止されたため使わない（クラス名 'color-picker' は両バージョン共通）。
+		if (typeof jQuery.fn.colorpicker === 'function') {
+			for (const cp of this.#form.querySelectorAll('.color-picker input')) {
+				$(cp).colorpicker({appendTo: '.overlay-dialogue-body', use_default: false});
+			}
 		}
 
 		this.#role.addEventListener('change', () => this.#updateForm());
