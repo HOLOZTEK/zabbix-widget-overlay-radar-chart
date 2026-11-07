@@ -30,9 +30,9 @@
 
 | 項目 | 要件 |
 |------|------|
-| Zabbix | 7.0 以上 |
+| Zabbix | 7.0 以上（7.0.32 / 8.0.0 で動作確認） |
 | PHP | **8.3 以上**（8.0 系では PHP エンジンの既知バグにより SIGSEGV が発生します） |
-| OS | Rocky Linux 9 / Rocky Linux 10（その他 RHEL 系 Linux） |
+| OS | Rocky Linux 9 / Rocky Linux 10（RPM）、Ubuntu 22.04 / Ubuntu 24.04（DEB） |
 
 > **注意**: PHP 8.0.x はダッシュボード描画時に複数ウィジェットのフォーム処理が並行実行される際、PHP エンジン内で SIGSEGV（セグメンテーション違反）が発生し、PHP-FPM ワーカーがクラッシュすることが確認されています。PHP 8.3 以上へのアップグレードで解消されます。
 
@@ -47,23 +47,32 @@
 
 ## インストール
 
-### RPM パッケージ（推奨）
+### RPM パッケージ（Rocky Linux 9 / 10 共通）
 
 ```bash
-# Rocky Linux 9 (el9)
-rpm -ivh zabbix-widget-overlay-radarchart-0.2.0.el9.noarch.rpm
-
-# Rocky Linux 10 (el10)
-rpm -ivh zabbix-widget-overlay-radarchart-0.2.0.el10.noarch.rpm
+rpm -Uvh zabbix-widget-overlay-radarchart-<version>.noarch.rpm
 ```
+
+### DEB パッケージ（Ubuntu 22.04 / 24.04）
+
+```bash
+dpkg -i zabbix-widget-overlay-radarchart_<version>_all.deb
+```
+
+パッケージは `/usr/share/zabbix/ui/modules`（存在する場合）または `/usr/share/zabbix/modules` に `overlay-radarchart` として配置されます。
 
 インストール後、Zabbix フロントエンドの **管理 → モジュール** からモジュールを有効化してください。
 
 ### 手動インストール
 
 ```bash
-cp -r zabbix-widget-overlay-radarchart /usr/share/zabbix/modules/overlay-radarchart
+# Zabbix フロントエンドのモジュールディレクトリに配置
+#   /usr/share/zabbix/ui/modules（存在する場合。例: Zabbix 8.0 の RPM パッケージ）
+#   /usr/share/zabbix/modules（上記が無い場合）
+cp -r zabbix-widget-overlay-radarchart /usr/share/zabbix/ui/modules/overlay-radarchart
 ```
+
+配置後、**管理 → モジュール** の「ディレクトリのスキャン」を実行し、モジュールを有効化してください。
 
 ## RPM ビルド手順
 
