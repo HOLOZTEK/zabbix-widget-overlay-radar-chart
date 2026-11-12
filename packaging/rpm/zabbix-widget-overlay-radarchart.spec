@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.2
+Version:        0.4.3
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -103,6 +103,10 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Fri Nov 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.3-0
+- README のインストール手順・動作環境を現行パッケージに合わせて修正。
+  ウィジェット本体の変更はなし。
+
 * Sat Oct 03 2026 claude <noreply> - 0.4.2-0
 - Zabbix 8.0（8.0.0rc1以降）対応: ウィジェット設定画面がHTTP 500（8.0で廃止された
   PHP定数 ZBX_STYLE_COLOR_PICKER / クラス CColor の参照）やJSエラー（jQuery colorpicker の廃止、
