@@ -121,9 +121,6 @@ msgstr "アイテムを保存できません"
 msgid "Item is required."
 msgstr "アイテムは必須です。"
 
-msgid "Max value must be a positive number."
-msgstr "最大値には正の数を入力してください。"
-
 msgid "Only numeric (float or unsigned integer) items are supported."
 msgstr "数値アイテム（float または unsigned integer）のみ選択できます。"
 
@@ -218,3 +215,49 @@ msgstr "ホストあたりの最小有効メトリック数"
 
 msgid "No hosts have enough available metrics to display."
 msgstr "表示に必要なメトリック数を満たすホストがありません。"
+
+# v0.4.4: アイテムごとの最小値・軸方向、Data limits（zabbix-widget-radar-chart から移植）
+msgid "Min value"
+msgstr "最小値"
+
+msgid "Range"
+msgstr "範囲"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Normal"
+msgstr "通常"
+
+msgid "Reversed"
+msgstr "反転"
+
+msgid "Max value must be a number."
+msgstr "最大値には数値を入力してください。"
+
+msgid "Min value must be a number."
+msgstr "最小値には数値を入力してください。"
+
+msgid "Minimum value must be less than maximum value."
+msgstr "最小値は最大値より小さい値にしてください。"
+
+msgid "Data limits"
+msgstr "データ上限"
+
+msgid "History rows"
+msgstr "ヒストリー件数上限"
+
+msgid "Latest fetch warning"
+msgstr "最新値取得の警告閾値"
+
+msgid "History data limit"
+msgstr "ヒストリー件数上限"
+
+msgid "Latest fetch warning threshold"
+msgstr "最新値取得の警告閾値"
+
+msgid "History data limit reached. Aggregated values may be incomplete."
+msgstr "ヒストリーデータの件数上限に達しました。集計値が不完全な場合があります。"
+
+msgid "Large number of target hosts. Dashboard rendering may be slow; narrow the host selection."
+msgstr "対象ホストが多すぎます。ダッシュボードの描画が遅くなる場合があります。対象ホストを絞り込んでください。"

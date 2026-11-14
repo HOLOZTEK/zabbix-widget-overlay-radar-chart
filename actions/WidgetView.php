@@ -288,9 +288,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 		// 集団時間平均（ホストごとの期間平均を算出し、ホスト間で単純平均する）用データを取得。
 		// v0.4.0 で Metric Navigator モードと共有するため fetchTimeAverages() へ抽出（ロジック自体は
 		// 従来のまま。固定アイテムモードの挙動は変更しない）。
+		$limit_hit          = false;
 		$time_avg_by_itemid = $this->fetchTimeAverages(
 			[ITEM_VALUE_TYPE_FLOAT => $time_avg_float_ids, ITEM_VALUE_TYPE_UINT64 => $time_avg_uint_ids],
-			$period_from, $period_to
+			$period_from, $period_to, $this->histLimit($fields), $limit_hit
 		);
 
 		// ホストごとの time_avg_values 配列（values と同じ並び）を chart_hosts に付加する
@@ -310,9 +311,11 @@ class WidgetView extends CControllerDashboardWidgetView {
 		foreach ($items_cfg as $ic) {
 			$ref = $ref_by_id[$ic['itemid']] ?? null;
 			$indicators[] = [
-				'label'   => $ic['label'] ?: ($ic['name'] ?: $ic['item_name']),
-				'max_val' => (float) ($ic['max_val'] ?: 100),
-				'units'   => $ref ? (string) $ref['units'] : '',
+				'label'     => $ic['label'] ?: ($ic['name'] ?: $ic['item_name']),
+				'min_val'   => (float) ($ic['min_val'] ?? 0),
+				'max_val'   => (float) ($ic['max_val'] ?: 100),
+				'direction' => (int) ($ic['direction'] ?? CWidgetFieldItems::DIR_NORMAL),
+				'units'     => $ref ? (string) $ref['units'] : '',
 			];
 		}
 
@@ -328,6 +331,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 				'style'        => $style,
 				'grid_columns' => $grid_columns,
 				'grid_rows'    => $grid_rows,
+				'warnings'     => $this->buildWarnings($fields, $limit_hit, count($chart_hosts), count($indicators)),
 			],
 			'user' => ['debug_mode' => $this->getDebugMode()],
 		]));
@@ -350,11 +354,9 @@ class WidgetView extends CControllerDashboardWidgetView {
 	// 過度な補正（headroom等）は行わず、0以下・値なしのときのみ安全なフォールバック（100）を使う
 	// （第4フェーズ指示書 質問2 回答のユーザー確認済み仕様）。
 	//
-	// min_val / reverse（軸方向反転）/ agg_func（集計方法選択）は本フェーズの対象外
-	// （第4フェーズ指示書 質問1 回答）。指示書§11はこれらを本ウィジェットの既存機能として
-	// 「維持」するよう求めていたが、実装確認の結果いずれも本ウィジェットには存在せず、
-	// 別ウィジェット zabbix-widget-radar-chart（HoloztekRadarChart）固有の機能であることが
-	// 判明した。指示書の前提誤りとして完了報告に記録し、本フェーズでは移植しない。
+	// min_val / direction（軸方向反転）は v0.4.4 で zabbix-widget-radar-chart から固定アイテム
+	// モードへ移植したが、Metric Navigator モードには軸ごとの管理者設定が無いため常に
+	// 最小値 0・通常方向とする。agg_func（集計方法選択）は本ウィジェットには無い。
 	private function doActionMetricNavigator(array $fields, string $widget_name): void {
 		$mn = $fields['mn_source'] ?? null;
 
@@ -433,11 +435,14 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$seen_target  = [];
 
 		foreach ($metrics as $m_idx => $metric) {
+			// min_val / direction は軸ごとの管理者設定が無いため常に 0 / 通常（max_val は後段で自動算出）。
 			$indicators[] = [
-				'label' => (string) ($metric['name'] ?? '') !== ''
+				'label'     => (string) ($metric['name'] ?? '') !== ''
 					? (string) $metric['name']
 					: (string) ($metric['key'] ?? ''),
-				'units' => (string) ($metric['units'] ?? ''),
+				'units'     => (string) ($metric['units'] ?? ''),
+				'min_val'   => 0.0,
+				'direction' => CWidgetFieldItems::DIR_NORMAL,
 			];
 
 			$vt = (int) ($metric['value_type'] ?? ITEM_VALUE_TYPE_FLOAT);
@@ -580,9 +585,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 			}
 		}
 
+		$limit_hit          = false;
 		$time_avg_by_itemid = $this->fetchTimeAverages(
 			[ITEM_VALUE_TYPE_FLOAT => $time_avg_float_ids, ITEM_VALUE_TYPE_UINT64 => $time_avg_uint_ids],
-			$period_from, $period_to
+			$period_from, $period_to, $this->histLimit($fields), $limit_hit
 		);
 
 		foreach ($chart_hosts as &$ch) {
@@ -610,6 +616,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'style'        => $style,
 			'grid_columns' => $grid_columns,
 			'grid_rows'    => $grid_rows,
+			'warnings'     => $this->buildWarnings($fields, $limit_hit, count($chart_hosts), count($indicators)),
 		];
 
 		if (is_int($revision) || (is_string($revision) && $revision !== '' && ctype_digit($revision))) {
@@ -621,6 +628,31 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'chart_data' => $chart_data,
 			'user'       => ['debug_mode' => $this->getDebugMode()],
 		]));
+	}
+
+	// 集団時間平均（2時間未満＝ヒストリ）で 1 回の History.get が取得する最大行数
+	// （zabbix-widget-radar-chart の Data limits と同じ範囲・既定値）。
+	private function histLimit(array $fields): int {
+		return max(1000, (int) ($fields['hist_limit'] ?? 50000));
+	}
+
+	// 描画上の注意をチャート上部に表示するための警告文言を組み立てる。
+	// 最新値はアイテム名（固定アイテム）または payload の itemid（Metric Navigator）ごとに
+	// まとめて取得するため API 呼び出し回数はホスト数に比例しないが、描画するポリゴン・
+	// 頂点数は「ホスト数 × 軸数」に比例するため、その件数を閾値と比較する。
+	private function buildWarnings(array $fields, bool $limit_hit, int $host_count, int $axis_count): array {
+		$warnings = [];
+
+		if ($limit_hit) {
+			$warnings[] = _orc('History data limit reached. Aggregated values may be incomplete.');
+		}
+
+		$latest_warn_threshold = max(10, (int) ($fields['latest_warn_threshold'] ?? 500));
+		if ($host_count * $axis_count >= $latest_warn_threshold) {
+			$warnings[] = _orc('Large number of target hosts. Dashboard rendering may be slow; narrow the host selection.');
+		}
+
+		return $warnings;
 	}
 
 	private function respondError(string $widget_name, string $message): void {
@@ -703,7 +735,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 	// 元データ）を算出し、itemid => 平均値 を返す。2時間未満はヒストリから、2時間以上はトレンド
 	// （num で重み付け）から算出する。データが1件も取得できないitemidの平均は0として扱う。
 	// 固定アイテムモードと Metric Navigator モードで共有する（v0.4.0で抽出）。
-	private function fetchTimeAverages(array $ids_by_vtype, int $period_from, int $period_to): array {
+	// ヒストリ取得は value_type ごとに最大 $hist_limit 行とし、上限に達したら $limit_hit を立てる
+	// （その場合の平均は取得できた範囲のみから算出される）。
+	private function fetchTimeAverages(array $ids_by_vtype, int $period_from, int $period_to, int $hist_limit,
+			bool &$limit_hit): array {
 		$time_avg_by_itemid = [];
 		$time_avg_ids       = array_merge(...array_values($ids_by_vtype));
 
@@ -717,15 +752,21 @@ class WidgetView extends CControllerDashboardWidgetView {
 					continue;
 				}
 
-				$sum = [];
-				$cnt = [];
-				foreach (API::History()->get([
+				$history = API::History()->get([
 					'output'    => ['itemid', 'value'],
 					'itemids'   => $ids,
 					'history'   => $vtype,
 					'time_from' => $period_from,
 					'time_till' => $period_to,
-				]) as $row) {
+					'limit'     => $hist_limit,
+				]);
+				if (count($history) >= $hist_limit) {
+					$limit_hit = true;
+				}
+
+				$sum = [];
+				$cnt = [];
+				foreach ($history as $row) {
 					$iid       = (int) $row['itemid'];
 					$sum[$iid] = ($sum[$iid] ?? 0.0) + (float) $row['value'];
 					$cnt[$iid] = ($cnt[$iid] ?? 0) + 1;

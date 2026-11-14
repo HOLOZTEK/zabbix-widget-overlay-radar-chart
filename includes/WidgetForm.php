@@ -149,6 +149,17 @@ class WidgetForm extends CWidgetForm {
 				(new CWidgetFieldSelect('avg_line_style', _('Average line style'), self::avgLineStyleValues()))
 					->setDefault(self::AVG_LINE_STYLE_DASHED)
 			)
+			// Data limits（zabbix-widget-radar-chart v1.0.6 と同じ範囲・既定値）。
+			// hist_limit: 集団時間平均（2時間未満＝ヒストリ）の History.get 1回あたりの最大行数。
+			// latest_warn_threshold: 「ホスト数 × 軸数」がこの値以上で描画負荷の警告を表示する。
+			->addField(
+				(new CWidgetFieldIntegerBox('hist_limit', _orc('History data limit'), 1000, 1000000))
+					->setDefault(50000)
+			)
+			->addField(
+				(new CWidgetFieldIntegerBox('latest_warn_threshold', _orc('Latest fetch warning threshold'), 10, 100000))
+					->setDefault(500)
+			)
 			->addField(
 				(new CWidgetFieldTimePeriod('time_period', _('Time period')))
 					->setDefault([

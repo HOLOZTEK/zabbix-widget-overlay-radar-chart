@@ -48,15 +48,15 @@ $color_picker = static function(string $name, $value) {
 			->addRowClass('js-row-fixed-only')
 	)
 	->addItem([
-		new CLabel(_orc('Grid')),
-		new CFormField(
+		(new CLabel(_orc('Grid')))->addClass('js-row-cross-section-only'),
+		(new CFormField(
 			(new CDiv([
 				(new CNumericBox('grid_columns', $data['fields']['grid_columns']->getValue(), 2)),
 				(new CTag('span', true, _orc('columns ×'))),
 				(new CNumericBox('grid_rows', $data['fields']['grid_rows']->getValue(), 2)),
 				(new CTag('span', true, _orc('rows'))),
 			]))->addClass('orc-style-row')
-		)
+		))->addClass('js-row-cross-section-only')
 	])
 	->addField(
 		(new CWidgetFieldIntegerBoxView($data['fields']['min_available_metrics']))
@@ -120,6 +120,21 @@ $color_picker = static function(string $name, $value) {
 					(new CWidgetFieldSelectView($data['fields']['avg_line_style']))->getView(),
 				]))->addClass('orc-style-row'),
 			]))->addClass('orc-style-block')
+		))->addClass('js-row-stacked-only')
+	])
+	->addItem([
+		(new CLabel(_orc('Data limits')))->addClass('js-row-stacked-only'),
+		(new CFormField(
+			(new CDiv([
+				(new CDiv([
+					(new CTag('span', true, _orc('History rows')))->addClass('orc-style-label'),
+					(new CNumericBox('hist_limit', $data['fields']['hist_limit']->getValue(), 7)),
+				]))->addClass('orc-style-row'),
+				(new CDiv([
+					(new CTag('span', true, _orc('Latest fetch warning')))->addClass('orc-style-label'),
+					(new CNumericBox('latest_warn_threshold', $data['fields']['latest_warn_threshold']->getValue(), 6)),
+				]))->addClass('orc-style-row'),
+			]))->addClass('orc-style-block orc-limits-block')
 		))->addClass('js-row-stacked-only')
 	])
 	->addField(
