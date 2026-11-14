@@ -5,6 +5,8 @@
  * @var array $data
  */
 
+use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
+
 $form = (new CForm())
 	->setId('orc_item_edit_form')
 	->setName('orc_item_edit_form')
@@ -17,6 +19,19 @@ if ($data['edit']) {
 }
 
 $form->addItem((new CSubmitButton())->addClass(ZBX_STYLE_FORM_SUBMIT_HIDDEN));
+
+$dir_options = [
+	CWidgetFieldItems::DIR_NORMAL   => _orc('Normal'),
+	CWidgetFieldItems::DIR_REVERSED => _orc('Reversed'),
+];
+
+$dir_select = (new CSelect('direction'))
+	->setId('orc_direction')
+	->setValue($data['direction']);
+
+foreach ($dir_options as $val => $label) {
+	$dir_select->addOption(new CSelectOption($val, $label));
+}
 
 $form->addItem(
 	(new CFormGrid())
@@ -45,6 +60,15 @@ $form->addItem(
 			),
 		])
 		->addItem([
+			(new CLabel(_orc('Min value'), 'orc_min_val'))->setAsteriskMark(),
+			new CFormField(
+				(new CTextBox('min_val', $data['min_val']))
+					->setId('orc_min_val')
+					->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
+					->setAttribute('placeholder', '0')
+			),
+		])
+		->addItem([
 			(new CLabel(_orc('Max value'), 'orc_max_val'))->setAsteriskMark(),
 			new CFormField(
 				(new CTextBox('max_val', $data['max_val']))
@@ -52,6 +76,10 @@ $form->addItem(
 					->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
 					->setAttribute('placeholder', '100')
 			),
+		])
+		->addItem([
+			new CLabel(_orc('Direction'), 'orc_direction'),
+			new CFormField($dir_select),
 		])
 )->addItem(
 	(new CScriptTag('orc_item_edit.init(' . json_encode([

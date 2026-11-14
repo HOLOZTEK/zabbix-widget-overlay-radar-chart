@@ -4,9 +4,14 @@ namespace Modules\OverlayRadarChart\Includes;
 
 use Zabbix\Widgets\CWidgetField;
 
+require_once __DIR__ . '/helpers.php';
+
 class CWidgetFieldItems extends CWidgetField {
 
 	public const DEFAULT_VIEW = CWidgetFieldItemsView::class;
+
+	public const DIR_NORMAL   = 0;
+	public const DIR_REVERSED = 1;
 
 	public const MIN_ITEMS = 3;
 	public const MAX_ITEMS = 8;
@@ -24,10 +29,12 @@ class CWidgetFieldItems extends CWidgetField {
 		$this->value = array_values(array_filter(array_map(static function ($item) {
 			if (!is_array($item)) return null;
 			return [
-				'itemid'  => (int) ($item['itemid'] ?? 0),
-				'name'    => (string) ($item['name'] ?? ''),
-				'label'   => (string) ($item['label'] ?? ''),
-				'max_val' => (string) ($item['max_val'] ?? '100'),
+				'itemid'    => (int) ($item['itemid'] ?? 0),
+				'name'      => (string) ($item['name'] ?? ''),
+				'label'     => (string) ($item['label'] ?? ''),
+				'min_val'   => (string) ($item['min_val'] ?? '0'),
+				'max_val'   => (string) ($item['max_val'] ?? '100'),
+				'direction' => (int) ($item['direction'] ?? self::DIR_NORMAL),
 			];
 		}, $items)));
 
@@ -38,7 +45,7 @@ class CWidgetFieldItems extends CWidgetField {
 		$items = [];
 
 		foreach ($values as $name => $value) {
-			if (preg_match('/^items\.(\d+)\.(itemid|name|label|max_val)$/', $name, $m)) {
+			if (preg_match('/^items\.(\d+)\.(itemid|name|label|min_val|max_val|direction)$/', $name, $m)) {
 				$items[(int) $m[1]][$m[2]] = $value;
 			}
 		}
@@ -49,19 +56,64 @@ class CWidgetFieldItems extends CWidgetField {
 
 	protected function getValidationRules(bool $strict = false): array {
 		return ['type' => API_OBJECTS, 'fields' => [
-			'itemid'  => ['type' => API_INT32],
-			'name'    => ['type' => API_STRING_UTF8, 'length' => 255],
-			'label'   => ['type' => API_STRING_UTF8, 'length' => 255],
-			'max_val' => ['type' => API_STRING_UTF8, 'length' => 64],
+			'itemid'    => ['type' => API_INT32],
+			'name'      => ['type' => API_STRING_UTF8, 'length' => 255],
+			'label'     => ['type' => API_STRING_UTF8, 'length' => 255],
+			'min_val'   => ['type' => API_STRING_UTF8, 'length' => 64],
+			'max_val'   => ['type' => API_STRING_UTF8, 'length' => 64],
+			'direction' => ['type' => API_INT32, 'in' => '0:1'],
 		]];
+	}
+
+	/**
+	 * min_val / max_val の数値性と min < max を、ウィジェット保存／API 経路でも検証する
+	 * （zabbix-widget-radar-chart issue #13 と同じ制約）。
+	 *
+	 * getValidationRules() は min_val / max_val を文字列長でしか見ないため、
+	 * アイテム編集モーダル（actions/ItemEdit.php）を通らない経路
+	 * （Zabbix API、dashboard.update、hidden field 改変、移行データ）では
+	 * min >= max や非数値が保存されうる。ここで同じ制約を担保する。
+	 * direction（0/1）は getValidationRules() 側で担保済み。
+	 */
+	public function validate(bool $strict = false): array {
+		$errors = parent::validate($strict);
+
+		if ($errors) {
+			return $errors;
+		}
+
+		foreach ($this->getValue() as $index => $item) {
+			// 最小値の空欄は 0 として扱う（旧設定・未入力互換）
+			$min_val = ($item['min_val'] === '') ? '0' : $item['min_val'];
+			$max_val = $item['max_val'];
+
+			$item_error = null;
+			if ($max_val === '' || !is_numeric($max_val)) {
+				$item_error = _orc('Max value must be a number.');
+			}
+			elseif (!is_numeric($min_val)) {
+				$item_error = _orc('Min value must be a number.');
+			}
+			elseif ((float) $min_val >= (float) $max_val) {
+				$item_error = _orc('Minimum value must be less than maximum value.');
+			}
+
+			if ($item_error !== null) {
+				$errors[] = _orc('Item').' '.($index + 1).': '.$item_error;
+			}
+		}
+
+		return $errors;
 	}
 
 	public function toApi(array &$widget_fields = []): void {
 		foreach ($this->getValue() as $i => $item) {
-			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR, 'name' => 'items.'.$i.'.itemid',  'value' => (string) $item['itemid']];
-			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR, 'name' => 'items.'.$i.'.name',    'value' => $item['name']];
-			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR, 'name' => 'items.'.$i.'.label',   'value' => $item['label']];
-			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR, 'name' => 'items.'.$i.'.max_val', 'value' => $item['max_val']];
+			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR,   'name' => 'items.'.$i.'.itemid',    'value' => (string) $item['itemid']];
+			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR,   'name' => 'items.'.$i.'.name',      'value' => $item['name']];
+			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR,   'name' => 'items.'.$i.'.label',     'value' => $item['label']];
+			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR,   'name' => 'items.'.$i.'.min_val',   'value' => $item['min_val']];
+			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_STR,   'name' => 'items.'.$i.'.max_val',   'value' => $item['max_val']];
+			$widget_fields[] = ['type' => ZBX_WIDGET_FIELD_TYPE_INT32, 'name' => 'items.'.$i.'.direction', 'value' => $item['direction']];
 		}
 	}
 }

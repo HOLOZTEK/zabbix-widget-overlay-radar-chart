@@ -118,9 +118,6 @@ msgstr ""
 msgid "Item is required."
 msgstr ""
 
-msgid "Max value must be a positive number."
-msgstr ""
-
 msgid "Only numeric (float or unsigned integer) items are supported."
 msgstr ""
 
@@ -213,4 +210,50 @@ msgid "Minimum available metrics per host"
 msgstr ""
 
 msgid "No hosts have enough available metrics to display."
+msgstr ""
+
+# v0.4.4: アイテムごとの最小値・軸方向、Data limits（zabbix-widget-radar-chart から移植）
+msgid "Min value"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Direction"
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Reversed"
+msgstr ""
+
+msgid "Max value must be a number."
+msgstr ""
+
+msgid "Min value must be a number."
+msgstr ""
+
+msgid "Minimum value must be less than maximum value."
+msgstr ""
+
+msgid "Data limits"
+msgstr ""
+
+msgid "History rows"
+msgstr ""
+
+msgid "Latest fetch warning"
+msgstr ""
+
+msgid "History data limit"
+msgstr ""
+
+msgid "Latest fetch warning threshold"
+msgstr ""
+
+msgid "History data limit reached. Aggregated values may be incomplete."
+msgstr ""
+
+msgid "Large number of target hosts. Dashboard rendering may be slow; narrow the host selection."
 msgstr ""

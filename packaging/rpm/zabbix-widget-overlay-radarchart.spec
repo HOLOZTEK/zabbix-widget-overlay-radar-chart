@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.3
+Version:        0.4.4
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -103,6 +103,11 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sat Nov 14 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.4-0
+- zabbix-widget-radar-chart で追加された設定機能を移植。
+  アイテムごとの最小値・軸方向（通常／反転）と min < max の保存時検証、
+  Data limits（History 取得行数上限・描画負荷の警告閾値）を追加。
+
 * Sat Nov 14 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.3-0
 - Zabbix 8.0 の設定画面でアイテムの追加・編集・削除・並べ替えが一覧と
   プレビューに即時反映されない不具合を修正（8.0 で廃止された

@@ -129,12 +129,13 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 	// 断面モードのグリッドセルサイズを算出する（zabbix-widget-radar-chart の #computeCellSize を移植）。
 	#computeCellSize(columns, rows) {
-		const size    = this._getContentsSize();
-		const toolbar = 30;
-		const gap     = 4;
-		const padding = 4;
+		const size     = this._getContentsSize();
+		const warnings = this.#data.warnings?.length ? 20 : 0;
+		const toolbar  = 30;
+		const gap      = 4;
+		const padding  = 4;
 		const w = Math.max(40, Math.floor((size.width  - padding * 2 - gap * (columns - 1)) / columns));
-		const h = Math.max(40, Math.floor((size.height - toolbar - padding * 2 - gap * (rows - 1)) / rows));
+		const h = Math.max(40, Math.floor((size.height - toolbar - warnings - padding * 2 - gap * (rows - 1)) / rows));
 		return {width: w, height: h};
 	}
 
@@ -194,6 +195,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		const render_hosts = avg_host ? [...chart_hosts, avg_host] : chart_hosts;
 
 		this._body.appendChild(this.#buildToolbar(chart_hosts.length, null));
+		this.#appendWarnings();
 
 		const chart_div = document.createElement('div');
 		chart_div.className = 'orc-chart';
@@ -228,6 +230,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		this._body.appendChild(
 			this.#buildToolbar(candidates.length, pages > 1 ? {page: this.#page, pages} : null)
 		);
+		this.#appendWarnings();
 
 		const count    = page_hosts.length;
 		const eff_cols = count <= 1 ? 1 : Math.min(count, grid_columns);
@@ -262,6 +265,18 @@ class CWidgetOverlayRadarChart extends CWidget {
 				this.#buildOption(cell_hosts, host_color, indicators, style, getAxis, host.name)
 			);
 		});
+	}
+
+	// サーバー警告（History limit 到達／対象ホスト過多）をツールバー直下に表示する。
+	// 文言はサーバー側で _orc() 済み。断面（受信）ロールには警告を伝播しない（積層側でのみ表示）。
+	#appendWarnings() {
+		const warnings = this.#data.warnings ?? [];
+		if (!warnings.length) return;
+
+		const warn = document.createElement('div');
+		warn.className = 'orc-warning';
+		warn.textContent = warnings.join('  /  ');
+		this._body.appendChild(warn);
 	}
 
 	// 積層の現在の表示状態（トグル適用後の実効値）を orc_snapshot 型としてブロードキャストする。
@@ -754,6 +769,27 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 		const {period_from, period_to} = this.#data;
 
+		// ─── チャート描画位置の正規化（zabbix-widget-radar-chart v1.0.7 と同じ方式）───
+		// 各軸を (value - min) / (max - min) で 0.0〜1.0 に正規化し、範囲外は 0/1 にクリップする。
+		// direction=1（反転）の軸は 1 - n として「min→外周 / max→中心」に描画する。
+		// 変換するのは描画位置だけで、ツールチップの値・単位・時刻は host.values（実値）を使う。
+		// データなしの軸は方向に関わらず中心(0)。min_val/direction を持たない indicators
+		// （旧版の積層からの断面スナップショット）は min=0・通常方向として扱う。
+		const plotValues = (host) => {
+			const no_data = host.no_data_indices ?? [];
+			return (host.values ?? []).map((v, i) => {
+				if (no_data.includes(i)) return 0;
+				const ind  = indicators[i] ?? {};
+				const min  = ind.min_val ?? 0;
+				const max  = ind.max_val ?? 1;
+				const span = max - min;
+				let n = span > 0 ? (v - min) / span : 0;
+				n = Math.max(0, Math.min(1, n));
+				if (ind.direction === 1) n = 1 - n;
+				return n;
+			});
+		};
+
 		// 表示中の全ホストで欠損している軸は赤色にする（平均値ポリゴンは判定対象外）
 		const real_hosts = chart_hosts.filter(h => !h.is_avg);
 		const axis_no_data = indicators.map((_, i) =>
@@ -803,7 +839,9 @@ class CWidgetOverlayRadarChart extends CWidget {
 			radar: {
 				indicator: indicators.map((ind, i) => ({
 					name:  CWidgetOverlayRadarChart.#wrapLabel(ind.label, 8),
-					max:   ind.max_val,
+					// 実値の正規化・反転・クリップは plotValues 側で行うため、軸スケールは 0〜1 に固定する
+					min:   0,
+					max:   1,
 					color: axis_no_data[i] ? '#e53935' : undefined,
 				})),
 				radius:   '60%',
@@ -826,7 +864,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 					// 実データが平均の陰に埋没しないよう、z を実ホストより低く設定して背面に描画する。
 					if (host.is_avg) {
 						return {
-							value:     host.values,
+							value:     plotValues(host),
 							name:      host.name,
 							lineStyle: {color: avg_color, width: avg_line_width, type: avg_line_type},
 							itemStyle: {color: avg_color},
@@ -837,7 +875,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 					}
 					const color = host_color.get(host.hostid);
 					return {
-						value:     host.values,
+						value:     plotValues(host),
 						name:      host.name,
 						lineStyle: {color},
 						itemStyle: {color},

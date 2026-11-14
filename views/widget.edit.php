@@ -122,6 +122,21 @@ $color_picker = static function(string $name, $value) {
 			]))->addClass('orc-style-block')
 		))->addClass('js-row-stacked-only')
 	])
+	->addItem([
+		(new CLabel(_orc('Data limits')))->addClass('js-row-stacked-only'),
+		(new CFormField(
+			(new CDiv([
+				(new CDiv([
+					(new CTag('span', true, _orc('History rows')))->addClass('orc-style-label'),
+					(new CNumericBox('hist_limit', $data['fields']['hist_limit']->getValue(), 7)),
+				]))->addClass('orc-style-row'),
+				(new CDiv([
+					(new CTag('span', true, _orc('Latest fetch warning')))->addClass('orc-style-label'),
+					(new CNumericBox('latest_warn_threshold', $data['fields']['latest_warn_threshold']->getValue(), 6)),
+				]))->addClass('orc-style-row'),
+			]))->addClass('orc-style-block orc-limits-block')
+		))->addClass('js-row-stacked-only')
+	])
 	->addField(
 		(new CWidgetFieldTimePeriodView($data['fields']['time_period']))
 			->addRowClass('js-row-stacked-only')
