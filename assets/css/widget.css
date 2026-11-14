@@ -51,34 +51,6 @@
 	color: #1f93ff !important;
 }
 
-.orc-mode-toggle {
-	display: flex;
-	align-items: center;
-	margin-left: 10px;
-	border: 1px solid #ccd5d9;
-	border-radius: 3px;
-	overflow: hidden;
-}
-
-.orc-mode-toggle button {
-	border: none;
-	background: none;
-	padding: 2px 8px;
-	font-size: 11px;
-	line-height: 16px;
-	cursor: pointer;
-	color: #555;
-}
-
-.orc-mode-toggle button + button {
-	border-left: 1px solid #ccd5d9;
-}
-
-.orc-mode-toggle button.orc-toggle-active {
-	background: #1f93ff;
-	color: #fff !important;
-}
-
 .orc-warning {
 	flex-shrink: 0;
 	padding: 2px 8px;

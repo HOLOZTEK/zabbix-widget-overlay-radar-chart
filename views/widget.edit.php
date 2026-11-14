@@ -48,15 +48,15 @@ $color_picker = static function(string $name, $value) {
 			->addRowClass('js-row-fixed-only')
 	)
 	->addItem([
-		new CLabel(_orc('Grid')),
-		new CFormField(
+		(new CLabel(_orc('Grid')))->addClass('js-row-cross-section-only'),
+		(new CFormField(
 			(new CDiv([
 				(new CNumericBox('grid_columns', $data['fields']['grid_columns']->getValue(), 2)),
 				(new CTag('span', true, _orc('columns ×'))),
 				(new CNumericBox('grid_rows', $data['fields']['grid_rows']->getValue(), 2)),
 				(new CTag('span', true, _orc('rows'))),
 			]))->addClass('orc-style-row')
-		)
+		))->addClass('js-row-cross-section-only')
 	])
 	->addField(
 		(new CWidgetFieldIntegerBoxView($data['fields']['min_available_metrics']))

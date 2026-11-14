@@ -3,6 +3,8 @@ zabbix-widget-overlay-radarchart (0.4.4) unstable; urgency=medium
   * zabbix-widget-radar-chart で追加された設定機能を移植。
     アイテムごとの最小値・軸方向（通常／反転）と min < max の保存時検証、
     Data limits（History 取得行数上限・描画負荷の警告閾値）を追加。
+  * 積層ウィジェット上部の積層/断面切り替えボタンを削除（ホストごとの表示は
+    断面ロールのウィジェットで行う）。Grid 設定は断面ロールでのみ表示。
 
  -- HOLOZTEK <ttake-55@users.noreply.github.com>  Sat, 14 Nov 2026 18:00:00 +0900
 
