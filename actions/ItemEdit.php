@@ -66,16 +66,7 @@ class ItemEdit extends CController {
 				return;
 			}
 
-			$num_error = null;
-			if ($max_val === '' || !is_numeric($max_val)) {
-				$num_error = _orc('Max value must be a number.');
-			}
-			elseif (!is_numeric($min_val)) {
-				$num_error = _orc('Min value must be a number.');
-			}
-			elseif ((float) $min_val >= (float) $max_val) {
-				$num_error = _orc('Minimum value must be less than maximum value.');
-			}
+			$num_error = CWidgetFieldItems::getRangeError($min_val, $max_val);
 
 			if ($num_error !== null) {
 				$this->setResponse(

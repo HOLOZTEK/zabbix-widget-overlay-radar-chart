@@ -87,16 +87,7 @@ class CWidgetFieldItems extends CWidgetField {
 			$min_val = ($item['min_val'] === '') ? '0' : $item['min_val'];
 			$max_val = $item['max_val'];
 
-			$item_error = null;
-			if ($max_val === '' || !is_numeric($max_val)) {
-				$item_error = _orc('Max value must be a number.');
-			}
-			elseif (!is_numeric($min_val)) {
-				$item_error = _orc('Min value must be a number.');
-			}
-			elseif ((float) $min_val >= (float) $max_val) {
-				$item_error = _orc('Minimum value must be less than maximum value.');
-			}
+			$item_error = self::getRangeError($min_val, $max_val);
 
 			if ($item_error !== null) {
 				$errors[] = _orc('Item').' '.($index + 1).': '.$item_error;
@@ -104,6 +95,32 @@ class CWidgetFieldItems extends CWidgetField {
 		}
 
 		return $errors;
+	}
+
+	/**
+	 * 最小値・最大値の文字列を検証し、エラーメッセージ（問題なければ null）を返す。
+	 * ItemEdit（アイテム編集モーダル）と validate()（ウィジェット保存）で共用する。
+	 * is_numeric() は "1e309" も通すため、float 変換後の有限性と max - min の
+	 * オーバーフローも確認する（非有限値は描画データを JSON 化できなくなる）。
+	 */
+	public static function getRangeError(string $min_val, string $max_val): ?string {
+		if ($max_val === '' || !is_numeric($max_val) || !is_finite((float) $max_val)) {
+			return _orc('Max value must be a number.');
+		}
+
+		if (!is_numeric($min_val) || !is_finite((float) $min_val)) {
+			return _orc('Min value must be a number.');
+		}
+
+		if ((float) $min_val >= (float) $max_val) {
+			return _orc('Minimum value must be less than maximum value.');
+		}
+
+		if (!is_finite((float) $max_val - (float) $min_val)) {
+			return _orc('The range between minimum and maximum values is too large.');
+		}
+
+		return null;
 	}
 
 	public function toApi(array &$widget_fields = []): void {

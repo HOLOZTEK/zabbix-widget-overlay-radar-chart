@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.4
+Version:        0.4.5
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -103,6 +103,12 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Tue Nov 17 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.5-0
+- レビュー issue #6 対応: アイテムの最大値に 0 を指定すると 100 として描画される
+  不具合を修正（未設定・空欄のときだけ既定値 100 を使う）。
+- 最小値・最大値に 1e309 のような有限でない値や、差が有限に収まらない範囲を
+  指定できないように検証を追加（アイテム編集ダイアログとウィジェット保存の両方）。
+
 * Sat Nov 14 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.4-0
 - zabbix-widget-radar-chart で追加された設定機能を移植。
   アイテムごとの最小値・軸方向（通常／反転）と min < max の保存時検証、
