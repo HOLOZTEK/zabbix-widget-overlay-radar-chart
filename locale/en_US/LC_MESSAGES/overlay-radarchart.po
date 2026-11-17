@@ -237,6 +237,9 @@ msgstr ""
 msgid "Minimum value must be less than maximum value."
 msgstr ""
 
+msgid "The range between minimum and maximum values is too large."
+msgstr ""
+
 msgid "Data limits"
 msgstr ""
 

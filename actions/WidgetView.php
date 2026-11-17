@@ -310,10 +310,11 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$indicators = [];
 		foreach ($items_cfg as $ic) {
 			$ref = $ref_by_id[$ic['itemid']] ?? null;
+			[$min_val, $max_val] = self::axisRange($ic['min_val'] ?? '', $ic['max_val'] ?? '');
 			$indicators[] = [
 				'label'     => $ic['label'] ?: ($ic['name'] ?: $ic['item_name']),
-				'min_val'   => (float) ($ic['min_val'] ?? 0),
-				'max_val'   => (float) ($ic['max_val'] ?: 100),
+				'min_val'   => $min_val,
+				'max_val'   => $max_val,
 				'direction' => (int) ($ic['direction'] ?? CWidgetFieldItems::DIR_NORMAL),
 				'units'     => $ref ? (string) $ref['units'] : '',
 			];
@@ -634,6 +635,27 @@ class WidgetView extends CControllerDashboardWidgetView {
 	// （zabbix-widget-radar-chart の Data limits と同じ範囲・既定値）。
 	private function histLimit(array $fields): int {
 		return max(1000, (int) ($fields['hist_limit'] ?? 50000));
+	}
+
+	// 固定アイテムの軸範囲（min, max）を返す。未設定・空文字のみ既定値（0 / 100）とし、
+	// 数値の 0 はそのまま使う（"0" は PHP では偽になるため ?: で既定値にしない）。
+	// 保存時検証を通っていない不正な範囲（非有限値・min >= max）は描画データを壊さないよう既定値にする。
+	private static function axisRange($min_val, $max_val): array {
+		$min_val = trim((string) $min_val);
+		$max_val = trim((string) $max_val);
+
+		if ($min_val === '') {
+			$min_val = '0';
+		}
+		if ($max_val === '') {
+			$max_val = '100';
+		}
+
+		if (CWidgetFieldItems::getRangeError($min_val, $max_val) !== null) {
+			return [0.0, 100.0];
+		}
+
+		return [(float) $min_val, (float) $max_val];
 	}
 
 	// 描画上の注意をチャート上部に表示するための警告文言を組み立てる。
