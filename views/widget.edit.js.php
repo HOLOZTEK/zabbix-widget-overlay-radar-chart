@@ -39,6 +39,16 @@ window.widget_overlay_radarchart_form = new class {
 			}
 		}
 
+		// 表示タブのカラーパレット: 項目名を置かないため、何の色か（グリッド線の色 など）を
+		// ツールチップと読み上げ名で示す。操作できる要素（7.0: ボタン／入力、8.0: <z-color-picker> とその中のボタン）に設定する。
+		for (const item of this.#form.querySelectorAll('.orc-inline-color[data-orc-color-name]')) {
+			const name = item.dataset.orcColorName;
+			for (const el of item.querySelectorAll('z-color-picker, button, input:not([type="hidden"])')) {
+				el.setAttribute('aria-label', name);
+				el.setAttribute('title', name);
+			}
+		}
+
 		this.#role.addEventListener('change', () => this.#updateForm());
 		if (this.#data_source) {
 			this.#data_source.addEventListener('change', () => this.#updateForm());

@@ -48,11 +48,25 @@ class CWidgetOverlayRadarChart extends CWidget {
 		requestAnimationFrame(() => this.#render());
 	}
 
+	// コントローラーは利用者向けの文字列を 'error' キーで返すが、Zabbix 標準の
+	// CWidget は 'error' を {title, messages} 形式とみなして processUpdateErrorResponse() に
+	// 渡すため、文字列のままでは何も表示されず、前回のチャートと台数表示が残っていた
+	// （ナビゲーターで値のないグループへ切り替えた場合など）。文字列はここで本文に表示する。
+	processUpdateErrorResponse(error) {
+		if (typeof error !== 'string') {
+			super.processUpdateErrorResponse(error);
+			return;
+		}
+
+		this._updateMessages();
+		this.#showError(error);
+	}
+
 	setContents(response) {
 		super.setContents(response);
 
 		if (response.error) {
-			this._body.textContent = response.error;
+			this.#showError(response.error);
 			return;
 		}
 
@@ -89,6 +103,20 @@ class CWidgetOverlayRadarChart extends CWidget {
 		}
 
 		requestAnimationFrame(() => this.#render());
+	}
+
+	// 前回の描画を破棄してメッセージだけを表示する。積層は空の状態を断面へ伝え、
+	// 断面に前回のホストと台数が残らないようにする。
+	#showError(message) {
+		this.#disposeCharts();
+		this.#data = null;
+		this._body.textContent = message;
+
+		if (Number(this._fields?.role ?? 0) === 0) {
+			this.broadcast({
+				orc_snapshot: {role: 'stacked', hosts: [], indicators: [], avg_host: null, style: {}}
+			});
+		}
 	}
 
 	#disposeCharts() {
@@ -347,14 +375,17 @@ class CWidgetOverlayRadarChart extends CWidget {
 		return tb;
 	}
 
-	// 表示ホスト数。全台を表示しているときは従来どおり「7 ホスト」、凡例で絞ったときは「7ホスト中3ホストを表示」。
+	// 表示ホスト数。全台を表示しているときは「13 ホスト」、凡例で絞ったときは「4/13 ホスト」（0台なら「0/13 ホスト」）。
+	// ホバー時は「13ホスト中4ホストを表示」の形で説明する（全台表示時も同じ形式）。
 	// 分母は現在の対象集合（Tree Navigator 等で切り替えた後の集合）のホスト数、分子は凡例で表示しているホスト数。
+	// 断面ではページ送りに関係なく全ページを通した台数を渡す（ページ番号は別に表示する）。
 	#buildHostCount(shown, total) {
 		const info = document.createElement('span');
 		info.className = 'orc-host-count';
 		info.textContent = shown >= total
 			? `${total} ${t('hosts')}`
-			: t('%1$s of %2$s hosts shown').replace('%1$s', shown).replace('%2$s', total);
+			: `${shown}/${total} ${t('hosts')}`;
+		info.title = t('%1$s of %2$s hosts shown').replace('%1$s', Math.min(shown, total)).replace('%2$s', total);
 
 		return info;
 	}

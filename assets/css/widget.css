@@ -30,7 +30,9 @@
 /* タブは共通項目の下にフォーム幅いっぱいで置く（ラベル列・入力列のグリッドをまたぐ）。 */
 form .orc-config-tabs-wrap {
 	grid-column: 1 / -1;
-	/* タブを切り替えてもダイアログの幅が変わらないよう、最も広いタブ（対象・軸）に合わせた幅を確保する */
+	/* タブを切り替えてもダイアログの幅・位置が変わらないよう、「対象」タブの幅を全タブ共通の固定幅とする。
+	   高さは各タブの内容に合わせる。 */
+	width: min(740px, calc(100vw - 120px));
 	min-width: min(740px, calc(100vw - 120px));
 }
 
@@ -42,6 +44,8 @@ form .orc-config-tabs > div[id] {
 form .form-grid > .form-field.orc-axes-field {
 	grid-column: 1 / -1;
 	min-width: 0;
+	/* 長いラベル・アイテム名でダイアログが広がらないよう、軸一覧の内容幅をダイアログの幅計算に含めない */
+	contain: inline-size;
 }
 
 /* 列幅: ドラッグ・範囲・方向・操作は必要な幅を固定で確保し、ラベル列に一定の幅を配分する。
@@ -63,10 +67,11 @@ form .orc-axes-table .orc-axes-col-drag {
 	width: 20px;
 }
 
-/* ラベル列とアイテム列の間に余白を置き、隣り合う別の列として読み分けられるようにする */
+/* ラベル列を優先して確保し（通常幅で「Load average (1m avg)」が読める幅）、
+   アイテム列との間に文字1〜2個分の余白を置く */
 form .orc-axes-table .orc-axes-col-label {
-	width: 30%;
-	padding-right: 24px;
+	width: 12.5em;
+	padding-right: 16px;
 }
 
 form .orc-axes-table .orc-axes-label {
@@ -76,7 +81,7 @@ form .orc-axes-table .orc-axes-label {
 }
 
 form .orc-axes-table .orc-axes-col-range {
-	width: 8.5em;
+	width: 7.5em;
 	padding-left: 12px;
 }
 
@@ -86,7 +91,7 @@ form .orc-axes-table .orc-axes-col-direction {
 
 /* 操作: 見出しを3アイコン全体の中央に揃える */
 form .orc-axes-table .orc-axes-col-actions {
-	width: 88px;
+	width: 84px;
 	text-align: center;
 	padding-left: 0;
 	padding-right: 0;

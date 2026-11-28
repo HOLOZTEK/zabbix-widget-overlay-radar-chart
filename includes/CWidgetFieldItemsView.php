@@ -119,7 +119,9 @@ class CWidgetFieldItemsView extends CWidgetFieldView {
 							->addClass(ZBX_STYLE_OVERFLOW_ELLIPSIS)
 							->addClass('orc-axes-item')
 					))->addClass('orc-axes-col-item'),
-					(new CCol($item['min_val'].' – '.$item['max_val']))->addClass('orc-axes-col-range'),
+					(new CCol($item['min_val'].' – '.$item['max_val']))
+						->setAttribute('title', $item['min_val'].' – '.$item['max_val'])
+						->addClass('orc-axes-col-range'),
 					(new CCol($dir_labels[$item['direction']] ?? ''))->addClass('orc-axes-col-direction'),
 					(new CCol([
 						(new CButtonIcon(ZBX_ICON_PENCIL, _orc('Edit')))

@@ -13,7 +13,7 @@ You run seven web servers and want to know which one behaves differently.
 3. Save. All seven servers appear as overlapping polygons. A server whose polygon sticks out on one axis is the one to investigate. Point at a vertex to see the host, value, unit, and collection time.
 4. Optionally add a second Overlay Radar Chart widget with the role **Cross section** and select the first widget as its data source. It shows one small radar chart per host in a 3 × 3 grid, using the same data and colors.
 
-Click hosts in the legend to hide them. The legend then reads, for example, "3 of 7 hosts shown".
+Click hosts in the legend to hide them. The host count above the chart then reads, for example, "3/7 hosts" (point at it to see "3 of 7 hosts shown"). When all hosts are shown, it reads "7 hosts".
 
 ## Download
 
@@ -72,8 +72,8 @@ Edit a dashboard, add a widget, choose the type **Overlay Radar Chart**, and kee
 | Tab | What to set |
 |---|---|
 | **Targets** | The hosts to compare: **Host groups**, **Hosts**, and/or **Host patterns** (wildcards with `*`). Host groups can also come from a navigator widget such as Tree Navigator. **Minimum available axes** hides hosts with values on fewer axes than this number (default 1). |
-| **Axes** | Three to eight numeric items. Each row shows the drag handle, **Label**, **Item** (with its host), **Range**, **Direction**, and the actions **Edit**, **Duplicate**, and **Remove**. Drag rows to change the order; the saved order is the order of the axes on the chart. Duplicate inserts a copy directly below the original. |
-| **Display** | One row per drawn element. **Initial display**: point, line, area. **Host**: line width, point size, area opacity (%). **Grid lines**: color, line width. **Average**: color, line width, point size, line style. **No-data axes**: label color (default light grey). |
+| **Axes** | Three to eight numeric items. Each row shows the drag handle, **Label**, **Item** (with its host), **Range**, **Direction**, and the actions **Edit**, **Duplicate**, and **Remove**. Drag rows to change the order; the saved order is the order of the axes on the chart. Duplicate inserts a copy directly below the original. Long item names are shortened with …; point at them to see the full name with the host. |
+| **Display** | One row per drawn element. **Initial display**: point, line, area. **Host**: line width, point size, area opacity (%). **Grid lines**: color palette, line width. **Average**: color palette, line width, line style, point size. **No-data axis labels**: color palette (default light grey). Point at a palette to see what it sets. |
 | **Data** | **Time period**, **History data limit**, and **Latest fetch warning threshold**. The warning threshold is compared with the number of displayed hosts multiplied by the number of axes; when it is reached, a warning appears above the chart. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes. |
 
 Unsaved values are kept when you switch tabs. If a value is invalid when you save, the form opens the tab that contains it and marks the field (or the axis row) in red.
@@ -98,7 +98,7 @@ Add another Overlay Radar Chart widget and set:
 - **Data source widget**: the Stacked widget from step 3
 - **Grid**: **Columns** and **Rows** (1–6 each, default 3 × 2)
 
-The Cross section widget does not read data itself. It mirrors the hosts, colors, axes, average overlay, legend filter, and no-data label color of the Stacked widget, one host per card. Use the page buttons when there are more hosts than cards.
+The Cross section widget does not read data itself. It mirrors the hosts, colors, axes, average overlay, legend filter, and no-data label color of the Stacked widget, one host per card. Use the page buttons when there are more hosts than cards. The host count is the same as on the Stacked widget and covers all pages.
 
 ### 7. (Optional) Link a navigator
 
@@ -112,7 +112,7 @@ You select each axis item on one host. The widget then looks for the same item o
 - Only monitored items of type numeric float or numeric unsigned are used.
 - If a host has several items with the same name, the one with the smallest item ID is used.
 - If a host has no matching item, or the item has no value yet, that axis has no data for that host. The point is drawn as the value 0, and the tooltip shows the dashboard time period instead of a collection time.
-- When none of the displayed hosts has data for an axis, the axis label is drawn in the **Label color** of **No-data axes** (Display tab). A value of 0 is data and uses the normal label color.
+- When none of the displayed hosts has data for an axis, the axis label is drawn in the color set for **No-data axis labels** (Display tab). A value of 0 is data and uses the normal label color.
 
 Items that come from the same template usually have the same name on every host, so they match without extra work. If item names differ between hosts (for example because the item was renamed on one host), those hosts show no data for that axis.
 

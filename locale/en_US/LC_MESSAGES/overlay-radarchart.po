@@ -22,9 +22,6 @@ msgstr ""
 msgid "Chart"
 msgstr ""
 
-msgid "Default display"
-msgstr ""
-
 msgid "Point"
 msgstr ""
 
@@ -74,9 +71,6 @@ msgid "rows"
 msgstr ""
 
 msgid "Average style"
-msgstr ""
-
-msgid "Color"
 msgstr ""
 
 msgid "Line style"
@@ -206,9 +200,6 @@ msgid "Radar chart requires at least 3 metrics."
 msgstr ""
 
 # Phase 4: Minimum available metrics per host
-msgid "Minimum available metrics per host"
-msgstr ""
-
 msgid "No hosts have enough available metrics to display."
 msgstr ""
 
@@ -340,13 +331,7 @@ msgstr ""
 msgid "Average"
 msgstr ""
 
-msgid "No-data axes"
-msgstr ""
-
 msgid "Area opacity"
-msgstr ""
-
-msgid "Label color"
 msgstr ""
 
 msgid "Minimum available axes"
@@ -356,4 +341,7 @@ msgid "Hosts with values on fewer axes than this number are not displayed."
 msgstr ""
 
 msgid "A warning is shown above the chart when the number of displayed hosts multiplied by the number of axes reaches this value. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes."
+msgstr ""
+
+msgid "No-data axis labels"
 msgstr ""

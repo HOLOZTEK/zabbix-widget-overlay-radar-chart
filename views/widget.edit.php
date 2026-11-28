@@ -126,15 +126,25 @@ if ($show_data_source) {
 // 見出し（ホスト・グリッド線・平均値 など）ごとに1行にまとめ、各入力の直前に短い項目名を置く。
 // 「項目名＋入力＋単位」を1つのまとまり（.orc-inline-item）にし、幅が足りないときはまとまり単位で折り返す。
 // data-orc-error-name にはフィールドのラベル（エラーメッセージの項目名）を入れ、エラー時の赤表示に使う。
-$inline_item = static function(string $name, string $short_label, $control, ?string $suffix = null,
+$inline_item = static function(string $name, ?string $short_label, $control, ?string $suffix = null,
 		?string $label_for = null) use ($fields): CDiv {
 	return (new CDiv([
-		new CLabel($short_label, $label_for ?? $name),
+		$short_label !== null ? new CLabel($short_label, $label_for ?? $name) : null,
 		$control,
 		$suffix !== null ? (new CSpan($suffix))->addClass('orc-inline-suffix') : null
 	]))
 		->addClass('orc-inline-item')
 		->setAttribute('data-orc-error-name', $fields[$name]->getLabel());
+};
+
+// カラーパレット: 直前の項目名（「色」など）は置かず、何の色かはツールチップと読み上げ名で示す。
+// 名前はフィールドのラベル（グリッド線の色・平均値の色・値がない軸のラベル色）。読み上げ名は JS で
+// パレットのボタンに設定する（Zabbix 7.0 の CColor と 8.0 の <z-color-picker> で構造が違うため）。
+$color_item = static function(string $name) use ($fields, $inline_item, $color_picker): CDiv {
+	return $inline_item($name, null, $color_picker($name, $fields[$name]->getValue()))
+		->addClass('orc-inline-color')
+		->setAttribute('title', $fields[$name]->getLabel())
+		->setAttribute('data-orc-color-name', $fields[$name]->getLabel());
 };
 
 $inline_row = static function(CFormGrid $grid, string $heading, string $label_for, array $items): void {
@@ -173,21 +183,20 @@ $inline_row($display, _orc('Host'), 'line_width', [
 	$inline_item('fill_opacity', _orc('Area opacity'), $number_input('fill_opacity', 3), '%')
 ]);
 $inline_row($display, _orc('Grid lines'), 'chart_color', [
-	$inline_item('chart_color', _orc('Color'), $color_picker('chart_color', $fields['chart_color']->getValue())),
+	$color_item('chart_color'),
 	$inline_item('chart_line_width', _orc('Line width'), $number_input('chart_line_width', 2))
 ]);
+// 平均値: 線幅と線種を隣り合わせにする（カラーパレット・線幅・線種・点の大きさ）
 $inline_row($display, _orc('Average'), 'avg_color', [
-	$inline_item('avg_color', _orc('Color'), $color_picker('avg_color', $fields['avg_color']->getValue())),
+	$color_item('avg_color'),
 	$inline_item('avg_line_width', _orc('Line width'), $number_input('avg_line_width', 2)),
-	$inline_item('avg_point_size', _orc('Point size'), $number_input('avg_point_size', 2)),
 	$inline_item('avg_line_style', _orc('Line style'),
 		(new CWidgetFieldSelectView($fields['avg_line_style']))->getView(), null, 'label-avg_line_style'
-	)
+	),
+	$inline_item('avg_point_size', _orc('Point size'), $number_input('avg_point_size', 2))
 ]);
-$inline_row($display, _orc('No-data axes'), 'nodata_label_color', [
-	$inline_item('nodata_label_color', _orc('Label color'),
-		$color_picker('nodata_label_color', $fields['nodata_label_color']->getValue())
-	)
+$inline_row($display, _orc('No-data axis labels'), 'nodata_label_color', [
+	$color_item('nodata_label_color')
 ]);
 
 // ── 積層: データ ───────────────────────────────────────────────────────────────
