@@ -19,12 +19,19 @@ class CWidgetFieldItems extends CWidgetField {
 	public const DEFAULT_VALUE = [];
 
 	public function __construct() {
-		parent::__construct('items', null);
+		parent::__construct('items', _orc('Axis'));
 		$this->setDefault(self::DEFAULT_VALUE);
 	}
 
 	public function setValue($value): static {
 		$items = (array) $value;
+
+		// フォーム送信では items[N][...] の N が並び順を表すが、PHP 配列の順序は送信された入力の
+		// 出現順になる（複製・編集の直後は、隠し入力がフォーム末尾に追加されている）。
+		// 添字が数値のときは添字順に並べ直し、一覧の順序＝保存される軸順にする。
+		if ($items && count(array_filter(array_keys($items), 'is_int')) === count($items)) {
+			ksort($items, SORT_NUMERIC);
+		}
 
 		$this->value = array_values(array_filter(array_map(static function ($item) {
 			if (!is_array($item)) return null;
@@ -90,7 +97,10 @@ class CWidgetFieldItems extends CWidgetField {
 			$item_error = self::getRangeError($min_val, $max_val);
 
 			if ($item_error !== null) {
-				$errors[] = _orc('Item').' '.($index + 1).': '.$item_error;
+				// 例: 「Axes: Axis 2 (CPU): Minimum value must be less than maximum value.」
+				// （タブ名＋一覧の行番号＋表示ラベルで、該当する軸を特定できるようにする）
+				$errors[] = $this->getErrorLabel().' '.($index + 1)
+					.($item['label'] !== '' ? ' ('.$item['label'].')' : '').': '.$item_error;
 			}
 		}
 

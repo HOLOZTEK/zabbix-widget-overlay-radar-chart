@@ -1,23 +1,34 @@
 <?php declare(strict_types = 0);
 
+use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
 use Modules\OverlayRadarChart\Includes\WidgetForm;
 
 ?>
 
 window.widget_overlay_radarchart_form = new class {
 
+	static ITEM_KEYS = ['itemid', 'name', 'label', 'min_val', 'max_val', 'direction'];
+
 	#form;
 	#role;
 	#data_source;
 	#list_items;
 	#item_index;
+	#tabs;
+	#tab_labels;
+	#axis_label;
 
-	init() {
+	init({tabs_id, tab_labels, axis_label}) {
 		// フォームIDは Zabbix 7.0 では 'widget-dialogue-form'、8.0以降では 'widget-form'。
 		this.#form        = document.getElementById('widget-dialogue-form') ?? document.getElementById('widget-form');
 		this.#role        = document.getElementById('role');
 		this.#data_source = document.getElementById('data_source');
 		this.#list_items  = document.getElementById('list_items');
+		this.#tabs        = document.getElementById(tabs_id);
+		this.#tab_labels  = tab_labels;
+		this.#axis_label  = axis_label;
+
+		this.#initTabs();
 
 		// Zabbix 7.0: CColor（.color-picker 内の input）は jQuery colorpicker による初期化が必要。
 		// Zabbix 8.0以降: <z-color-picker> が自己初期化し、jQuery colorpicker は存在しない。
@@ -25,6 +36,16 @@ window.widget_overlay_radarchart_form = new class {
 		if (typeof jQuery.fn.colorpicker === 'function') {
 			for (const cp of this.#form.querySelectorAll('.color-picker input')) {
 				$(cp).colorpicker({appendTo: '.overlay-dialogue-body', use_default: false});
+			}
+		}
+
+		// 表示タブのカラーパレット: 項目名を置かないため、何の色か（グリッド線の色 など）を
+		// ツールチップと読み上げ名で示す。操作できる要素（7.0: ボタン／入力、8.0: <z-color-picker> とその中のボタン）に設定する。
+		for (const item of this.#form.querySelectorAll('.orc-inline-color[data-orc-color-name]')) {
+			const name = item.dataset.orcColorName;
+			for (const el of item.querySelectorAll('z-color-picker, button, input:not([type="hidden"])')) {
+				el.setAttribute('aria-label', name);
+				el.setAttribute('title', name);
 			}
 		}
 
@@ -54,6 +75,8 @@ window.widget_overlay_radarchart_form = new class {
 			}).observe(this.#form, {childList: true, subtree: true});
 		}
 
+		this.#watchErrors();
+
 		if (!this.#list_items) return;
 
 		new CSortable(this.#list_items.querySelector('tbody'), {
@@ -68,10 +91,120 @@ window.widget_overlay_radarchart_form = new class {
 		this.#updateButtons();
 	}
 
+	/**
+	 * タブ（対象／軸／表示／データ）。初期表示は「対象」。
+	 * 軸の追加・編集・複製・削除・並べ替えの後はフォームを再読み込みする（一覧をサーバーで描画するため）が、
+	 * そのときは直前に開いていたタブへ戻す。編集中の値は再読み込みでも送信値として引き継がれる。
+	 */
+	#initTabs() {
+		const $tabs = jQuery(this.#tabs);
+		const restore = window.orc_form_restore_tab;
+		delete window.orc_form_restore_tab;
+
+		if (Number.isInteger(restore) && restore > 0) {
+			$tabs.tabs('option', 'active', restore);
+		}
+
+		// タブ切替時に開いたままの Color Picker（7.0の jQuery colorpicker）を閉じる（Zabbix標準の円グラフと同じ）。
+		$tabs.on('tabsactivate', () => {
+			if (typeof jQuery.colorpicker === 'function') {
+				jQuery.colorpicker('hide');
+			}
+		});
+	}
+
+	#activeTab() {
+		const active = jQuery(this.#tabs).tabs('option', 'active');
+		return Number.isInteger(active) ? active : 0;
+	}
+
+	/**
+	 * 適用時の入力エラーから該当タブと項目を特定する。
+	 * エラーメッセージの項目名は「タブ名: 項目名」（WidgetForm の prefixLabel）で、軸は「軸: 軸 N (ラベル)」。
+	 * エラーが表示されたら最初に該当するタブを開き、その項目（軸は一覧の行）に印を付ける。
+	 */
+	#watchErrors() {
+		const dialogue = this.#form.closest('.overlay-dialogue');
+		if (!dialogue) return;
+
+		// 軸一覧の操作でフォームが再読み込みされるとこのオブジェクトも作り直される。
+		// ダイアログは同じままなので、前の監視を止めてから付け直す（古いフォームを見続けないように）。
+		dialogue.orc_error_observer?.disconnect();
+		delete dialogue.dataset.orcLastError;
+
+		dialogue.orc_error_observer = new MutationObserver(() => {
+			if (!this.#form.isConnected) return;
+
+			const messages = [...dialogue.querySelectorAll('.msg-bad')];
+			const text = messages.map(m => m.textContent).join('\n');
+
+			if (dialogue.dataset.orcLastError === text) return;
+			dialogue.dataset.orcLastError = text;
+
+			if (text !== '') {
+				this.#markErrors(text);
+			}
+		});
+		dialogue.orc_error_observer.observe(dialogue, {childList: true, subtree: true});
+	}
+
+	#markErrors(text) {
+		for (const el of this.#form.querySelectorAll('.orc-has-error')) {
+			el.classList.remove('orc-has-error');
+		}
+
+		const panels = [...this.#tabs.querySelectorAll(':scope > div[id]')];
+		let first_tab = null;
+
+		this.#tab_labels.forEach((tab_label, tab_index) => {
+			const prefix = `${tab_label}: `;
+			if (!text.includes(prefix) || !panels[tab_index]) return;
+
+
+			// 複数項目をまとめた行の見出し（ホスト・平均値 など）は項目名の先頭と一致しうるため、ここでは照合しない
+			for (const label of panels[tab_index].querySelectorAll('.form-grid > label:not(.orc-inline-heading)')) {
+				const name = label.textContent.trim();
+				if (name !== '' && text.includes(prefix + name)) {
+					label.classList.add('orc-has-error');
+					label.nextElementSibling?.classList.add('orc-has-error');
+				}
+			}
+
+			// 1行に複数の項目を並べた行（表示タブ）: 項目ごとのまとまりと、その行の見出しを赤で示す
+			for (const item of panels[tab_index].querySelectorAll('.orc-inline-item[data-orc-error-name]')) {
+				if (text.includes(prefix + item.dataset.orcErrorName)) {
+					item.classList.add('orc-has-error');
+					item.closest('.form-field')?.previousElementSibling?.classList.add('orc-has-error');
+				}
+			}
+
+			const axis_re = new RegExp(`${this.#escape(prefix + this.#axis_label)} (\\d+)`, 'g');
+			const rows = this.#list_items ? this.#getItemRows() : [];
+
+			for (const m of text.matchAll(axis_re)) {
+				const row = rows[parseInt(m[1], 10) - 1];
+				if (row) {
+					row.classList.add('orc-has-error');
+				}
+			}
+
+			// 項目まで特定できなくても、タブ名を含むエラーがあればそのタブを開く
+			first_tab ??= tab_index;
+		});
+
+		if (first_tab !== null && this.#tabs.style.display !== 'none') {
+			jQuery(this.#tabs).tabs('option', 'active', first_tab);
+		}
+	}
+
+	#escape(s) {
+		return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	}
+
 	// role（Stacked/Cross section）と data_source（Fixed items / Metric Navigator）に応じて
 	// フォーム行の表示・入力可否を切り替える。非表示行の入力は disabled にして送信対象から
 	// 除外する（コアのclockウィジェットと同じ方式）。
-	//   - Cross section:              cross-section-only のみ表示
+	//   - Cross section:              タブを隠し、cross-section-only のみ表示
 	//   - Stacked + Fixed items:      stacked-only + fixed-only 表示、mn-only 非表示
 	//   - Stacked + Metric Navigator: stacked-only + mn-only 表示、fixed-only 非表示（排他）
 	#updateForm() {
@@ -79,14 +212,33 @@ window.widget_overlay_radarchart_form = new class {
 		const is_mn = !is_cross_section && this.#data_source
 			&& this.#data_source.value == <?= WidgetForm::DATA_SOURCE_METRIC_NAVIGATOR ?>;
 
+		for (const wrap of this.#form.querySelectorAll('.js-orc-tabs')) {
+			wrap.style.display = is_cross_section ? 'none' : '';
+		}
+
 		this.#setRowsVisible('.js-row-stacked-only', !is_cross_section);
 		this.#setRowsVisible('.js-row-cross-section-only', is_cross_section);
 		this.#setRowsVisible('.js-row-fixed-only', !is_cross_section && !is_mn);
 		this.#setRowsVisible('.js-row-mn-only', is_mn);
+
+		// 期間（time_period）は、選択（ダッシュボード／ウィジェット／カスタム）に応じて
+		// 「ウィジェット」「開始」「終了」の行を出し分ける処理をコアのフィールドが持っている。
+		// 行を直接表示すると、その出し分けを上書きしてしまうため、コアの hidden に任せる（コアの Item 値ウィジェットと同じ方式）。
+		const time_period = this.#form.fields?.time_period;
+		if (time_period) {
+			time_period.hidden = is_cross_section;
+		}
 	}
 
 	#setRowsVisible(selector, visible) {
+		// コアのフィールドオブジェクトがある場合、期間の行はコアに任せて対象から外す
+		const skip_time_period = this.#form.fields?.time_period !== undefined;
+
 		for (const row of this.#form.querySelectorAll(selector)) {
+			if (skip_time_period && row.matches('[class*="js-time_period-"]')) {
+				continue;
+			}
+
 			row.style.display = visible ? '' : 'none';
 
 			for (const field of row.querySelectorAll('input, select, textarea, button')) {
@@ -100,6 +252,10 @@ window.widget_overlay_radarchart_form = new class {
 				$ms.multiSelect(visible ? 'enable' : 'disable');
 			}
 		}
+
+		if (visible) {
+			this.#updateButtons();
+		}
 	}
 
 	// sort_order[items][] を持つ行だけをアイテム行として返す（Addボタン行を除外）
@@ -109,7 +265,9 @@ window.widget_overlay_radarchart_form = new class {
 	}
 
 	#processAction(e) {
-		const target = e.target;
+		const target = e.target.closest('button[name]');
+		if (!target || target.disabled) return;
+
 		let popup;
 
 		switch (target.getAttribute('name')) {
@@ -125,7 +283,7 @@ window.widget_overlay_radarchart_form = new class {
 				popup.addEventListener('dialogue.submit', (e) => this.#updateItems(e));
 				break;
 
-			case 'edit':
+			case 'edit': {
 				const fields = getFormFields(this.#form);
 				this.#item_index = target.closest('tr')
 					.querySelector('[name="sort_order[items][]"]').value;
@@ -139,6 +297,11 @@ window.widget_overlay_radarchart_form = new class {
 				).$dialogue[0];
 
 				popup.addEventListener('dialogue.submit', (e) => this.#updateItems(e));
+				break;
+			}
+
+			case 'duplicate':
+				this.#duplicateItem(target.closest('tr'));
 				break;
 
 			case 'remove': {
@@ -161,6 +324,48 @@ window.widget_overlay_radarchart_form = new class {
 				break;
 			}
 		}
+	}
+
+	/**
+	 * 選択行のラベル・アイテム参照・範囲・方向をコピーし、元の行の直下に挿入する。
+	 * 複製行は独立した軸（items[N]）になるため、以後は元行と別に編集・削除・並べ替えできる。
+	 */
+	#duplicateItem(row) {
+		const rows = this.#getItemRows();
+
+		if (rows.length >= <?= CWidgetFieldItems::MAX_ITEMS ?>) return;
+
+		const fields = getFormFields(this.#form);
+		const list = rows.map(r => {
+			const idx = r.querySelector('[name="sort_order[items][]"]').value;
+			return {...(fields.items?.[idx] ?? {})};
+		});
+
+		const pos = rows.indexOf(row);
+		if (pos < 0) return;
+
+		list.splice(pos + 1, 0, {...list[pos]});
+		this.#writeItems(list);
+		this.#reloadForm();
+	}
+
+	// items[N][...] の隠し入力を list の順序で書き直す（N = 軸順）。
+	#writeItems(list) {
+		for (const input of this.#form.querySelectorAll('[name^="items["]')) {
+			input.remove();
+		}
+
+		list.forEach((item, idx) => {
+			for (const key of this.constructor.ITEM_KEYS) {
+				if (item[key] === undefined || item[key] === null) continue;
+
+				const input = document.createElement('input');
+				input.type  = 'hidden';
+				input.name  = `items[${idx}][${key}]`;
+				input.value = item[key];
+				this.#form.appendChild(input);
+			}
+		});
 	}
 
 	#updateItems(e) {
@@ -190,6 +395,9 @@ window.widget_overlay_radarchart_form = new class {
 	// Zabbix 8.0以降: 同メソッドは廃止されたため、標準ウィジェット（Item history 等の this.reload()）と同じく
 	// ダイアログに CWidgetForm.EVENT_RELOAD_REQUEST を送る。
 	#reloadForm() {
+		// 再読み込み後のフォームで、今開いているタブ（通常は「軸」）に戻す。
+		window.orc_form_restore_tab = this.#activeTab();
+
 		if (typeof ZABBIX.Dashboard.reloadWidgetProperties === 'function') {
 			ZABBIX.Dashboard.reloadWidgetProperties();
 			return;
@@ -209,8 +417,7 @@ window.widget_overlay_radarchart_form = new class {
 	// 名前衝突（例: 行Aが旧#0→新#1、行Bが旧#1→新#0のとき単純に上書きすると衝突する）を
 	// 避けるため、一時名前空間を経由する2段階リネームにする。
 	#renumber() {
-		const rows = [...this.#list_items.querySelectorAll('tbody tr')]
-			.filter(row => row.querySelector('[name="sort_order[items][]"]'));
+		const rows = this.#getItemRows();
 
 		const moves = rows.map((row, idx) => {
 			const sort_input = row.querySelector('[name="sort_order[items][]"]');
@@ -233,15 +440,22 @@ window.widget_overlay_radarchart_form = new class {
 	}
 
 	#updateButtons() {
+		if (!this.#list_items) return;
+
 		const rows = this.#getItemRows().length;
-		const min  = <?= \Modules\OverlayRadarChart\Includes\CWidgetFieldItems::MIN_ITEMS ?>;
-		const max  = <?= \Modules\OverlayRadarChart\Includes\CWidgetFieldItems::MAX_ITEMS ?>;
+		const min  = <?= CWidgetFieldItems::MIN_ITEMS ?>;
+		const max  = <?= CWidgetFieldItems::MAX_ITEMS ?>;
+		const disabled = this.#list_items.closest('.js-row-fixed-only')?.style.display === 'none';
 
 		this.#list_items.querySelectorAll('[name="remove"]').forEach(btn => {
-			btn.disabled = rows <= min;
+			btn.disabled = disabled || rows <= min;
+		});
+
+		this.#list_items.querySelectorAll('[name="duplicate"]').forEach(btn => {
+			btn.disabled = disabled || rows >= max;
 		});
 
 		const add_btn = this.#list_items.querySelector('[name="add"]');
-		if (add_btn) add_btn.disabled = rows >= max;
+		if (add_btn) add_btn.disabled = disabled || rows >= max;
 	}
 };

@@ -13,6 +13,18 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 	static #AVG_HOST_ID = '__avg__';  // 平均値ポリゴンの疑似ホストID（凡例には出さない）
 
+	// 値がない軸のラベル色の既定値（v0.4.7。旧版の積層からのスナップショット等、色が届かない場合に使う）
+	static #NODATA_LABEL_COLOR = '9E9E9E';
+
+	// 軸ラベルの文字サイズ・行の高さ・軸とラベルの間隔（断面カードの余白計算と描画で共用）
+	static #AXIS_FONT_SIZE   = 10;
+	static #AXIS_LINE_HEIGHT = 12;
+	static #AXIS_NAME_GAP    = 4;
+	static #AXIS_WRAP_CHARS  = 8;
+
+	// 断面カードの下端に確保する軸ラベルの行数（真上・真下の軸ラベルはこの行数までに折り返し、超える分は「…」）
+	static #CARD_BOTTOM_LABEL_LINES = 3;
+
 	#chart          = null;
 	#grid_charts    = [];         // 断面（受信）ロールで生成する複数の ECharts インスタンス
 	#page           = 0;          // 断面（受信）ロールのページング状態
@@ -36,11 +48,25 @@ class CWidgetOverlayRadarChart extends CWidget {
 		requestAnimationFrame(() => this.#render());
 	}
 
+	// コントローラーは利用者向けの文字列を 'error' キーで返すが、Zabbix 標準の
+	// CWidget は 'error' を {title, messages} 形式とみなして processUpdateErrorResponse() に
+	// 渡すため、文字列のままでは何も表示されず、前回のチャートと台数表示が残っていた
+	// （ナビゲーターで値のないグループへ切り替えた場合など）。文字列はここで本文に表示する。
+	processUpdateErrorResponse(error) {
+		if (typeof error !== 'string') {
+			super.processUpdateErrorResponse(error);
+			return;
+		}
+
+		this._updateMessages();
+		this.#showError(error);
+	}
+
 	setContents(response) {
 		super.setContents(response);
 
 		if (response.error) {
-			this._body.textContent = response.error;
+			this.#showError(response.error);
 			return;
 		}
 
@@ -77,6 +103,20 @@ class CWidgetOverlayRadarChart extends CWidget {
 		}
 
 		requestAnimationFrame(() => this.#render());
+	}
+
+	// 前回の描画を破棄してメッセージだけを表示する。積層は空の状態を断面へ伝え、
+	// 断面に前回のホストと台数が残らないようにする。
+	#showError(message) {
+		this.#disposeCharts();
+		this.#data = null;
+		this._body.textContent = message;
+
+		if (Number(this._fields?.role ?? 0) === 0) {
+			this.broadcast({
+				orc_snapshot: {role: 'stacked', hosts: [], indicators: [], avg_host: null, style: {}}
+			});
+		}
 	}
 
 	#disposeCharts() {
@@ -187,7 +227,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		const chart_hosts = candidates.filter(h => !this.#hidden_hosts.has(h.hostid));
 		const render_hosts = avg_host ? [...chart_hosts, avg_host] : chart_hosts;
 
-		this._body.appendChild(this.#buildToolbar(chart_hosts.length));
+		this._body.appendChild(this.#buildToolbar(chart_hosts.length, candidates.length));
 		this.#appendWarnings();
 
 		const chart_div = document.createElement('div');
@@ -245,6 +285,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 					avg_line_width:   this.#show_line  ? (style.avg_line_width   ?? 2) : 0,
 					avg_point_size:   this.#show_point ? (style.avg_point_size   ?? 3) : 0,
 					avg_line_style:   style.avg_line_style   ?? 1,
+					nodata_label_color: style.nodata_label_color ?? CWidgetOverlayRadarChart.#NODATA_LABEL_COLOR,
 				},
 				period_from: this.#data.period_from,
 				period_to:   this.#data.period_to,
@@ -274,7 +315,9 @@ class CWidgetOverlayRadarChart extends CWidget {
 		const page_hosts = hosts.slice(this.#page * per_page, (this.#page + 1) * per_page);
 
 		this._body.appendChild(
-			this.#buildReceiverToolbar(hosts.length, pages > 1 ? {page: this.#page, pages} : null)
+			this.#buildReceiverToolbar(hosts.filter(h => !h.masked).length, hosts.length,
+				pages > 1 ? {page: this.#page, pages} : null
+			)
 		);
 
 		const count    = page_hosts.length;
@@ -298,7 +341,12 @@ class CWidgetOverlayRadarChart extends CWidget {
 			chart_div.style.cssText = 'width:100%;height:100%;';
 			cell.appendChild(chart_div);
 
-			const chart = echarts.init(chart_div, null, cell_size);
+			// 実際のカード内寸（枠線の内側）で描画する。取得できない場合は計算値を使う。
+			const size = cell.clientWidth > 0 && cell.clientHeight > 0
+				? {width: cell.clientWidth, height: cell.clientHeight}
+				: cell_size;
+
+			const chart = echarts.init(chart_div, null, size);
 			this.#grid_charts.push(chart);
 
 			const getAxis = this.#attachAxisTracker(chart);
@@ -307,27 +355,39 @@ class CWidgetOverlayRadarChart extends CWidget {
 			const cell_hosts = avg_host ? [host, avg_host] : [host];
 
 			chart.setOption(
-				this.#buildOption(cell_hosts, host_color, indicators, style, getAxis, host.name)
+				this.#buildOption(cell_hosts, host_color, indicators, style, getAxis, host.name, size)
 			);
 		});
 	}
 
 	// 断面（受信）専用の簡略ツールバー。積層側の状態をそのまま反映するのみで、点/線/面トグル・
 	// 平均オーバーレイ選択・全欠損非表示トグルなど独自の操作UIは持たない。
-	#buildReceiverToolbar(host_count, grid_paging) {
+	#buildReceiverToolbar(shown, total, grid_paging) {
 		const tb = document.createElement('div');
 		tb.className = 'orc-toolbar';
 
-		const info = document.createElement('span');
-		info.className = 'orc-host-count';
-		info.textContent = `${host_count} ${t('hosts')}`;
-		tb.appendChild(info);
+		tb.appendChild(this.#buildHostCount(shown, total));
 
 		if (grid_paging) {
 			tb.appendChild(this.#buildPaging(grid_paging));
 		}
 
 		return tb;
+	}
+
+	// 表示ホスト数。全台を表示しているときは「13 ホスト」、凡例で絞ったときは「4/13 ホスト」（0台なら「0/13 ホスト」）。
+	// ホバー時は「13ホスト中4ホストを表示」の形で説明する（全台表示時も同じ形式）。
+	// 分母は現在の対象集合（Tree Navigator 等で切り替えた後の集合）のホスト数、分子は凡例で表示しているホスト数。
+	// 断面ではページ送りに関係なく全ページを通した台数を渡す（ページ番号は別に表示する）。
+	#buildHostCount(shown, total) {
+		const info = document.createElement('span');
+		info.className = 'orc-host-count';
+		info.textContent = shown >= total
+			? `${total} ${t('hosts')}`
+			: `${shown}/${total} ${t('hosts')}`;
+		info.title = t('%1$s of %2$s hosts shown').replace('%1$s', Math.min(shown, total)).replace('%2$s', total);
+
+		return info;
 	}
 
 	// 候補ホスト群（candidates）から平均値ポリゴン用の疑似ホストを構築する。
@@ -356,8 +416,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 		};
 	}
 
-	// host_count: ツールバーに表示するホスト数（凡例フィルタ後）。
-	#buildToolbar(host_count) {
+	// shown: 凡例で表示しているホスト数、total: 現在の対象集合（凡例に並ぶホスト）の数。
+	#buildToolbar(shown, total) {
 		const tb = document.createElement('div');
 		tb.className = 'orc-toolbar';
 
@@ -373,10 +433,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		});
 		tb.appendChild(toggle);
 
-		const info = document.createElement('span');
-		info.className = 'orc-host-count';
-		info.textContent = `${host_count} ${t('hosts')}`;
-		tb.appendChild(info);
+		tb.appendChild(this.#buildHostCount(shown, total));
 
 		const objects = document.createElement('div');
 		objects.className = 'orc-obj-toggles';
@@ -504,7 +561,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 		rowbtns.className = 'orc-legend-rowbtns';
 
 		const row_inc = document.createElement('button');
-		row_inc.className = 'btn-icon zi-expand';
+		row_inc.type = 'button';
+		row_inc.className = 'orc-rowbtn orc-rowbtn-plus';
 		row_inc.title = t('Show more legend rows');
 		row_inc.disabled = this.#legend_rows >= CWidgetOverlayRadarChart.#LEGEND_MAX_ROWS;
 		row_inc.addEventListener('click', () => {
@@ -515,7 +573,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 		rowbtns.appendChild(row_inc);
 
 		const row_dec = document.createElement('button');
-		row_dec.className = 'btn-icon zi-collapse';
+		row_dec.type = 'button';
+		row_dec.className = 'orc-rowbtn orc-rowbtn-minus';
 		row_dec.title = t('Show fewer legend rows');
 		row_dec.addEventListener('click', () => {
 			this.#legend_rows = Math.max(CWidgetOverlayRadarChart.#LEGEND_MIN_ROWS, this.#legend_rows - 1);
@@ -525,6 +584,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		// 減らすボタンは2行以上の時だけ表示（1行の状態では増やすボタンのみ）
 		if (this.#legend_rows >= 2) {
 			rowbtns.appendChild(row_dec);
+			rowbtns.classList.add('has-minus');
 		}
 
 		main.appendChild(rowbtns);
@@ -620,6 +680,107 @@ class CWidgetOverlayRadarChart extends CWidget {
 			 + `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 	}
 
+	static #measure_ctx = null;
+
+	static #textWidth(text) {
+		if (CWidgetOverlayRadarChart.#measure_ctx === null) {
+			CWidgetOverlayRadarChart.#measure_ctx = document.createElement('canvas').getContext('2d');
+		}
+
+		const ctx = CWidgetOverlayRadarChart.#measure_ctx;
+		if (!ctx) return text.length * CWidgetOverlayRadarChart.#AXIS_FONT_SIZE;
+
+		// ECharts の既定フォント（sans-serif）で測る
+		ctx.font = `${CWidgetOverlayRadarChart.#AXIS_FONT_SIZE}px sans-serif`;
+
+		return ctx.measureText(text).width;
+	}
+
+	/**
+	 * 断面カード内のレーダーの中心・半径（px）を、軸ラベルが収まるように決める。
+	 * 基準は「3列×3行・6軸」の画面で、下端の軸ラベル（#CARD_BOTTOM_LABEL_LINES 行まで）が
+	 * カード枠に隠れない余白を確保する。
+	 * 上端は先頭軸（真上）のラベル行数＋ホスト名タイトル、左右は横向きの軸ラベルの幅を確保する。
+	 */
+	static #cardRadarLayout(axis_names, card, has_title) {
+		const C = CWidgetOverlayRadarChart;
+		const line   = C.#AXIS_LINE_HEIGHT;
+		const gap    = C.#AXIS_NAME_GAP;
+		const margin = 3;
+		const n = axis_names.length;
+
+		const lines  = axis_names.map(name => name.split('\n'));
+		const widths = lines.map(ls => Math.max(0, ...ls.map(l => C.#textWidth(l))));
+
+		const title_h = has_title ? 17 : 0;
+		const top     = margin + title_h + Math.min(lines[0]?.length ?? 1, C.#CARD_BOTTOM_LABEL_LINES) * line + gap;
+		const bottom  = margin + C.#CARD_BOTTOM_LABEL_LINES * line + gap;
+
+		// 先頭軸は真上、時計回りに 360/n 度ずつ並ぶ（ECharts radar の既定 startAngle 90）。
+		// 横方向は各軸の頂点 x = R·sinθ にラベル幅を足した位置がカード内に収まる R を求める。
+		let r_h = Infinity;
+		for (let i = 0; i < n; i++) {
+			const sin = Math.abs(Math.sin(2 * Math.PI * i / n));
+			if (sin < 0.2) continue;
+			r_h = Math.min(r_h, (card.width / 2 - margin - gap - widths[i]) / sin);
+		}
+
+		const r_v = (card.height - top - bottom) / 2;
+		const radius = Math.max(8, Math.min(r_v, r_h, card.width / 2 - margin));
+
+		return {
+			radius,
+			center: [card.width / 2, top + (card.height - top - bottom) / 2]
+		};
+	}
+
+	/**
+	 * 軸ラベルを表示幅（px）で折り返す。語の途中では折らず、1語が幅を超える場合（日本語など）は文字単位で折る。
+	 * max_lines を超える分は最終行の末尾を「…」にする（null なら行数を制限しない）。
+	 */
+	static #wrapLabelPx(text, max_width, max_lines = null) {
+		const C = CWidgetOverlayRadarChart;
+		const lines = [];
+		let line = '';
+
+		const pushChars = (word) => {
+			for (const ch of word) {
+				if (line !== '' && C.#textWidth(line + ch) > max_width) {
+					lines.push(line);
+					line = '';
+				}
+				line += ch;
+			}
+		};
+
+		for (const word of text.split(' ')) {
+			const candidate = line === '' ? word : line + ' ' + word;
+			if (C.#textWidth(candidate) <= max_width) {
+				line = candidate;
+			}
+			else if (C.#textWidth(word) <= max_width) {
+				lines.push(line);
+				line = word;
+			}
+			else {
+				if (line !== '') line += ' ';
+				pushChars(word);
+			}
+		}
+		if (line !== '') lines.push(line);
+
+		if (max_lines !== null && lines.length > max_lines) {
+			let last = lines[max_lines - 1];
+			while (last !== '' && C.#textWidth(last + '…') > max_width) {
+				last = last.slice(0, -1);
+			}
+			lines.length = max_lines;
+			lines[max_lines - 1] = last.trimEnd() + '…';
+		}
+
+		return lines.join('\n');
+	}
+
 	static #wrapLabel(text, maxChars) {
 		if (text.length <= maxChars) return text;
 		const words = text.split(' ');
@@ -647,7 +808,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 	// title: 断面モードの各グリッドセルにホスト名タイトルを表示する場合に指定する（積層モードでは null のまま）。
 	// 新規の色/サイズ設定は追加せず、積層モードの平均値ポリゴンと同系統の固定色・サイズを使う。
-	#buildOption(chart_hosts, host_color, indicators, style, getAxis, title = null) {
+	// card: 断面カードの描画サイズ（{width, height}）。指定時は軸ラベルの余白を確保してレーダーの中心・半径を決める。
+	#buildOption(chart_hosts, host_color, indicators, style, getAxis, title = null, card = null) {
 		const line_width       = this.#show_line  ? (style.line_width   ?? 2)         : 0;
 		const point_size       = this.#show_point ? (style.point_size   ?? 4) * 2      : 0;
 		const fill_opacity     = this.#show_area  ? (style.fill_opacity ?? 25) / 100   : 0;
@@ -688,11 +850,33 @@ class CWidgetOverlayRadarChart extends CWidget {
 			});
 		};
 
-		// 表示中の全ホストで欠損している軸は赤色にする（平均値ポリゴンは判定対象外）
+		// 表示中の全ホストで値がない軸は、軸名を「値がない軸のラベル色」で表示する（平均値ポリゴンは判定対象外）。
+		// 値がない＝アイテムがない、または値を取得できない（no_data_indices）。実測値 0 は有効値として通常色。
+		const nodata_label_color = '#' + (style.nodata_label_color || CWidgetOverlayRadarChart.#NODATA_LABEL_COLOR);
 		const real_hosts = chart_hosts.filter(h => !h.is_avg);
 		const axis_no_data = indicators.map((_, i) =>
 			real_hosts.length > 0 && real_hosts.every(h => (h.no_data_indices ?? []).includes(i))
 		);
+
+		// 左右に向く軸は従来どおり8文字目安で折り返す。真上・真下の軸は横に余裕があるため表示幅で折り返し、
+		// 断面カードでは確保した行数（#CARD_BOTTOM_LABEL_LINES）を超える分を「…」で省略してカード枠で切れないようにする。
+		const plot_width = card?.width ?? size.width ?? 300;
+		const axis_names = indicators.map((ind, i) => {
+			const label = ind.label ?? '';
+			const sin = Math.abs(Math.sin(2 * Math.PI * i / indicators.length));
+
+			if (sin >= 0.2) {
+				return CWidgetOverlayRadarChart.#wrapLabel(label, CWidgetOverlayRadarChart.#AXIS_WRAP_CHARS);
+			}
+
+			return CWidgetOverlayRadarChart.#wrapLabelPx(label, Math.max(60, Math.min(160, plot_width * 0.6)),
+				card !== null ? CWidgetOverlayRadarChart.#CARD_BOTTOM_LABEL_LINES : null
+			);
+		});
+
+		const layout = card !== null
+			? CWidgetOverlayRadarChart.#cardRadarLayout(axis_names, card, title !== null)
+			: {radius: '60%', center: title ? ['50%', '56%'] : ['50%', '50%']};
 
 		const option = {
 			backgroundColor: 'transparent',
@@ -735,19 +919,20 @@ class CWidgetOverlayRadarChart extends CWidget {
 				},
 			},
 			radar: {
-				indicator: indicators.map((ind, i) => ({
-					name:  CWidgetOverlayRadarChart.#wrapLabel(ind.label, 8),
+				indicator: axis_names.map((name, i) => ({
+					name,
 					// 実値の正規化・反転・クリップは plotValues 側で行うため、軸スケールは 0〜1 に固定する
 					min:   0,
 					max:   1,
-					color: axis_no_data[i] ? '#e53935' : undefined,
+					color: axis_no_data[i] ? nodata_label_color : undefined,
 				})),
-				radius:   '60%',
-				center:   title ? ['50%', '56%'] : ['50%', '50%'],
-				nameGap:  4,
+				radius:   layout.radius,
+				center:   layout.center,
+				nameGap:  CWidgetOverlayRadarChart.#AXIS_NAME_GAP,
 				axisName: {
-					fontSize: 10,
-					color:    '#555',
+					fontSize:   CWidgetOverlayRadarChart.#AXIS_FONT_SIZE,
+					lineHeight: CWidgetOverlayRadarChart.#AXIS_LINE_HEIGHT,
+					color:      '#555',
 				},
 				splitLine: {lineStyle: {color: chart_color, width: chart_line_width}},
 				splitArea: {show: false},

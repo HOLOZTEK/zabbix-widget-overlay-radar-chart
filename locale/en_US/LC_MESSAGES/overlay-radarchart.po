@@ -22,9 +22,6 @@ msgstr ""
 msgid "Chart"
 msgstr ""
 
-msgid "Default display"
-msgstr ""
-
 msgid "Point"
 msgstr ""
 
@@ -74,9 +71,6 @@ msgid "rows"
 msgstr ""
 
 msgid "Average style"
-msgstr ""
-
-msgid "Color"
 msgstr ""
 
 msgid "Line style"
@@ -206,9 +200,6 @@ msgid "Radar chart requires at least 3 metrics."
 msgstr ""
 
 # Phase 4: Minimum available metrics per host
-msgid "Minimum available metrics per host"
-msgstr ""
-
 msgid "No hosts have enough available metrics to display."
 msgstr ""
 
@@ -259,4 +250,98 @@ msgid "History data limit reached. Aggregated values may be incomplete."
 msgstr ""
 
 msgid "Large number of target hosts. Dashboard rendering may be slow; narrow the host selection."
+msgstr ""
+
+# v0.4.7
+msgid "Targets"
+msgstr ""
+
+msgid "Axes"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Data"
+msgstr ""
+
+msgid "Axis"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Host line width"
+msgstr ""
+
+msgid "Host point size"
+msgstr ""
+
+#, php-format
+msgid "Area opacity (%)"
+msgstr ""
+
+msgid "Grid line color"
+msgstr ""
+
+msgid "Grid line width"
+msgstr ""
+
+msgid "Average color"
+msgstr ""
+
+msgid "Average line width"
+msgstr ""
+
+msgid "Average point size"
+msgstr ""
+
+msgid "Average line style"
+msgstr ""
+
+msgid "No-data axis label color"
+msgstr ""
+
+msgid "Axes are taken from the Metric Navigator selection."
+msgstr ""
+
+#, php-format
+msgid "%1$s of %2$s hosts shown"
+msgstr ""
+
+# v0.4.7 表示タブの1行化・項目名とヘルプ
+msgid "Initial display"
+msgstr ""
+
+msgid "Host"
+msgstr ""
+
+msgid "Grid lines"
+msgstr ""
+
+msgid "Average"
+msgstr ""
+
+msgid "Area opacity"
+msgstr ""
+
+msgid "Minimum available axes"
+msgstr ""
+
+msgid "Hosts with values on fewer axes than this number are not displayed."
+msgstr ""
+
+msgid "A warning is shown above the chart when the number of displayed hosts multiplied by the number of axes reaches this value. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes."
+msgstr ""
+
+msgid "No-data axis labels"
 msgstr ""
