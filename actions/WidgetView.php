@@ -95,6 +95,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'avg_line_width'   => max(1, (int) ($fields['avg_line_width'] ?? 2)),
 			'avg_point_size'   => max(1, (int) ($fields['avg_point_size'] ?? 3)),
 			'avg_line_style'   => (int) ($fields['avg_line_style'] ?? 1),
+			// 既存設定に値がない場合は新しい既定色（薄いグレー）
+			'nodata_label_color' => (string) ($fields['nodata_label_color'] ?? WidgetForm::DEFAULT_NODATA_LABEL_COLOR),
 		];
 
 		$time_period = $fields['time_period'] ?? [];
@@ -415,6 +417,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'avg_line_width'   => max(1, (int) ($fields['avg_line_width'] ?? 2)),
 			'avg_point_size'   => max(1, (int) ($fields['avg_point_size'] ?? 3)),
 			'avg_line_style'   => (int) ($fields['avg_line_style'] ?? 1),
+			// 既存設定に値がない場合は新しい既定色（薄いグレー）
+			'nodata_label_color' => (string) ($fields['nodata_label_color'] ?? WidgetForm::DEFAULT_NODATA_LABEL_COLOR),
 		];
 
 		$time_period = $fields['time_period'] ?? [];

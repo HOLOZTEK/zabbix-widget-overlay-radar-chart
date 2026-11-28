@@ -6,9 +6,9 @@
 
 Overlay Radar Chart は、複数ホストの数値メトリックを半透明のポリゴンとして1枚のレーダーチャートへ重ね合わせる Zabbix ダッシュボードウィジェットです。外れ値、特異な形状、集団平均からの逸脱をひと目で把握できます。
 
-積層（Stacked）ロールのインスタンスがデータを取得・表示し、1つ以上の断面（Cross section）ロールのインスタンスが同じ状態をホスト別チャートのページ付きグリッドとしてミラーできます。積層ロールは、固定したホスト／アイテム指定、または Metric Navigator から受け取った「ホスト × Metric」の組み合わせをデータソースとして使用できます。
+積層（Stacked）ロールのインスタンスがデータを取得・表示し、1つ以上の断面（Cross section）ロールのインスタンスが同じ状態をホスト別チャートのページ付きグリッドとしてミラーできます。新しく追加するウィジェットはホスト／アイテム指定を使い、以前の版で Metric Navigator を参照元として保存した設定も互換性を維持します。
 
-[最新リリース](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v0.4.5) | [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.5/zabbix-widget-overlay-radarchart-0.4.5.noarch.rpm) | [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.5/zabbix-widget-overlay-radarchart_0.4.5_all.deb)
+[最新リリース](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v0.4.7) | [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm) | [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart_0.4.7_all.deb) | [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.zip)
 
 ## Overlay Radar Chart を使う理由
 
@@ -22,12 +22,14 @@ Overlay Radar Chart は、複数ホストの数値メトリックを半透明の
   <tr><th align="left" nowrap>機能</th><th align="left">説明</th></tr>
   <tr><td nowrap>複数ホストの重ね合わせ</td><td>対象となる全ホストのレーダーポリゴンを半透明で1枚のチャートへ重ね合わせます。</td></tr>
   <tr><td nowrap>積層／断面の2ロール</td><td>積層インスタンスをデータ・表示状態の送信元とし、1つ以上のページ付きホスト別グリッドへミラーします。</td></tr>
-  <tr><td nowrap>2種類のデータソース</td><td>固定したホスト／アイテム、または Metric Navigator がブロードキャストする「ホスト × Metric」の選択を使用します。</td></tr>
+  <tr><td nowrap>4タブの設定画面</td><td>積層ロールの設定を「対象・軸・表示・データ」に整理し、未保存値を保持して、保存エラーのあるタブを自動的に開きます。</td></tr>
+  <tr><td nowrap>軸一覧</td><td>ラベル、ホスト名付きアイテム、範囲、方向を表示し、ドラッグ並べ替え・複製・編集・削除に対応します。</td></tr>
   <tr><td nowrap>平均オーバーレイ</td><td>集団平均または集団期間平均を、ホスト別スタイルとは独立した表示設定で重ね合わせます。</td></tr>
-  <tr><td nowrap>軸制御</td><td>固定アイテムモードではアイテムごとの最小値と通常／反転軸を使用し、Metric Navigator モードでは Metric ごとに全ホスト共通の動的な最大値を算出します。</td></tr>
-  <tr><td nowrap>有効メトリック数フィルター</td><td>欠損値補正の前に、有効メトリック数が設定した閾値未満のホストを除外します。</td></tr>
-  <tr><td nowrap>インタラクティブ表示</td><td>カスタム凡例、ホストの表示切り替え、ページング、リセット、点／線／面の切り替え、ツールチップ、欠損表示を提供します。</td></tr>
-  <tr><td nowrap>ウィジェット連携</td><td>Tree Navigator、Topology Navigator、互換ウィジェットからホストグループを受信し、Metric Navigator から <code>mn_selection</code> を受信します。</td></tr>
+  <tr><td nowrap>軸制御</td><td>軸ごとの最小値・最大値と通常／反転方向に対応します。</td></tr>
+  <tr><td nowrap>有効軸数フィルター</td><td>欠損値補正の前に、有効軸数が設定した閾値未満のホストを除外します。</td></tr>
+  <tr><td nowrap>インタラクティブ表示</td><td>丸型の＋／−行数ボタンを備えたカスタム凡例、ホストの表示切り替え、ページング、リセット、点／線／面、ホスト数、ツールチップ、値がない軸のラベル色を提供します。</td></tr>
+  <tr><td nowrap>空状態の処理</td><td>対象ホストが0件になったとき、積層・断面とも前回のチャートを消去し、理由を示すメッセージを表示します。</td></tr>
+  <tr><td nowrap>ウィジェット連携</td><td>Tree Navigator、Topology Navigator、互換ナビゲーターからホストグループを受信します。</td></tr>
   <tr><td nowrap>多言語対応</td><td>英語と日本語のユーザーインターフェース翻訳を同梱しています。</td></tr>
 </table>
 
@@ -37,34 +39,45 @@ Overlay Radar Chart は、複数ホストの数値メトリックを半透明の
 |------|------|
 | Role | `Stacked`（積層・データ取得＋ブロードキャスト元）/ `Cross section`（断面・受信専用） |
 | Data source widget | 断面ロール時のみ。参照元となる積層ウィジェットを指定 |
-| Data source | 積層ロール時のデータ供給元。`Fixed items` / `Metric Navigator`（`mn_selection` から供給・排他） |
-| Metric Navigator widget | 積層ロールで Data source = Metric Navigator のときのみ。参照元の Metric Navigator ウィジェットを指定 |
-| Host groups | 積層ロール・固定アイテムモード時のみ。対象ホストグループ（ナビゲーター連動または直接指定） |
-| Hosts | 積層ロール・固定アイテムモード時のみ。対象ホスト（直接指定） |
-| Host patterns | 積層ロール・固定アイテムモード時のみ。ホスト名パターン（`*` でワイルドカード指定）。Host groups 指定時はそのグループ内に限定 |
-| Items | 積層ロール・固定アイテムモード時のみ。表示アイテム（3〜8個、数値型のみ）。各アイテムにラベル・最小値・最大値・軸方向（通常／反転）を設定 |
+| 対象 › ホストグループ | 対象ホストグループを直接選択するか、互換ナビゲーターから受信 |
+| 対象 › ホスト | 対象ホストを個別に選択 |
+| 対象 › ホストパターン | `*` のワイルドカードでホスト名を絞り込み。ホストグループ指定時はそのグループ内に限定 |
+| 対象 › 最小有効軸数 | 値を取得できた軸がこの数に満たないホストを除外（既定1） |
+| 軸 | 3〜8個の数値アイテムにラベル・最小値・最大値・方向を設定。ドラッグでチャートの順序を変更し、操作列から編集・複製・削除 |
+| 表示 › 初期表示 | 点・線・面の初期表示を設定 |
+| 表示 › ホスト | 線幅・点の大きさ・面の不透明度を設定 |
+| 表示 › グリッド線 | 読み上げ名付きの色パレットと線幅を設定 |
+| 表示 › 平均値 | 色・線幅・線種・点の大きさをホスト別スタイルとは独立して設定 |
+| 表示 › 値がない軸のラベル | 表示中の全ホストで値がない軸のラベル色を設定（既定: 薄いグレー） |
 | Grid | 断面ロール時のみ。グリッド列数・行数（各1〜6、既定3列×2行） |
-| Minimum available metrics per host | 積層ロール時のみ。有効Metric数がこの値未満のホストを描画対象から除外（既定1） |
-| Data limits | `History rows`＝期間平均の History 取得行数上限（1,000〜1,000,000、既定50,000）/ `Latest fetch warning`＝ホスト数×軸数の警告閾値（10〜100,000、既定500） |
-| Style | 線の太さ・点の大きさ・重ね合わせの不透明度・チャート軸の色と太さ・点／線／面の初期表示 |
-| Average style | 平均オーバーレイの色・線の太さ・点の大きさ・実線／破線をホスト別スタイルとは独立して設定 |
-| Time period | データ取得と集団期間平均にダッシュボードの期間を使用 |
+| データ › 期間 | データ取得と集団期間平均の期間を設定。ダッシュボード／ウィジェット／カスタムに応じて必要な欄だけを表示 |
+| データ › ヒストリー件数上限 | 2時間未満の期間平均で使用する History 行数を制限（1,000〜1,000,000、既定50,000） |
+| データ › 最新値取得の警告閾値 | 表示対象ホスト数×軸数が設定値へ達した場合に警告（10〜100,000、既定500） |
+| 旧データソース | 新規ウィジェットでは選択欄を表示しません。以前に Metric Navigator 参照元で保存した設定は動作を継続し、編集時には旧選択欄を表示します。 |
 
 ## ダッシュボード連携
 
 ### 積層ロールと断面ロール
 
-1つの積層インスタンスがデータ取得、複数ホストの重ね合わせ表示、現在の表示状態のブロードキャストを担当します。断面インスタンスは、この積層ウィジェットをデータソースとして選択し、フィルター後のホスト、色、軸定義、平均オーバーレイ、表示状態をホスト別チャートとしてミラーします。断面側のページ切り替えでは、表示ページだけが変わり、データの再取得や再計算は行いません。
+1つの積層インスタンスがデータ取得、複数ホストの重ね合わせ表示、現在の表示状態のブロードキャストを担当します。断面インスタンスは、この積層ウィジェットを参照元として選択し、フィルター後のホスト、色、軸定義、平均オーバーレイ、凡例の絞り込み、値がない軸のラベル色、表示状態をホスト別チャートとしてミラーします。断面側のページ切り替えでは、表示ページだけが変わり、データの再取得や再計算は行いません。断面カードの真下にある軸ラベルは3行まで表示できます。
+
+積層・断面とも、凡例でホストを非表示にするとホスト数を `表示数/全体数 ホスト` と表示し、全ホスト表示時は `全体数 ホスト` と表示します。断面のホスト数は全ページの合計です。
 
 ### 固定アイテムモード
 
-固定アイテムモードでは、ホストグループ、個別ホスト、ワイルドカードによるホストパターンで対象を指定し、3〜8個の数値アイテムを軸に使用します。各アイテムにラベル、最小値、最大値、通常／反転の軸方向を設定できます。値は `(値 - 最小値) / (最大値 - 最小値)` で正規化され、軸の範囲外はクリップされます。ツールチップには取得した実値を表示します。
+既定の操作では、ホストグループ、個別ホスト、ワイルドカードによるホストパターンで対象を指定し、3〜8個の数値アイテムを軸に使用します。各アイテムにラベル、最小値、最大値、通常／反転の軸方向を設定できます。値は `(値 - 最小値) / (最大値 - 最小値)` で正規化され、軸の範囲外はクリップされます。ツールチップには取得した実値を表示します。
 
 最小値は最大値より小さくする必要があります。有限でない値や、差が有限値に収まらない範囲は、アイテム編集ダイアログまたはウィジェットの保存時に拒否されます。
 
-### Metric Navigator モード
+### ホスト間でのアイテムの対応付け
 
-Metric Navigator モードでは、アイテムキーを再解決せず、`mn_selection` が提供する「ホスト × Metric」の組み合わせと `itemid` をそのまま使用します。並び順は `metrics[]` → `targets[]` の順で安定させ、表示名は Metric Navigator v0.2.2 以降が提供する `hosts[]` マップから取得します。
+各軸のアイテムは1台のホスト上で選びます。ウィジェットは対象ホストごとに、アイテムキー・テンプレート・ホストではなく、完全に一致する **アイテム名** で対応付けます。監視中の数値（浮動小数）または数値（整数）だけを対象とし、同名アイテムが複数ある場合は最も小さいアイテムIDを使います。
+
+該当アイテムがない、または値がない場合、その軸は0として描き、ツールチップには収集時刻の代わりにダッシュボード期間を表示します。表示中の全ホストで値がない軸は設定した欠損色を使います。収集値0は有効なデータであり、通常のラベル色を維持します。
+
+### 旧 Metric Navigator モード
+
+新規ウィジェットではデータソースの選択欄を表示しません。以前の版で Metric Navigator を参照元として保存したウィジェットは、引き続き `mn_selection` を使用し、編集時に旧データソース欄を表示します。アイテム名を再解決せず、ペイロードの「ホスト × Metric」と `itemid` をそのまま使います。
 
 レーダーチャートの描画には3つ以上の Metric が必要です。軸の最小値は0固定です。`%` の Metric は観測値が100を超えるまで最大値を100とし、それ以外は人が読みやすい「Nice Ceiling」を使います。同じ Metric の最大値は全ホストで共通となり、現在の選択と期間に対して固定されます。
 
@@ -72,16 +85,16 @@ Metric Navigator モードでは、アイテムキーを再解決せず、`mn_se
 
 集団平均は、ホスト／アイテムごとの最新表示値を使います。集団期間平均は、ダッシュボード期間についてホスト／アイテムごとの平均を算出し、2時間未満では History、長い期間では Trend を使用したうえで、ホスト間の平均を算出します。平均オーバーレイは凡例によるホスト非表示とは独立していますが、全欠損ホストのフィルターは適用されます。
 
-有効メトリック数フィルターは、表示用の欠損値補正より前に実行されます。閾値未満のホストは積層・断面の両方から除外され、動的軸の算出対象にも含まれません。
+最小有効軸数フィルターは、表示用の欠損値補正より前に実行されます。閾値未満のホストは積層・断面の両方から除外されます。最新値取得の警告では、凡例でホストを非表示にする前の対象ホスト数を使います。
 
 ## 制約事項
 
 - **数値アイテムのみ**: float（小数）および unsigned integer（符号なし整数）型のアイテムのみ使用できます。文字列・テキスト・ログ型は選択不可です。
 - **ホストグループとホストパターンの併用**: `Host groups` と `Host patterns` を両方指定した場合、ホストパターンの検索範囲がホストグループでスコープ限定されます（OR マージではありません）。
 - **集計方法（最大値・最小値）は未実装**: 平均（集団平均・集団期間平均）のみ対応しています。集計期間（Time period）はホスト取得・ツールチップの補助表示に加え、集団期間平均の算定にも使用されます。
-- **Metric Navigator モードは `mn_selection` に依存**: 同一ダッシュボード上に Metric Navigator ウィジェットが存在し、`hosts[]` を含む `mn_selection`（Metric Navigator v0.2.2 以降）をブロードキャストしている必要があります。Overlay Radar Chart 側ではアイテムキーの再解決を行わないため、ペイロードに `itemid` が無いセルは欠損（データなし）扱いになります。Metric Navigator モードでは `Host groups` / `Hosts` / `Host patterns` / `Items` は無視されます。選択された Metric が3未満の場合は描画されません（Metric Navigator 側の選択数自体には制限がありません）。軸方向反転・集計方法選択（最新値/最大値/最小値/平均値）には対応していません。
-- **Metric Navigator モードの軸上限は自動算出のみ**: アイテムごとの管理者設定（Tag による axis_max 指定等）には対応していません。軸最小値は常に0固定です（負値を含むデータの軸表現は本フェーズの対象外）。
-- **ホストあたりの最小有効メトリック数の既定値（1）でも動作が変わる場合があります**: 既定値1は従来の全欠損ホスト非表示フィルターに近い挙動ですが、有効Metricが0件（＝全軸データなし）のホストは既定値のままでも除外対象になるため、その点のみ既定値でも従来と挙動が変わる可能性があります。
+- **最小有効軸数**: 既定値1では、どの軸にもデータがないホストを描画しません。
+- **旧 Metric Navigator モード**: 新規ウィジェットではデータソースとして選択できません。以前に保存した設定は互換性を維持しますが、有効な `mn_selection` と `itemid` が必要です。
+- **旧 Metric Navigator モードの軸**: 固定アイテムの最小値と反転軸を使わず、非負値の動的軸だけに対応します。
 
 ## 動作要件
 
@@ -96,40 +109,40 @@ Metric Navigator モードでは、アイテムキーを再解決せず、`mn_se
 
 ## インストール
 
-[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases) から RPM または DEB パッケージを取得します。パッケージは、`/usr/share/zabbix/ui/modules` が存在する場合はその配下へ、存在しない場合は `/usr/share/zabbix/modules` の配下へ、`overlay-radarchart` としてモジュールを配置します。
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases) から RPM、DEB、または手動インストール用ZIPを取得します。RPMとDEBは、`/usr/share/zabbix/ui/modules` が存在する場合はその配下へ、存在しない場合は `/usr/share/zabbix/modules` の配下へ、`overlay-radarchart` としてモジュールを配置します。
 
 ### RPM パッケージ
 
 ```bash
-rpm -Uvh zabbix-widget-overlay-radarchart-0.4.5.noarch.rpm
+rpm -Uvh zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm
 ```
 
 ### DEB パッケージ
 
 ```bash
-dpkg -i zabbix-widget-overlay-radarchart_0.4.5_all.deb
+dpkg -i zabbix-widget-overlay-radarchart_0.4.7_all.deb
 ```
 
-### ソースからのインストール
+### 手動インストール
 
-通常は RPM または DEB でのインストールを推奨します。利用許諾を得た利用者がタグ付きソースから配置する場合:
+通常は RPM または DEB でのインストールを推奨します。利用許諾を得た利用者がリリース添付の正式ZIPから配置する場合:
 
 ```bash
-git clone --branch v0.4.5 --depth 1 https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart.git
-install -d /usr/share/zabbix/ui/modules/overlay-radarchart
-cd zabbix-widget-overlay-radarchart
-cp -a manifest.json Module.php Widget.php actions assets includes locale views /usr/share/zabbix/ui/modules/overlay-radarchart/
+unzip zabbix-widget-overlay-radarchart-0.4.7.zip
+cp -r overlay-radarchart /usr/share/zabbix/ui/modules/   # または /usr/share/zabbix/modules/
 ```
 
-`/usr/share/zabbix/ui/modules` が存在しない場合は、`/usr/share/zabbix/modules/overlay-radarchart` を使用してください。
-
-インストール後、Zabbix の **管理 → モジュール** からモジュールディレクトリを再スキャンし、Overlay Radar Chart を有効化してダッシュボードへ追加してください。
+インストール後、Zabbix の **管理 → 一般設定 → モジュール** で **ディレクトリのスキャン** を実行し、Overlay Radar Chart を有効化してダッシュボードへ追加してください。
 
 ## ドキュメント
 
 - [パッケージ変更履歴](debian/changelog)
 - [モジュールマニフェスト](manifest.json)
 - [サードパーティー通知](THIRD_PARTY_NOTICES.md)
+
+## パッケージの内容
+
+RPM・DEB・ZIPは同じリビジョンからビルドしています。いずれも実行モジュール、`README.md`、`README.ja.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md` を含みます。RPMとDEBは `/usr/share/zabbix-widget-overlay-radarchart/` に控えを置き、インストール時に使用中のモジュールディレクトリへコピーします。
 
 ## 構成
 
