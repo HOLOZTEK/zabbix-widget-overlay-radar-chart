@@ -1,122 +1,154 @@
-# Overlay Radar Chart Widget for Zabbix
+# zabbix-widget-overlay-radarchart
 
-複数のホストのアイテム値を1枚のレーダーチャートに透過重ね合わせ表示し、特異点・外れ値・平均からの逸脱を把握しやすくするウィジェットです。ホストグループナビゲーターと連携し、任意のアイテムを3〜8つ軸として設定できます。
+English | [日本語](README.ja.md)
 
-> **v0.2.x スコープ**: 各アイテムの**最新値**の重ね合わせ表示に加え、集団平均・集団期間平均のオーバーレイ表示に対応しています（最大値・最小値は未実装）。**v0.4.0 で積層ロールに「データソース」設定を新設し、`mn_selection` ブロードキャスト（Metric Navigator）を下流入力として受け取れるようにしました。** Metric Navigator モードでは、対象ホスト × Metric の組み合わせと `itemid` をペイロードからそのまま使い、アイテムキーの再解決は一切行いません（固定アイテム指定とは排他）。Metric Navigator モードの軸は、アイテムごとの管理者設定が無いため**動的算出**です：軸最小値は常に0固定（負値は本フェーズ非対応）、軸上限は Metric 単位で算出し全ホスト共通。単位が `%` の場合は観測最大値（observed_max）が100以下なら軸100固定・100を超える場合は実データをクリップしないよう拡張し、`%` 以外は常に「Nice Ceiling」（人が読みやすいキリのよい値への切り上げ。例: 8.7→10、47→50、289→300程度）を使用します。軸は「現在のSelection＋現在の期間」に対して固定され、断面（Cross section）側の表示ページ（時点）切替だけでは再計算されません。アイテムごとの最小値・軸方向反転（v0.4.4 で固定アイテムモードに追加）は Metric Navigator モードには適用されず、集計方法選択には対応していません。
+## Overview
 
-## 機能
+Overlay Radar Chart is a Zabbix dashboard widget that draws numeric metrics from multiple hosts as semi-transparent polygons on one radar chart. It helps operators spot outliers, unusual shapes, and deviations from the population average at a glance.
 
-- **複数ホストの重ね合わせ表示**: 1枚のレーダーチャートに全対象ホストの最新値を透過（半透明）重ね合わせ表示
-- **積層/断面の2ロール構成**: 積層ロールのウィジェットは全ホストを1枚に重ね合わせて表示し、ホストごとの個別レーダーチャートは断面ロールのウィジェットがグリッド表示する（v0.4.4 で積層ウィジェット上の積層/断面切り替えボタンは廃止）。列数・行数は断面ロールの設定画面で指定でき、ホスト数がグリッド容量を超える場合はページングで閲覧
-- **カスタム凡例**: 凡例クリックで個別ホストの表示/非表示を切り替え可能。行数増減アイコン・ページング・リセットアイコンを搭載し、フィルタ状態はウィジェット自動更新時も保持（ダッシュボードのリロードで初期状態に戻る）。積層ロールのみ表示
-- **点/線/面の表示切り替え**: ウィジェット上部のチェックボックスで、全ホスト共通に点・線・面（塗りつぶし）の表示有無を制御可能
-- **集団平均・集団期間平均のオーバーレイ**: ウィジェット上部のプルダウン（非表示/集団平均/期間平均）で、既存のホスト別表示に平均値ポリゴンを重ねて表示可能（積層・断面いずれのロールでも表示）。凡例でのホスト非表示フィルタとは独立して、候補ホスト群全体（全欠損ホスト非表示フィルタは適用）から算定
-  - 集団平均: チャートに表示中の各ホストの最新値から算定
-  - 集団期間平均: 各ホスト・各アイテムについてダッシュボードの指定期間の平均値を算定し（期間2時間未満はHistory、2時間以上はTrend）、ホスト間で単純平均
-  - 平均オーバーレイのスタイル（色・線の太さ・点の大きさ・線種）は各ホストのスタイル設定とは独立して設定画面から制御可能（初期値: 色 #666699、太さ2、点サイズ3、破線）
-- **Metric Navigator データソース**（積層ロール）: 設定画面の「データソース」で「Metric Navigator」を選ぶと、Metric Navigator ウィジェットが確定した「対象ホスト × Metric」の組み合わせを `mn_selection` ブロードキャストから受け取り、そのまま描画する。`itemid` はペイロードのものを使用し、Overlay Radar Chart 側でアイテムキーの再解決・探索は行わない。ホストの並びは `metrics[] → targets[]` の順で安定生成され、ホスト表示名は `mn_selection` の `hosts[]` マップ（Metric Navigator v0.2.2 以降）から取得する。軸（Metric）が3未満の間はレーダーとして意味のある描画ができないため専用メッセージを表示し、3以上になった時点で自動的に描画へ復帰する。「固定アイテム」モード（従来のホスト欄＋アイテム設定）とは排他
-- **Metric Navigator モードの動的軸スケール**: 軸最小値は常に0固定（負値非対応）。軸上限（Max value）は Metric 単位で自動算出し、同一 Metric の全ホストで共通（ホストごとに異なる軸にはならない）。単位が `%` の場合、観測最大値が100以下なら軸は100固定、100を超える場合のみ実データをクリップしないよう拡張。`%` 以外の単位は常に「Nice Ceiling」（人が読みやすいキリのよい値への切り上げ、例: 8.7→10 / 47→50 / 289→300程度）で算出する。有効なデータが無い・0以下の場合のみフォールバック（`%` は100、それ以外は1）。軸は現在のSelection＋現在の描画期間に対して固定され、断面（Cross section）側で表示ページ（時点）だけを切り替えても軸は再計算されない（断面は積層側の算出結果を純粋にミラーするのみ）。「固定アイテム」モードの Max value（管理者設定）には一切影響しない
-- **ホストあたりの最小有効メトリック数（Minimum available metrics per host）**: 選択した Metric（軸）のうち、対象/値が実際に取得できている軸数（＝有効Metric数）が設定値未満のホストを、レーダー描画対象から除外する設定（積層ロールの設定画面、既定値1・最大値はレーダーの最大軸数と同じ）。異種OSのホストなどをまとめて選んだ際、ほとんどデータを持たないホストまでレーダー化されてしまう問題に対応するための表示側フィルターで、Metric Navigator の Selection 自体は変更しない。有効Metric数は欠損補正（0埋め）より前の状態で判定するため、補正によって表示対象資格が水増しされることはない。Metric Navigator モード・固定アイテムモードの両方に同一ロジックで適用され、断面（Cross section）はこのフィルター後のホスト集合をそのままミラーする（グリッド・ページングも除外後のホスト数で再計算）。動的軸スケールの軸上限算出も、このフィルターで除外された後のホスト集合のみを対象とする。3以上選択時でも該当ホストが0件になった場合は、専用の空状態メッセージを表示する
-- **アイテムごとの最小値・軸方向**（固定アイテムモード、v0.4.4）: 各アイテムに最小値（既定0）と軸方向（通常／反転）を設定できる。描画位置は (値−最小値)/(最大値−最小値) で正規化し、範囲外は軸の端（中心／外周）にクリップする。反転した軸は最小値が外周・最大値が中心になる（小さいほど良い指標向け）。ツールチップの値・単位・時刻は実値のまま。最小値は最大値より小さくする必要があり、アイテム編集ダイアログとウィジェット保存（API 経由を含む）の両方で検証する。有限でない値（例: 1e309）や、差が有限に収まらない範囲は保存できない（v0.4.5）。負の値の範囲も設定可能で、最大値 0（例: −100〜0）も指定どおりに扱う。断面（Cross section）は積層側の設定をそのままミラーする
-- **データ上限（Data limits）**（積層ロール、v0.4.4）: 集団期間平均をヒストリから算定する場合（期間2時間未満）の取得行数上限（History rows、既定50,000）と、「ホスト数×軸数」が多いときに描画負荷を知らせる警告の閾値（Latest fetch warning、既定500）を設定できる。上限到達・閾値超過時はウィジェット上部に警告を表示する（積層ウィジェットのみ）
-- **柔軟なホスト指定**: ホストグループ / 個別ホスト / ホストパターン（ワイルドカード対応）の3方式
-- **ナビゲーター連動**: Tree Navigator / Topology Navigator などのホストグループナビゲーターとリンク可能
-- **数値アイテムのみ対応**: float および unsigned integer 型のアイテムのみ選択可能
-- **データなし表示**: 表示中の全ホストで値が取得できないアイテムの軸ラベルを赤色で表示
-- **ホバーツールチップ**: 頂点にカーソルを合わせるとホスト名・値・単位・収集時刻を表示
-- **全欠損ホスト非表示**: すべてのアイテムにデータがないホストをトグルボタンで非表示にする
-- **スタイルカスタマイズ**: 線の太さ・点の大きさ・重ね合わせの不透明度・チャート（軸線）の色とサイズ、点/線/面の初期表示を設定
-- 日本語 / English ロケール対応
+A Stacked instance collects and displays the data, while one or more Cross section instances can mirror the same state as a paged grid of per-host charts. The Stacked role can use a fixed host/item selection or receive host × metric combinations from Metric Navigator.
 
-## 動作環境
+[Latest release](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v0.4.5) | [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.5/zabbix-widget-overlay-radarchart-0.4.5.noarch.rpm) | [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.5/zabbix-widget-overlay-radarchart_0.4.5_all.deb)
 
-| 項目 | 要件 |
-|------|------|
-| Zabbix | 7.0 以上（7.0.32 / 8.0.0 で動作確認） |
-| PHP | **8.3 以上**（8.0 系では PHP エンジンの既知バグにより SIGSEGV が発生します） |
-| OS | Rocky Linux 9 / Rocky Linux 10（RPM）、Ubuntu 22.04 / Ubuntu 24.04（DEB） |
+## Why Overlay Radar Chart?
 
-> **注意**: PHP 8.0.x はダッシュボード描画時に複数ウィジェットのフォーム処理が並行実行される際、PHP エンジン内で SIGSEGV（セグメンテーション違反）が発生し、PHP-FPM ワーカーがクラッシュすることが確認されています。PHP 8.3 以上へのアップグレードで解消されます。
+Looking at one chart per host makes it difficult to compare a large group. Overlay Radar Chart places the selected metrics for every host on the same axes, making isolated peaks, imbalanced profiles, and hosts that differ from the rest easier to recognize.
 
-## 制約事項
+The population-average overlays provide a shared baseline, while tooltips retain the collected value, unit, and timestamp for initial investigation. Cross section views can then separate the same data into individual host charts without running another data query.
 
-- **数値アイテムのみ**: float（小数）および unsigned integer（符号なし整数）型のアイテムのみ使用できます。文字列・テキスト・ログ型は選択不可です。
-- **ホストグループとホストパターンの併用**: `Host groups` と `Host patterns` を両方指定した場合、ホストパターンの検索範囲がホストグループでスコープ限定されます（OR マージではありません）。
-- **集計方法（最大値・最小値）は未実装**: 平均（集団平均・集団期間平均）のみ対応しています。集計期間（Time period）はホスト取得・ツールチップの補助表示に加え、集団期間平均の算定にも使用されます。
-- **Metric Navigator モードは `mn_selection` に依存**: 同一ダッシュボード上に Metric Navigator ウィジェットが存在し、`hosts[]` を含む `mn_selection`（Metric Navigator v0.2.2 以降）をブロードキャストしている必要があります。Overlay Radar Chart 側ではアイテムキーの再解決を行わないため、ペイロードに `itemid` が無いセルは欠損（データなし）扱いになります。Metric Navigator モードでは `Host groups` / `Hosts` / `Host patterns` / `Items` は無視されます。選択された Metric が3未満の場合は描画されません（Metric Navigator 側の選択数自体には制限がありません）。軸方向反転・集計方法選択（最新値/最大値/最小値/平均値）には対応していません。
-- **Metric Navigator モードの軸上限は自動算出のみ**: アイテムごとの管理者設定（Tag による axis_max 指定等）には対応していません。軸最小値は常に0固定です（負値を含むデータの軸表現は本フェーズの対象外）。
-- **ホストあたりの最小有効メトリック数の既定値（1）でも動作が変わる場合があります**: 既定値1は従来の全欠損ホスト非表示フィルターに近い挙動ですが、有効Metricが0件（＝全軸データなし）のホストは既定値のままでも除外対象になるため、その点のみ既定値でも従来と挙動が変わる可能性があります。
+## Features
 
-## インストール
+<table>
+  <tr><th align="left" nowrap>Function</th><th align="left">Description</th></tr>
+  <tr><td nowrap>Multi-host overlay</td><td>Overlays semi-transparent radar polygons for all eligible hosts on one chart.</td></tr>
+  <tr><td nowrap>Stacked / Cross section roles</td><td>Uses a Stacked instance as the data and display-state source, and mirrors it to one or more paged per-host grids.</td></tr>
+  <tr><td nowrap>Two data sources</td><td>Uses either fixed hosts and items or the host × metric selection broadcast by Metric Navigator.</td></tr>
+  <tr><td nowrap>Average overlays</td><td>Adds a population average or population time average with independently configurable styling.</td></tr>
+  <tr><td nowrap>Axis control</td><td>Supports per-item minimum values and normal/reversed axes in fixed-item mode; Metric Navigator mode calculates a shared dynamic maximum for each metric.</td></tr>
+  <tr><td nowrap>Availability filter</td><td>Excludes hosts that have fewer available metrics than the configured threshold before missing-value compensation is applied.</td></tr>
+  <tr><td nowrap>Interactive display</td><td>Provides a custom legend, host masking, paging, reset, point/line/area toggles, tooltips, and missing-data feedback.</td></tr>
+  <tr><td nowrap>Widget integration</td><td>Receives host groups from Tree Navigator, Topology Navigator, or another compatible widget, and receives Metric Navigator selections through <code>mn_selection</code>.</td></tr>
+  <tr><td nowrap>Localization</td><td>Includes English and Japanese user-interface translations.</td></tr>
+</table>
 
-### RPM パッケージ（Rocky Linux 9 / 10 共通）
+## Settings
+
+<table>
+  <tr><th align="left" nowrap>Setting</th><th align="left">Description</th></tr>
+  <tr><td nowrap>Role</td><td>Select <strong>Stacked</strong> for data retrieval and broadcasting, or <strong>Cross section</strong> for a receiving per-host grid.</td></tr>
+  <tr><td nowrap>Data source widget</td><td>For the Cross section role, select the Stacked Overlay Radar Chart instance to mirror.</td></tr>
+  <tr><td nowrap>Data source</td><td>For the Stacked role, select <strong>Fixed items</strong> or <strong>Metric Navigator</strong>. The modes are mutually exclusive.</td></tr>
+  <tr><td nowrap>Metric Navigator widget</td><td>When Metric Navigator is the data source, select the widget that broadcasts <code>mn_selection</code>.</td></tr>
+  <tr><td nowrap>Host groups</td><td>In fixed-item mode, select host groups directly or receive them from another widget.</td></tr>
+  <tr><td nowrap>Hosts</td><td>In fixed-item mode, select individual target hosts.</td></tr>
+  <tr><td nowrap>Host patterns</td><td>In fixed-item mode, filter host names with wildcards. A configured host group scopes the pattern.</td></tr>
+  <tr><td nowrap>Items</td><td>In fixed-item mode, add three to eight numeric items and configure the label, minimum, maximum, and axis direction for each item.</td></tr>
+  <tr><td nowrap>Grid</td><td>For the Cross section role, set columns and rows independently from 1 to 6 (default: 3 × 2).</td></tr>
+  <tr><td nowrap>Minimum available metrics per host</td><td>Exclude hosts with fewer available metrics than this value before drawing (default: 1).</td></tr>
+  <tr><td nowrap>Data limits › History rows</td><td>Limit History rows used for time averages over periods shorter than two hours (1,000–1,000,000; default: 50,000).</td></tr>
+  <tr><td nowrap>Data limits › Latest fetch warning</td><td>Warn when host count × axis count reaches the configured threshold (10–100,000; default: 500).</td></tr>
+  <tr><td nowrap>Style</td><td>Configure line width, point size, fill opacity, chart-axis color and width, and initial point/line/area visibility.</td></tr>
+  <tr><td nowrap>Average style</td><td>Configure the average overlay color, line width, point size, and solid/dashed line independently from host styling.</td></tr>
+  <tr><td nowrap>Time period</td><td>Use the dashboard time period for data retrieval and population time averages.</td></tr>
+</table>
+
+## Dashboard Integration
+
+### Stacked and Cross section roles
+
+Use one Stacked instance to retrieve data, draw the multi-host overlay, and broadcast its live display state. A Cross section instance selects that Stacked widget as its data source and mirrors the filtered hosts, colors, axis definitions, average overlay, and visibility state as individual host charts. Cross section paging changes only the displayed page; it does not query or recalculate the source data.
+
+### Fixed-item mode
+
+Fixed-item mode selects hosts by host group, individual host, or wildcard host pattern and uses three to eight configured numeric items as axes. Each item has a label, minimum, maximum, and normal or reversed direction. Values are normalized as `(value - minimum) / (maximum - minimum)` and clipped to the axis range; tooltips continue to show the collected value.
+
+The minimum must be lower than the maximum. Non-finite values and ranges whose difference is not finite are rejected when the item dialog or widget is saved.
+
+### Metric Navigator mode
+
+Metric Navigator mode consumes the `mn_selection` broadcast without re-resolving item keys. It uses the provided host × metric combinations and `itemid` values directly, preserves the `metrics[]` → `targets[]` order, and reads display names from the `hosts[]` map provided by Metric Navigator v0.2.2 or later.
+
+At least three selected metrics are required to draw a radar chart. The axis minimum is fixed at 0. For `%` metrics, the maximum is 100 until observed values exceed 100; other metrics use a readable “nice ceiling.” The maximum is shared by all hosts for the same metric and remains fixed for the current selection and time period.
+
+### Average overlays and filtering
+
+Population average uses the latest displayed value for each host and item. Population time average first calculates the average for each host and item over the dashboard period, using History below two hours and Trends for longer periods, and then averages across hosts. Average overlays are independent of legend host masking but honor the all-missing-host filter.
+
+The minimum-available-metrics filter runs before missing values are filled for display. Hosts below the threshold are excluded from both the Stacked and Cross section views and from dynamic-axis calculation.
+
+## Known Limitations
+
+- Only numeric float and unsigned-integer items are supported.
+- When both Host groups and Host patterns are configured, the pattern is evaluated only inside the selected groups; the two fields are not combined with OR.
+- Fixed-item mode uses latest values for host polygons. Max/Min aggregation is not implemented; the available aggregate overlays are population average and population time average.
+- Metric Navigator mode requires a compatible `mn_selection` payload that includes `itemid` values and the `hosts[]` map. Cells without an `itemid` are treated as missing.
+- Metric Navigator mode does not use fixed-item minimum values or reversed axes and supports non-negative dynamic axes only.
+- With the default minimum-available-metrics value of 1, hosts with no available metrics are excluded even when the previous all-missing-host toggle would have shown them.
+
+## Requirements
+
+- Supported versions: Zabbix 7.0 and 8.0
+- Tested versions: Zabbix 7.0.32 and 8.0.0
+- PHP 8.3 or later
+- RPM package: Rocky Linux 9 / 10
+- DEB package: Ubuntu 22.04 / 24.04
+- A browser supported by the Zabbix frontend
+
+> **PHP 8.0 notice:** PHP 8.0.x can trigger a known PHP-engine SIGSEGV when multiple widget forms are processed during dashboard rendering. Use PHP 8.3 or later.
+
+## Installation
+
+Download the RPM or DEB package from [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases). Packages install the module as `overlay-radarchart` under `/usr/share/zabbix/ui/modules` when that directory exists, otherwise under `/usr/share/zabbix/modules`.
+
+### RPM package
 
 ```bash
-rpm -Uvh zabbix-widget-overlay-radarchart-<version>.noarch.rpm
+rpm -Uvh zabbix-widget-overlay-radarchart-0.4.5.noarch.rpm
 ```
 
-### DEB パッケージ（Ubuntu 22.04 / 24.04）
+### DEB package
 
 ```bash
-dpkg -i zabbix-widget-overlay-radarchart_<version>_all.deb
+dpkg -i zabbix-widget-overlay-radarchart_0.4.5_all.deb
 ```
 
-パッケージは `/usr/share/zabbix/ui/modules`（存在する場合）または `/usr/share/zabbix/modules` に `overlay-radarchart` として配置されます。
+### From source
 
-インストール後、Zabbix フロントエンドの **管理 → モジュール** からモジュールを有効化してください。
-
-### 手動インストール
+RPM or DEB installation is recommended. Authorized users can install from the tagged source:
 
 ```bash
-# Zabbix フロントエンドのモジュールディレクトリに配置
-#   /usr/share/zabbix/ui/modules（存在する場合。例: Zabbix 8.0 の RPM パッケージ）
-#   /usr/share/zabbix/modules（上記が無い場合）
-cp -r zabbix-widget-overlay-radarchart /usr/share/zabbix/ui/modules/overlay-radarchart
+git clone --branch v0.4.5 --depth 1 https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart.git
+install -d /usr/share/zabbix/ui/modules/overlay-radarchart
+cd zabbix-widget-overlay-radarchart
+cp -a manifest.json Module.php Widget.php actions assets includes locale views /usr/share/zabbix/ui/modules/overlay-radarchart/
 ```
 
-配置後、**管理 → モジュール** の「ディレクトリのスキャン」を実行し、モジュールを有効化してください。
+If `/usr/share/zabbix/ui/modules` does not exist, use `/usr/share/zabbix/modules/overlay-radarchart` instead.
 
-## RPM ビルド手順
+After installation, rescan the module directory from **Administration → Modules**, enable Overlay Radar Chart, and add the widget to a dashboard.
 
-```bash
-# ソースを SOURCES に配置
-mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/SPECS
-cp -r zabbix-widget-overlay-radarchart ~/rpmbuild/SOURCES/
-cp zabbix-widget-overlay-radarchart/packaging/rpm/zabbix-widget-overlay-radarchart.spec ~/rpmbuild/SPECS/
+## Documentation
 
-# .mo ファイルのコンパイル（msgfmt が必要）
-msgfmt ~/rpmbuild/SOURCES/zabbix-widget-overlay-radarchart/locale/ja_JP/LC_MESSAGES/overlay-radarchart.po \
-  -o ~/rpmbuild/SOURCES/zabbix-widget-overlay-radarchart/locale/ja_JP/LC_MESSAGES/overlay-radarchart.mo
-msgfmt ~/rpmbuild/SOURCES/zabbix-widget-overlay-radarchart/locale/en_US/LC_MESSAGES/overlay-radarchart.po \
-  -o ~/rpmbuild/SOURCES/zabbix-widget-overlay-radarchart/locale/en_US/LC_MESSAGES/overlay-radarchart.mo
+- [Package changelog](debian/changelog)
+- [Module manifest](manifest.json)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-# RPM ビルド
-rpmbuild -bb ~/rpmbuild/SPECS/zabbix-widget-overlay-radarchart.spec
-```
+## Repository Layout
 
-## 設定項目
+- Runtime module: repository root, `actions/`, `assets/`, `includes/`, `locale/`, and `views/`
+- Packaging: `packaging/rpm/` and `debian/`
+- Localization: `locale/en_US/` and `locale/ja_JP/`
 
-| 項目 | 説明 |
-|------|------|
-| Role | `Stacked`（積層・データ取得＋ブロードキャスト元）/ `Cross section`（断面・受信専用） |
-| Data source widget | 断面ロール時のみ。参照元となる積層ウィジェットを指定 |
-| Data source | 積層ロール時のデータ供給元。`固定アイテム`（既定・従来どおりのホスト欄＋アイテム設定）/ `Metric Navigator`（`mn_selection` から供給・排他） |
-| Metric Navigator widget | 積層ロールで Data source = Metric Navigator のときのみ。参照元の Metric Navigator ウィジェットを指定 |
-| Host groups | 積層ロール・固定アイテムモード時のみ。対象ホストグループ（ナビゲーター連動または直接指定） |
-| Hosts | 積層ロール・固定アイテムモード時のみ。対象ホスト（直接指定） |
-| Host patterns | 積層ロール・固定アイテムモード時のみ。ホスト名パターン（`*` でワイルドカード指定）。Host groups 指定時はそのグループ内に限定 |
-| Items | 積層ロール・固定アイテムモード時のみ。表示アイテム（3〜8個、数値型のみ）。各アイテムにラベル・最小値・最大値・軸方向（通常／反転）を設定 |
-| Grid | 断面ロール時のみ。グリッド列数・行数（各1〜6、既定3列×2行） |
-| Minimum available metrics per host | 積層ロール時のみ（固定アイテム・Metric Navigator 両モード共通）。有効Metric数がこの値未満のホストをレーダー描画対象から除外（1〜レーダー最大軸数、既定1） |
-| Data limits | 積層ロール時のみ。`History rows`＝集団期間平均（期間2時間未満）の History 取得行数上限（1,000〜1,000,000、既定50,000）/ `Latest fetch warning`＝「ホスト数×軸数」がこの値以上で警告表示（10〜100,000、既定500） |
-| Style | 線の太さ・点の大きさ・重ね合わせの不透明度・チャート（軸線）の色と太さ・点/線/面の初期表示 |
-| Average style | 平均オーバーレイの色・線の太さ・点の大きさ・線種（実線/破線）。各ホストのStyle設定とは独立（既定値: 色 #666699、太さ2、点サイズ3、破線） |
-| Time period | 表示期間（ダッシュボードの時間軸と連動） |
+## Bundled Dependencies
 
-## ライセンス
+`assets/js/echarts.min.js` is a minified build of Apache ECharts, including ZRender. It is distributed under the Apache License 2.0. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
-商用ライセンス（詳細は LICENSE ファイルを参照）
+## Maintainer
 
-無断の再配布を禁じます。
+Developed and maintained by [HOLOZTEK](https://github.com/HOLOZTEK).
 
-このソフトウェアは Apache ECharts（Apache License 2.0）を同梱しています。詳細は NOTICE および THIRD_PARTY_NOTICES.md を参照してください。
+## License
+
+This project is proprietary software. Unauthorized copying, redistribution, or use is prohibited. Use is allowed only under an agreement with the copyright holder. See [LICENSE](LICENSE) for the complete terms.
+
+The bundled Apache ECharts and ZRender components remain subject to their respective Apache License 2.0 terms.
