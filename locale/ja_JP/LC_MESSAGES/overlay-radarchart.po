@@ -264,3 +264,69 @@ msgstr "ヒストリーデータの件数上限に達しました。集計値が
 
 msgid "Large number of target hosts. Dashboard rendering may be slow; narrow the host selection."
 msgstr "対象ホストが多すぎます。ダッシュボードの描画が遅くなる場合があります。対象ホストを絞り込んでください。"
+
+# v0.4.7
+msgid "Targets"
+msgstr "対象"
+
+msgid "Axes"
+msgstr "軸"
+
+msgid "Display"
+msgstr "表示"
+
+msgid "Data"
+msgstr "データ"
+
+msgid "Axis"
+msgstr "軸"
+
+msgid "Columns"
+msgstr "列数"
+
+msgid "Rows"
+msgstr "行数"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Host line width"
+msgstr "ホストの線幅"
+
+msgid "Host point size"
+msgstr "ホストの点の大きさ"
+
+#, php-format
+msgid "Area opacity (%)"
+msgstr "面の不透明度 (%)"
+
+msgid "Grid line color"
+msgstr "グリッド線の色"
+
+msgid "Grid line width"
+msgstr "グリッド線の幅"
+
+msgid "Average color"
+msgstr "平均値の色"
+
+msgid "Average line width"
+msgstr "平均値の線幅"
+
+msgid "Average point size"
+msgstr "平均値の点の大きさ"
+
+msgid "Average line style"
+msgstr "平均値の線種"
+
+msgid "No-data axis label color"
+msgstr "値がない軸のラベル色"
+
+msgid "Axes are taken from the Metric Navigator selection."
+msgstr "軸は Metric Navigator の選択内容から取得します。"
+
+#, php-format
+msgid "%1$s of %2$s hosts shown"
+msgstr "%2$sホスト中%1$sホストを表示"

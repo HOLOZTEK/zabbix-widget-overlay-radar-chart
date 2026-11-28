@@ -260,3 +260,69 @@ msgstr ""
 
 msgid "Large number of target hosts. Dashboard rendering may be slow; narrow the host selection."
 msgstr ""
+
+# v0.4.7
+msgid "Targets"
+msgstr ""
+
+msgid "Axes"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Data"
+msgstr ""
+
+msgid "Axis"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Host line width"
+msgstr ""
+
+msgid "Host point size"
+msgstr ""
+
+#, php-format
+msgid "Area opacity (%)"
+msgstr ""
+
+msgid "Grid line color"
+msgstr ""
+
+msgid "Grid line width"
+msgstr ""
+
+msgid "Average color"
+msgstr ""
+
+msgid "Average line width"
+msgstr ""
+
+msgid "Average point size"
+msgstr ""
+
+msgid "Average line style"
+msgstr ""
+
+msgid "No-data axis label color"
+msgstr ""
+
+msgid "Axes are taken from the Metric Navigator selection."
+msgstr ""
+
+#, php-format
+msgid "%1$s of %2$s hosts shown"
+msgstr ""

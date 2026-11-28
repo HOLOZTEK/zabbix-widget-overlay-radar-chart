@@ -1,6 +1,7 @@
 LICENSE usr/share/zabbix-widget-overlay-radarchart/
 NOTICE usr/share/zabbix-widget-overlay-radarchart/
 README.md usr/share/zabbix-widget-overlay-radarchart/
+README.ja.md usr/share/zabbix-widget-overlay-radarchart/
 THIRD_PARTY_NOTICES.md usr/share/zabbix-widget-overlay-radarchart/
 manifest.json usr/share/zabbix-widget-overlay-radarchart/
 Module.php usr/share/zabbix-widget-overlay-radarchart/

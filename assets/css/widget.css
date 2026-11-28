@@ -26,6 +26,80 @@
 	width: 72px !important;
 }
 
+/* ── 設定画面のタブ（v0.4.7） ───────────────────────────────────────────── */
+/* タブは共通項目の下にフォーム幅いっぱいで置く（ラベル列・入力列のグリッドをまたぐ）。 */
+form .orc-config-tabs-wrap {
+	grid-column: 1 / -1;
+	/* タブを切り替えてもダイアログの幅が変わらないよう、最も広いタブ（対象・軸）に合わせた幅を確保する */
+	min-width: min(740px, calc(100vw - 120px));
+}
+
+form .orc-config-tabs > div[id] {
+	padding: 10px 0 0;
+}
+
+/* 軸一覧はタブの全幅を使う */
+form .form-grid > .form-field.orc-axes-field {
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+
+form .orc-axes-table {
+	width: 100%;
+}
+
+form .orc-axes-table th,
+form .orc-axes-table td {
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+/* ラベル列: 可読性を優先して折り返さない（極端に長い場合のみ … で省略し、ホバーで全文） */
+form .orc-axes-table .orc-axes-col-label {
+	max-width: 14em;
+}
+
+form .orc-axes-table .orc-axes-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: bold;
+}
+
+/* アイテム列: 残りの幅をすべて使い、幅が不足したときは最初にこの列が縮む（末尾を … で省略） */
+form .orc-axes-table .orc-axes-col-item {
+	width: 100%;
+	max-width: 0;
+}
+
+form .orc-axes-table .orc-axes-col-actions {
+	text-align: right;
+}
+
+form .orc-axes-table .orc-axes-col-actions .btn-icon {
+	margin-left: 2px;
+}
+
+form .orc-axes-table td.orc-axes-col-drag,
+form .orc-axes-table th.orc-axes-col-drag {
+	width: 16px;
+}
+
+/* 入力エラーの項目（WidgetForm のタブ名接頭辞から特定）。 */
+form .orc-has-error,
+form .orc-has-error > td {
+	color: #e45959;
+}
+
+form .form-grid > .form-field.orc-has-error input,
+form .form-grid > .form-field.orc-has-error .multiselect,
+form .orc-axes-row.orc-has-error > td {
+	border-color: #e45959;
+}
+
+form .orc-axes-row.orc-has-error > td {
+	background-color: rgba(228, 89, 89, 0.08);
+}
+
 /* _contents div に flex column を設定（_body は display:contents のため toolbar/grid が直接の flex 子になる） */
 .dashboard-widget-overlay-radarchart {
 	display: flex;

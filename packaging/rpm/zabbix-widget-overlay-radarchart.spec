@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.6
+Version:        0.4.7
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -51,6 +51,7 @@ install -d ${STAGEDIR}/views
 install -m 644 ${SRCDIR}/LICENSE                                                    ${STAGEDIR}/
 install -m 644 ${SRCDIR}/NOTICE                                                     ${STAGEDIR}/
 install -m 644 ${SRCDIR}/README.md                                                  ${STAGEDIR}/
+install -m 644 ${SRCDIR}/README.ja.md                                               ${STAGEDIR}/
 install -m 644 ${SRCDIR}/THIRD_PARTY_NOTICES.md                                     ${STAGEDIR}/
 install -m 644 ${SRCDIR}/manifest.json                                              ${STAGEDIR}/
 install -m 644 ${SRCDIR}/Module.php                                                 ${STAGEDIR}/
@@ -103,6 +104,16 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.7-0
+- issue #11 対応: 積層ロールの設定を「対象・軸・表示・データ」の4タブに整理。
+  入力エラー時は該当タブを開き、項目（軸は一覧の行）を赤で示す。
+- 軸一覧をタブの全幅で表示し、ホスト名付きのアイテム列・複製操作を追加。
+- 断面の設定を一画面に整理（参照元ウィジェット・列数・行数）。
+- 値がない軸のラベル色を設定可能にし、既定を薄いグレーに変更（断面にも反映）。
+- 断面カードで真下の軸ラベルを3行まで表示し、カード枠で切れないようにした。
+- 凡例でホストを絞ったときの台数表示を「7ホスト中3ホストを表示」の形式に変更。
+- README を英語版・日本語版に分け、パッケージに README.ja.md を追加。
+
 * Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.6-0
 - issue #9 対応: 積層ロールの凡例とチャートの間に区切り線を追加。
 - 凡例の行数ボタンを＋／−の丸ボタンに変更し、各行の文字の中心に揃えた。
