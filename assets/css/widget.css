@@ -44,19 +44,29 @@ form .form-grid > .form-field.orc-axes-field {
 	min-width: 0;
 }
 
+/* 列幅: ドラッグ・範囲・方向・操作は必要な幅を固定で確保し、ラベル列に一定の幅を配分する。
+   アイテム列は残りの幅で伸縮し、足りないときは末尾を … で省略する（ホバーでホスト名を含む全文）。 */
 form .orc-axes-table {
 	width: 100%;
+	table-layout: fixed;
 }
 
 form .orc-axes-table th,
 form .orc-axes-table td {
 	white-space: nowrap;
 	vertical-align: middle;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-/* ラベル列: 可読性を優先して折り返さない（極端に長い場合のみ … で省略し、ホバーで全文） */
+form .orc-axes-table .orc-axes-col-drag {
+	width: 20px;
+}
+
+/* ラベル列とアイテム列の間に余白を置き、隣り合う別の列として読み分けられるようにする */
 form .orc-axes-table .orc-axes-col-label {
-	max-width: 14em;
+	width: 30%;
+	padding-right: 24px;
 }
 
 form .orc-axes-table .orc-axes-label {
@@ -65,23 +75,92 @@ form .orc-axes-table .orc-axes-label {
 	font-weight: bold;
 }
 
-/* アイテム列: 残りの幅をすべて使い、幅が不足したときは最初にこの列が縮む（末尾を … で省略） */
-form .orc-axes-table .orc-axes-col-item {
-	width: 100%;
-	max-width: 0;
+form .orc-axes-table .orc-axes-col-range {
+	width: 8.5em;
+	padding-left: 12px;
 }
 
+form .orc-axes-table .orc-axes-col-direction {
+	width: 5.5em;
+}
+
+/* 操作: 見出しを3アイコン全体の中央に揃える */
 form .orc-axes-table .orc-axes-col-actions {
-	text-align: right;
+	width: 88px;
+	text-align: center;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+form .orc-axes-table td.orc-axes-col-actions {
+	overflow: visible;
 }
 
 form .orc-axes-table .orc-axes-col-actions .btn-icon {
-	margin-left: 2px;
+	margin: 0 2px;
 }
 
-form .orc-axes-table td.orc-axes-col-drag,
-form .orc-axes-table th.orc-axes-col-drag {
-	width: 16px;
+/* 操作アイコン: 他の HOLOZTEK ウィジェットの項目一覧（編集・削除のリンク）と同じリンク色にし、
+   通常状態でも操作できると分かる濃さにする。無効（3軸未満にできない削除、8軸での複製）は薄く表示する。 */
+form .orc-axes-table .orc-axes-col-actions .btn-icon::before {
+	color: #0275b8;
+}
+
+form .orc-axes-table .orc-axes-col-actions .btn-icon:hover:not(:disabled)::before,
+form .orc-axes-table .orc-axes-col-actions .btn-icon:focus-visible::before {
+	color: #01507e;
+}
+
+form .orc-axes-table .orc-axes-col-actions .btn-icon:disabled::before {
+	color: #c5d3dc;
+}
+
+html[color-scheme="dark"] form .orc-axes-table .orc-axes-col-actions .btn-icon::before {
+	color: #4796c4;
+}
+
+html[color-scheme="dark"] form .orc-axes-table .orc-axes-col-actions .btn-icon:hover:not(:disabled)::before,
+html[color-scheme="dark"] form .orc-axes-table .orc-axes-col-actions .btn-icon:focus-visible::before {
+	color: #79b6da;
+}
+
+html[color-scheme="dark"] form .orc-axes-table .orc-axes-col-actions .btn-icon:disabled::before {
+	color: #4f5a61;
+}
+
+/* ── 表示タブ: 見出しごとに複数の項目を1行に並べる ─────────────────────────────── */
+/* 「項目名＋入力＋単位」を1つのまとまりとし、幅が足りないときはまとまり単位で折り返す */
+form .orc-inline-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 22px;
+	row-gap: 6px;
+}
+
+form .orc-inline-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+form .orc-inline-item input[type="text"] {
+	width: 48px !important;
+}
+
+form .orc-inline-checks {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+form .orc-inline-item.orc-has-error > label {
+	color: #e45959;
+}
+
+form .orc-inline-item.orc-has-error input {
+	border-color: #e45959;
 }
 
 /* 入力エラーの項目（WidgetForm のタブ名接頭辞から特定）。 */

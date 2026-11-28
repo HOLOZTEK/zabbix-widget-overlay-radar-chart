@@ -124,14 +124,14 @@ class WidgetForm extends CWidgetForm {
 				(new CWidgetFieldIntegerBox('grid_rows', _('Rows'), 1, 6))
 					->setDefault(2)
 			)
-			// Host表示条件（Minimum available metrics per host、第5フェーズ追加改善指示書）。
+			// Host表示条件（最小有効軸数＝Minimum available axes。v0.4.7 で項目名を短縮、フィールド名は従来どおり）。
 			// 「有効Metric」判定の対象軸数はRadarが現在サポートする最大軸数
 			// （CWidgetFieldItems::MAX_ITEMS）を上限とし、新規マジックナンバーは設けない。
 			// Fixed items / Metric Navigator いずれのデータソースにも適用されるため
 			// js-row-mn-only / js-row-fixed-only ではなく js-row-stacked-only に属す。
 			->addField(
 				(new CWidgetFieldIntegerBox(
-					'min_available_metrics', _orc('Minimum available metrics per host'),
+					'min_available_metrics', _orc('Minimum available axes'),
 					1, CWidgetFieldItems::MAX_ITEMS
 				))
 					->setDefault(1)

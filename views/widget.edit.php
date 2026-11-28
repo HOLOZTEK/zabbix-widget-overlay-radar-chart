@@ -43,19 +43,15 @@ $add_row = static function(CFormGrid $grid, $label, $content, string $class = 'j
 	]);
 };
 
-$number_row = static function(CFormGrid $grid, string $name, int $maxlength, ?string $suffix = null)
-		use ($fields, $add_row): void {
-	$add_row($grid, new CLabel($fields[$name]->getLabel(), $name),
+// $help: ラベルの後ろにヘルプアイコン（ホバーで説明）を付ける。エラー照合はラベルの文字列で行うため、
+// ヘルプアイコンはラベル本文に文字を足さない makeHelpIcon() を使う。
+$number_row = static function(CFormGrid $grid, string $name, int $maxlength, ?string $suffix = null,
+		?string $help = null) use ($fields, $add_row): void {
+	$add_row($grid, new CLabel([$fields[$name]->getLabel(), $help !== null ? makeHelpIcon($help) : null], $name),
 		(new CDiv([
 			new CNumericBox($name, $fields[$name]->getValue(), $maxlength),
 			$suffix !== null ? new CTag('span', true, $suffix) : null
 		]))->addClass('orc-style-row')
-	);
-};
-
-$color_row = static function(CFormGrid $grid, string $name) use ($fields, $add_row, $color_picker): void {
-	$add_row($grid, new CLabel($fields[$name]->getLabel(), $name),
-		$color_picker($name, $fields[$name]->getValue())
 	);
 };
 
@@ -104,8 +100,8 @@ foreach (['groupids' => CWidgetFieldMultiSelectGroupView::class, 'hostids' => CW
 	);
 }
 
-$add_view($targets, (new CWidgetFieldIntegerBoxView($fields['min_available_metrics']))
-	->addRowClass('js-row-stacked-only')
+$number_row($targets, 'min_available_metrics', 1, null,
+	_orc('Hosts with values on fewer axes than this number are not displayed.')
 );
 
 // ── 積層: 軸（一覧はタブの全幅を使うため、ラベル列を置かない） ──────────────────────
@@ -127,9 +123,35 @@ if ($show_data_source) {
 }
 
 // ── 積層: 表示 ─────────────────────────────────────────────────────────────────
+// 見出し（ホスト・グリッド線・平均値 など）ごとに1行にまとめ、各入力の直前に短い項目名を置く。
+// 「項目名＋入力＋単位」を1つのまとまり（.orc-inline-item）にし、幅が足りないときはまとまり単位で折り返す。
+// data-orc-error-name にはフィールドのラベル（エラーメッセージの項目名）を入れ、エラー時の赤表示に使う。
+$inline_item = static function(string $name, string $short_label, $control, ?string $suffix = null,
+		?string $label_for = null) use ($fields): CDiv {
+	return (new CDiv([
+		new CLabel($short_label, $label_for ?? $name),
+		$control,
+		$suffix !== null ? (new CSpan($suffix))->addClass('orc-inline-suffix') : null
+	]))
+		->addClass('orc-inline-item')
+		->setAttribute('data-orc-error-name', $fields[$name]->getLabel());
+};
+
+$inline_row = static function(CFormGrid $grid, string $heading, string $label_for, array $items): void {
+	$grid->addItem([
+		(new CLabel($heading, $label_for))->addClass('js-row-stacked-only orc-inline-heading'),
+		(new CFormField(
+			(new CDiv($items))->addClass('orc-inline-fields')
+		))->addClass('js-row-stacked-only')
+	]);
+};
+
+$number_input = static fn(string $name, int $maxlength) =>
+	new CNumericBox($name, $fields[$name]->getValue(), $maxlength);
+
 $display = new CFormGrid();
 
-$add_row($display, _orc('Default display'),
+$inline_row($display, _orc('Initial display'), 'point_default', [
 	(new CDiv([
 		(new CVar('point_default', '0'))->removeId(),
 		(new CCheckBox('point_default'))
@@ -143,26 +165,38 @@ $add_row($display, _orc('Default display'),
 		(new CCheckBox('area_default'))
 			->setChecked((bool) $fields['area_default']->getValue())
 			->setLabel(_orc('Area'))
-	]))->addClass('orc-style-row')
-);
-$number_row($display, 'line_width', 2);
-$number_row($display, 'point_size', 2);
-$number_row($display, 'fill_opacity', 3, '%');
-$color_row($display, 'chart_color');
-$number_row($display, 'chart_line_width', 2);
-$color_row($display, 'avg_color');
-$number_row($display, 'avg_line_width', 2);
-$number_row($display, 'avg_point_size', 2);
-$add_row($display, new CLabel($fields['avg_line_style']->getLabel(), 'label-avg_line_style'),
-	(new CWidgetFieldSelectView($fields['avg_line_style']))->getView()
-);
-$color_row($display, 'nodata_label_color');
+	]))->addClass('orc-inline-checks')
+]);
+$inline_row($display, _orc('Host'), 'line_width', [
+	$inline_item('line_width', _orc('Line width'), $number_input('line_width', 2)),
+	$inline_item('point_size', _orc('Point size'), $number_input('point_size', 2)),
+	$inline_item('fill_opacity', _orc('Area opacity'), $number_input('fill_opacity', 3), '%')
+]);
+$inline_row($display, _orc('Grid lines'), 'chart_color', [
+	$inline_item('chart_color', _orc('Color'), $color_picker('chart_color', $fields['chart_color']->getValue())),
+	$inline_item('chart_line_width', _orc('Line width'), $number_input('chart_line_width', 2))
+]);
+$inline_row($display, _orc('Average'), 'avg_color', [
+	$inline_item('avg_color', _orc('Color'), $color_picker('avg_color', $fields['avg_color']->getValue())),
+	$inline_item('avg_line_width', _orc('Line width'), $number_input('avg_line_width', 2)),
+	$inline_item('avg_point_size', _orc('Point size'), $number_input('avg_point_size', 2)),
+	$inline_item('avg_line_style', _orc('Line style'),
+		(new CWidgetFieldSelectView($fields['avg_line_style']))->getView(), null, 'label-avg_line_style'
+	)
+]);
+$inline_row($display, _orc('No-data axes'), 'nodata_label_color', [
+	$inline_item('nodata_label_color', _orc('Label color'),
+		$color_picker('nodata_label_color', $fields['nodata_label_color']->getValue())
+	)
+]);
 
 // ── 積層: データ ───────────────────────────────────────────────────────────────
 $data_grid = new CFormGrid();
 $add_view($data_grid, (new CWidgetFieldTimePeriodView($fields['time_period']))->addRowClass('js-row-stacked-only'));
 $number_row($data_grid, 'hist_limit', 7);
-$number_row($data_grid, 'latest_warn_threshold', 6);
+$number_row($data_grid, 'latest_warn_threshold', 6, null,
+	_orc('A warning is shown above the chart when the number of displayed hosts multiplied by the number of axes reaches this value. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes.')
+);
 
 $tabs = (new CTabView(['id' => 'orc_config_tabs']))
 	->addClass('orc-config-tabs')

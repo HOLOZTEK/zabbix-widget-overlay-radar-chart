@@ -151,11 +151,20 @@ window.widget_overlay_radarchart_form = new class {
 			if (!text.includes(prefix) || !panels[tab_index]) return;
 
 
-			for (const label of panels[tab_index].querySelectorAll('.form-grid > label')) {
+			// 複数項目をまとめた行の見出し（ホスト・平均値 など）は項目名の先頭と一致しうるため、ここでは照合しない
+			for (const label of panels[tab_index].querySelectorAll('.form-grid > label:not(.orc-inline-heading)')) {
 				const name = label.textContent.trim();
 				if (name !== '' && text.includes(prefix + name)) {
 					label.classList.add('orc-has-error');
 					label.nextElementSibling?.classList.add('orc-has-error');
+				}
+			}
+
+			// 1行に複数の項目を並べた行（表示タブ）: 項目ごとのまとまりと、その行の見出しを赤で示す
+			for (const item of panels[tab_index].querySelectorAll('.orc-inline-item[data-orc-error-name]')) {
+				if (text.includes(prefix + item.dataset.orcErrorName)) {
+					item.classList.add('orc-has-error');
+					item.closest('.form-field')?.previousElementSibling?.classList.add('orc-has-error');
 				}
 			}
 
