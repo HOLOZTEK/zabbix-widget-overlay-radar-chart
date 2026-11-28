@@ -1,3 +1,13 @@
+zabbix-widget-overlay-radarchart (0.4.6) unstable; urgency=medium
+
+  * issue #9 対応: 積層ロールの凡例とチャートの間に区切り線を追加。
+  * 凡例の行数ボタンを＋／−の丸ボタンに変更し、各行の文字の中心に揃えた。
+    ＋と−の間は破線でつなぐ。
+  * 設定画面で期間が「ダッシュボード」でもウィジェット・開始・終了が表示される
+    不具合を修正（期間の表示切り替えを Zabbix 標準に準拠）。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Sat, 28 Nov 2026 18:00:00 +0900
+
 zabbix-widget-overlay-radarchart (0.4.5) unstable; urgency=medium
 
   * レビュー issue #6 対応: アイテムの最大値に 0 を指定すると 100 として描画される
