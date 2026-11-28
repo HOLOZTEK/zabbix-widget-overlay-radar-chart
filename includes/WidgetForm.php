@@ -32,6 +32,25 @@ class WidgetForm extends CWidgetForm {
 	public const DATA_SOURCE_FIXED            = 0;
 	public const DATA_SOURCE_METRIC_NAVIGATOR = 1;
 
+	// 積層ロールの設定タブ（v0.4.7）。エラーメッセージのラベル接頭辞にもタブ名を使い、
+	// 入力エラーがどのタブのどの項目かを利用者が特定できるようにする。
+	public const TAB_TARGETS = 'targets';
+	public const TAB_AXES    = 'axes';
+	public const TAB_DISPLAY = 'display';
+	public const TAB_DATA    = 'data';
+
+	// 値がない軸のラベル色の既定値（軸名を読める薄いグレー。v0.4.6 までは赤 #e53935 固定）。
+	public const DEFAULT_NODATA_LABEL_COLOR = '9E9E9E';
+
+	public static function tabLabel(string $tab): string {
+		return [
+			self::TAB_TARGETS => _orc('Targets'),
+			self::TAB_AXES    => _orc('Axes'),
+			self::TAB_DISPLAY => _orc('Display'),
+			self::TAB_DATA    => _orc('Data'),
+		][$tab];
+	}
+
 	public const AVG_LINE_STYLE_SOLID  = 0;
 	public const AVG_LINE_STYLE_DASHED = 1;
 
@@ -68,30 +87,34 @@ class WidgetForm extends CWidgetForm {
 			->addField(
 				(new CWidgetFieldSelect('data_source', _orc('Data source'), self::dataSourceValues()))
 					->setDefault(self::DATA_SOURCE_FIXED)
+					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
-				new CWidgetFieldMultiSelectBroadcastSource(
+				(new CWidgetFieldMultiSelectBroadcastSource(
 					'mn_source', _orc('Metric Navigator widget'), 'mn_selection',
 					_orc('Metric Navigator widget'), _orc('Metric Navigator widgets')
-				)
+				))->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
 				(new CWidgetFieldMultiSelectGroup('groupids', _('Host groups')))
+					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 					->setMultiple(true)
 					->setInType(CWidgetsData::DATA_TYPE_HOST_GROUP_ID)
 					->acceptWidget()
 			)
 			->addField(
 				(new CWidgetFieldMultiSelectHost('hostids', _('Hosts')))
+					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 					->setMultiple(true)
 					->setInType(CWidgetsData::DATA_TYPE_HOST_ID)
 					->acceptWidget()
 			)
 			->addField(
-				new CWidgetFieldPatternSelectHost('host_patterns', _('Host patterns'))
+				(new CWidgetFieldPatternSelectHost('host_patterns', _('Host patterns')))
+					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
-				new CWidgetFieldItems()
+				(new CWidgetFieldItems())->prefixLabel(self::tabLabel(self::TAB_AXES))
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('grid_columns', _('Columns'), 1, 6))
@@ -101,31 +124,38 @@ class WidgetForm extends CWidgetForm {
 				(new CWidgetFieldIntegerBox('grid_rows', _('Rows'), 1, 6))
 					->setDefault(2)
 			)
-			// Host表示条件（Minimum available metrics per host、第5フェーズ追加改善指示書）。
+			// Host表示条件（最小有効軸数＝Minimum available axes。v0.4.7 で項目名を短縮、フィールド名は従来どおり）。
 			// 「有効Metric」判定の対象軸数はRadarが現在サポートする最大軸数
 			// （CWidgetFieldItems::MAX_ITEMS）を上限とし、新規マジックナンバーは設けない。
 			// Fixed items / Metric Navigator いずれのデータソースにも適用されるため
 			// js-row-mn-only / js-row-fixed-only ではなく js-row-stacked-only に属す。
 			->addField(
 				(new CWidgetFieldIntegerBox(
-					'min_available_metrics', _orc('Minimum available metrics per host'),
+					'min_available_metrics', _orc('Minimum available axes'),
 					1, CWidgetFieldItems::MAX_ITEMS
-				))->setDefault(1)
+				))
+					->setDefault(1)
+					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('line_width', _('Line width'), 1, 10))->setDefault(2)
+				(new CWidgetFieldIntegerBox('line_width', _orc('Host line width'), 1, 10))
+					->setDefault(2)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('fill_opacity', _('Overlay opacity (%)'), 0, 100))->setDefault(25)
+				(new CWidgetFieldIntegerBox('fill_opacity', _orc('Area opacity (%)'), 0, 100))
+					->setDefault(25)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('point_size', _('Point size'), 1, 20))->setDefault(4)
+				(new CWidgetFieldIntegerBox('point_size', _orc('Host point size'), 1, 20))
+					->setDefault(4)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldColor('chart_color', _('Chart color')))->setDefault('b0c4de')
+				(new CWidgetFieldColor('chart_color', _orc('Grid line color')))
+					->setDefault('b0c4de')->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('chart_line_width', _('Chart line width'), 1, 5))->setDefault(1)
+				(new CWidgetFieldIntegerBox('chart_line_width', _orc('Grid line width'), 1, 5))
+					->setDefault(1)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
 				(new CWidgetFieldCheckBox('point_default'))->setDefault(1)
@@ -137,17 +167,28 @@ class WidgetForm extends CWidgetForm {
 				(new CWidgetFieldCheckBox('area_default'))->setDefault(1)
 			)
 			->addField(
-				(new CWidgetFieldColor('avg_color', _('Average color')))->setDefault('666699')
+				(new CWidgetFieldColor('avg_color', _orc('Average color')))
+					->setDefault('666699')->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('avg_line_width', _('Average line width'), 1, 10))->setDefault(2)
+				(new CWidgetFieldIntegerBox('avg_line_width', _orc('Average line width'), 1, 10))
+					->setDefault(2)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('avg_point_size', _('Average point size'), 1, 20))->setDefault(3)
+				(new CWidgetFieldIntegerBox('avg_point_size', _orc('Average point size'), 1, 20))
+					->setDefault(3)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldSelect('avg_line_style', _('Average line style'), self::avgLineStyleValues()))
+				(new CWidgetFieldSelect('avg_line_style', _orc('Average line style'), self::avgLineStyleValues()))
 					->setDefault(self::AVG_LINE_STYLE_DASHED)
+					->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
+			)
+			// 値がない軸のラベル色（v0.4.7）。既存設定に値がない場合は既定色（薄いグレー）になる。
+			// 断面は参照元の積層のスナップショット（style.nodata_label_color）から引き継ぐ。
+			->addField(
+				(new CWidgetFieldColor('nodata_label_color', _orc('No-data axis label color')))
+					->setDefault(self::DEFAULT_NODATA_LABEL_COLOR)
+					->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			// Data limits（zabbix-widget-radar-chart v1.0.6 と同じ範囲・既定値）。
 			// hist_limit: 集団時間平均（2時間未満＝ヒストリ）の History.get 1回あたりの最大行数。
@@ -155,10 +196,12 @@ class WidgetForm extends CWidgetForm {
 			->addField(
 				(new CWidgetFieldIntegerBox('hist_limit', _orc('History data limit'), 1000, 1000000))
 					->setDefault(50000)
+					->prefixLabel(self::tabLabel(self::TAB_DATA))
 			)
 			->addField(
 				(new CWidgetFieldIntegerBox('latest_warn_threshold', _orc('Latest fetch warning threshold'), 10, 100000))
 					->setDefault(500)
+					->prefixLabel(self::tabLabel(self::TAB_DATA))
 			)
 			->addField(
 				(new CWidgetFieldTimePeriod('time_period', _('Time period')))
@@ -169,6 +212,7 @@ class WidgetForm extends CWidgetForm {
 					])
 					->setDefaultPeriod(['from' => 'now-1h', 'to' => 'now'])
 					->setFlags(CWidgetField::FLAG_NOT_EMPTY | CWidgetField::FLAG_LABEL_ASTERISK)
+					->prefixLabel(self::tabLabel(self::TAB_DATA))
 			);
 	}
 }

@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.6
+Version:        0.4.7
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -51,6 +51,7 @@ install -d ${STAGEDIR}/views
 install -m 644 ${SRCDIR}/LICENSE                                                    ${STAGEDIR}/
 install -m 644 ${SRCDIR}/NOTICE                                                     ${STAGEDIR}/
 install -m 644 ${SRCDIR}/README.md                                                  ${STAGEDIR}/
+install -m 644 ${SRCDIR}/README.ja.md                                               ${STAGEDIR}/
 install -m 644 ${SRCDIR}/THIRD_PARTY_NOTICES.md                                     ${STAGEDIR}/
 install -m 644 ${SRCDIR}/manifest.json                                              ${STAGEDIR}/
 install -m 644 ${SRCDIR}/Module.php                                                 ${STAGEDIR}/
@@ -103,6 +104,28 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.7-0
+- issue #11 対応: 積層ロールの設定を「対象・軸・表示・データ」の4タブに整理。
+  入力エラー時は該当タブを開き、項目（軸は一覧の行）を赤で示す。
+- 軸一覧をタブの全幅で表示し、ホスト名付きのアイテム列・複製操作を追加。
+- 断面の設定を一画面に整理（参照元ウィジェット・列数・行数）。
+- 値がない軸のラベル色を設定可能にし、既定を薄いグレーに変更（断面にも反映）。
+- 断面カードで真下の軸ラベルを3行まで表示し、カード枠で切れないようにした。
+- ホスト数の表示を積層・断面とも「3/7 ホスト」（全ホスト表示時は「7 ホスト」）に統一し、
+  ホバーで「7ホスト中3ホストを表示」を表示。断面は全ページ合計で数える。
+- README を英語版・日本語版に分け、パッケージに README.ja.md を追加。
+- 表示タブを描画対象ごとの5行（初期表示・ホスト・グリッド線・平均値・値がない軸のラベル）にまとめ、
+  各入力の直前に項目名を表示。幅が足りないときは「項目名＋入力＋単位」の単位で折り返す。
+- 軸一覧でラベル列とアイテム列の間に余白を設け、アイテム名は … で省略してホバーで全文を表示。
+  操作アイコン（編集・複製・削除）をリンク色にし、名前のツールチップを表示。
+- 「ホストあたりの最小有効メトリック数」を「最小有効軸数」に改め、最新値取得の警告閾値とともに説明を追加。
+- 設定ダイアログの幅をタブ間で統一（軸タブでダイアログが広がらないようにした）。
+  軸一覧はラベル・範囲・方向・操作に必要な幅を確保し、残りをアイテム列に割り当てる。
+- 表示タブの色指定を「色」「ラベル色」の文字なしのパレットに改め、パレットの左端を揃えた
+  （ツールチップと読み上げ名に項目名を設定）。平均値は「線幅・線種・点の大きさ」の順に変更。
+- 積層・断面のエラーメッセージ（値のあるホストがない等）が表示されず、前回のチャートと
+  ホスト数が残っていた不具合を修正（ナビゲーターで値のないグループへ切り替えた場合など）。
+
 * Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.6-0
 - issue #9 対応: 積層ロールの凡例とチャートの間に区切り線を追加。
 - 凡例の行数ボタンを＋／−の丸ボタンに変更し、各行の文字の中心に揃えた。

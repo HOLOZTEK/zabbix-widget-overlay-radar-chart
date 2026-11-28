@@ -19,6 +19,8 @@ class Widget extends CWidget {
 					=> _orc('No data available.'),
 				'hosts'
 					=> _orc('hosts'),
+				'%1$s of %2$s hosts shown'
+					=> _orc('%1$s of %2$s hosts shown'),
 				'Showing all hosts — click to hide all-missing hosts'
 					=> _orc('Showing all hosts — click to hide all-missing hosts'),
 				'All-missing hosts are hidden — click to show'

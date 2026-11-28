@@ -14,7 +14,7 @@ msgid "Style"
 msgstr "スタイル"
 
 msgid "Line width"
-msgstr "線の太さ"
+msgstr "線幅"
 
 msgid "Point size"
 msgstr "点の大きさ"
@@ -24,9 +24,6 @@ msgstr "重ね合わせの不透明度"
 
 msgid "Chart"
 msgstr "チャート"
-
-msgid "Default display"
-msgstr "デフォルト表示"
 
 msgid "Point"
 msgstr "点"
@@ -78,9 +75,6 @@ msgstr "行"
 
 msgid "Average style"
 msgstr "平均のスタイル"
-
-msgid "Color"
-msgstr "色"
 
 msgid "Line style"
 msgstr "線種"
@@ -210,9 +204,6 @@ msgid "Radar chart requires at least 3 metrics."
 msgstr "レーダーチャートには Metric が3つ以上必要です。"
 
 # Phase 4: Minimum available metrics per host（第5フェーズ追加改善指示書）
-msgid "Minimum available metrics per host"
-msgstr "ホストあたりの最小有効メトリック数"
-
 msgid "No hosts have enough available metrics to display."
 msgstr "表示に必要なメトリック数を満たすホストがありません。"
 
@@ -264,3 +255,97 @@ msgstr "ヒストリーデータの件数上限に達しました。集計値が
 
 msgid "Large number of target hosts. Dashboard rendering may be slow; narrow the host selection."
 msgstr "対象ホストが多すぎます。ダッシュボードの描画が遅くなる場合があります。対象ホストを絞り込んでください。"
+
+# v0.4.7
+msgid "Targets"
+msgstr "対象"
+
+msgid "Axes"
+msgstr "軸"
+
+msgid "Display"
+msgstr "表示"
+
+msgid "Data"
+msgstr "データ"
+
+msgid "Axis"
+msgstr "軸"
+
+msgid "Columns"
+msgstr "列数"
+
+msgid "Rows"
+msgstr "行数"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Host line width"
+msgstr "ホストの線幅"
+
+msgid "Host point size"
+msgstr "ホストの点の大きさ"
+
+#, php-format
+msgid "Area opacity (%)"
+msgstr "面の不透明度 (%)"
+
+msgid "Grid line color"
+msgstr "グリッド線の色"
+
+msgid "Grid line width"
+msgstr "グリッド線の幅"
+
+msgid "Average color"
+msgstr "平均値の色"
+
+msgid "Average line width"
+msgstr "平均値の線幅"
+
+msgid "Average point size"
+msgstr "平均値の点の大きさ"
+
+msgid "Average line style"
+msgstr "平均値の線種"
+
+msgid "No-data axis label color"
+msgstr "値がない軸のラベル色"
+
+msgid "Axes are taken from the Metric Navigator selection."
+msgstr "軸は Metric Navigator の選択内容から取得します。"
+
+#, php-format
+msgid "%1$s of %2$s hosts shown"
+msgstr "%2$sホスト中%1$sホストを表示"
+
+# v0.4.7 表示タブの1行化・項目名とヘルプ
+msgid "Initial display"
+msgstr "初期表示"
+
+msgid "Host"
+msgstr "ホスト"
+
+msgid "Grid lines"
+msgstr "グリッド線"
+
+msgid "Average"
+msgstr "平均値"
+
+msgid "Area opacity"
+msgstr "面の不透明度"
+
+msgid "Minimum available axes"
+msgstr "最小有効軸数"
+
+msgid "Hosts with values on fewer axes than this number are not displayed."
+msgstr "値を取得できた軸がこの数に満たないホストは表示しません。"
+
+msgid "A warning is shown above the chart when the number of displayed hosts multiplied by the number of axes reaches this value. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes."
+msgstr "表示対象のホスト数×軸数がこの値以上になると、描画が重くなる可能性がある旨の警告をチャートの上に表示します。ホスト数は、最小有効軸数で除外した後、凡例で非表示にする前の数です。既定値 500 の場合、6軸なら84ホスト、8軸なら63ホストから警告します。"
+
+msgid "No-data axis labels"
+msgstr "値がない軸のラベル"
