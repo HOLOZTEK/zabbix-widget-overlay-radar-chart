@@ -101,7 +101,14 @@
 	flex-direction: column;
 	flex-shrink: 0;
 	gap: 2px;
-	padding: 2px 8px 6px;
+	margin: 0 8px;
+	padding: 4px 0 6px;
+	/* 凡例とチャートの区切り線（薄いグレー。暗いテーマでは背景に合わせて暗めのグレー） */
+	border-top: 1px solid #e0e3e6;
+}
+
+html[color-scheme="dark"] .orc-legend {
+	border-top-color: #3a3a3a;
 }
 
 .orc-legend-paging {
@@ -141,18 +148,98 @@
 }
 
 .orc-legend-rowbtns {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
+	gap: 10px;
 	flex-shrink: 0;
+	/* 凡例 1 行の高さ（24px）とボタン（18px）の差の半分。＋は先頭行、−は最終行の文字の中心に揃う */
+	padding: 3px 0;
 }
 
-.orc-legend-rowbtns .btn-icon {
-	font-size: 14px;
-	line-height: 14px;
+/* ＋と−の間をつなぐ薄いグレーの破線（−が表示されている時だけ） */
+.orc-legend-rowbtns.has-minus::before {
+	content: '';
+	position: absolute;
+	top: 23px;
+	bottom: 23px;
+	left: 50%;
+	border-left: 1px dashed #d3d9de;
+	transform: translateX(-0.5px);
+}
+
+html[color-scheme="dark"] .orc-legend-rowbtns.has-minus::before {
+	border-left-color: #4f4f4f;
+}
+
+/* 凡例の行数ボタン（＋／−）。Zabbix のアイコンフォントに − が無いため、両方を CSS で同じ線幅に描く */
+.orc-rowbtn {
+	position: relative;
+	box-sizing: border-box;
+	flex: none;
+	align-self: center;
+	width: 18px;
+	min-width: 18px;
+	max-width: 18px;
+	height: 18px;
+	min-height: 18px;
+	margin: 0;
+	padding: 0;
+	line-height: 0;
+	border: 1px solid #d3d9de;
+	border-radius: 50%;
+	background: transparent;
+	color: #768d99;
+	cursor: pointer;
+	transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.orc-rowbtn::before,
+.orc-rowbtn.orc-rowbtn-plus::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 8px;
+	height: 1.5px;
+	border-radius: 1px;
+	background: currentColor;
+	transform: translate(-50%, -50%);
+}
+
+.orc-rowbtn.orc-rowbtn-plus::after {
+	transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.orc-rowbtn:hover:not(:disabled),
+.orc-rowbtn:focus-visible {
+	color: #0275b8;
+	border-color: #0275b8;
+	background-color: rgba(2, 117, 184, 0.08);
+	outline: none;
+}
+
+.orc-rowbtn:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+html[color-scheme="dark"] .orc-rowbtn {
+	border-color: #4f4f4f;
+	color: #a0a0a0;
+}
+
+html[color-scheme="dark"] .orc-rowbtn:hover:not(:disabled),
+html[color-scheme="dark"] .orc-rowbtn:focus-visible {
+	color: #4796c4;
+	border-color: #4796c4;
+	background-color: rgba(71, 150, 196, 0.12);
 }
 
 .orc-legend-chip {
+	box-sizing: border-box;
+	height: 24px;
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;

@@ -83,10 +83,25 @@ window.widget_overlay_radarchart_form = new class {
 		this.#setRowsVisible('.js-row-cross-section-only', is_cross_section);
 		this.#setRowsVisible('.js-row-fixed-only', !is_cross_section && !is_mn);
 		this.#setRowsVisible('.js-row-mn-only', is_mn);
+
+		// 期間（time_period）は、選択（ダッシュボード／ウィジェット／カスタム）に応じて
+		// 「ウィジェット」「開始」「終了」の行を出し分ける処理をコアのフィールドが持っている。
+		// 行を直接表示すると、その出し分けを上書きしてしまうため、コアの hidden に任せる（コアの Item 値ウィジェットと同じ方式）。
+		const time_period = this.#form.fields?.time_period;
+		if (time_period) {
+			time_period.hidden = is_cross_section;
+		}
 	}
 
 	#setRowsVisible(selector, visible) {
+		// コアのフィールドオブジェクトがある場合、期間の行はコアに任せて対象から外す
+		const skip_time_period = this.#form.fields?.time_period !== undefined;
+
 		for (const row of this.#form.querySelectorAll(selector)) {
+			if (skip_time_period && row.matches('[class*="js-time_period-"]')) {
+				continue;
+			}
+
 			row.style.display = visible ? '' : 'none';
 
 			for (const field of row.querySelectorAll('input, select, textarea, button')) {

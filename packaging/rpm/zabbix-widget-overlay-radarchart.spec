@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.5
+Version:        0.4.6
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        Proprietary
@@ -103,6 +103,13 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.6-0
+- issue #9 対応: 積層ロールの凡例とチャートの間に区切り線を追加。
+- 凡例の行数ボタンを＋／−の丸ボタンに変更し、各行の文字の中心に揃えた。
+  ＋と−の間は破線でつなぐ。
+- 設定画面で期間が「ダッシュボード」でもウィジェット・開始・終了が表示される
+  不具合を修正（期間の表示切り替えを Zabbix 標準に準拠）。
+
 * Tue Nov 17 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.5-0
 - レビュー issue #6 対応: アイテムの最大値に 0 を指定すると 100 として描画される
   不具合を修正（未設定・空欄のときだけ既定値 100 を使う）。

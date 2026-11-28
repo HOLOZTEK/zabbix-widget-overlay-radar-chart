@@ -504,7 +504,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 		rowbtns.className = 'orc-legend-rowbtns';
 
 		const row_inc = document.createElement('button');
-		row_inc.className = 'btn-icon zi-expand';
+		row_inc.type = 'button';
+		row_inc.className = 'orc-rowbtn orc-rowbtn-plus';
 		row_inc.title = t('Show more legend rows');
 		row_inc.disabled = this.#legend_rows >= CWidgetOverlayRadarChart.#LEGEND_MAX_ROWS;
 		row_inc.addEventListener('click', () => {
@@ -515,7 +516,8 @@ class CWidgetOverlayRadarChart extends CWidget {
 		rowbtns.appendChild(row_inc);
 
 		const row_dec = document.createElement('button');
-		row_dec.className = 'btn-icon zi-collapse';
+		row_dec.type = 'button';
+		row_dec.className = 'orc-rowbtn orc-rowbtn-minus';
 		row_dec.title = t('Show fewer legend rows');
 		row_dec.addEventListener('click', () => {
 			this.#legend_rows = Math.max(CWidgetOverlayRadarChart.#LEGEND_MIN_ROWS, this.#legend_rows - 1);
@@ -525,6 +527,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		// 減らすボタンは2行以上の時だけ表示（1行の状態では増やすボタンのみ）
 		if (this.#legend_rows >= 2) {
 			rowbtns.appendChild(row_dec);
+			rowbtns.classList.add('has-minus');
 		}
 
 		main.appendChild(rowbtns);
