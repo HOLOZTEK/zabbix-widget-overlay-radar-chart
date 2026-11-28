@@ -101,7 +101,14 @@
 	flex-direction: column;
 	flex-shrink: 0;
 	gap: 2px;
-	padding: 2px 8px 6px;
+	margin: 0 8px;
+	padding: 4px 0 6px;
+	/* 凡例とチャートの区切り線（薄いグレー。暗いテーマでは背景に合わせて暗めのグレー） */
+	border-top: 1px solid #e0e3e6;
+}
+
+html[color-scheme="dark"] .orc-legend {
+	border-top-color: #3a3a3a;
 }
 
 .orc-legend-paging {
@@ -150,6 +157,16 @@
 .orc-legend-rowbtns .btn-icon {
 	font-size: 14px;
 	line-height: 14px;
+}
+
+/* Zabbix のアイコンフォントに − が無いため、zi-plus の横棒と同じ色・太さの横棒を描く */
+.orc-legend-rowbtns .orc-icon-minus::before {
+	content: '';
+	display: block;
+	width: 10px;
+	height: 0;
+	margin: 0 auto;
+	border-top: 2px solid currentColor;
 }
 
 .orc-legend-chip {
