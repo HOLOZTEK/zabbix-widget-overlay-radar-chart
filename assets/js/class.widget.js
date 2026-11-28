@@ -527,6 +527,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		// 減らすボタンは2行以上の時だけ表示（1行の状態では増やすボタンのみ）
 		if (this.#legend_rows >= 2) {
 			rowbtns.appendChild(row_dec);
+			rowbtns.classList.add('has-minus');
 		}
 
 		main.appendChild(rowbtns);

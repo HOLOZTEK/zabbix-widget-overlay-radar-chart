@@ -148,11 +148,29 @@ html[color-scheme="dark"] .orc-legend {
 }
 
 .orc-legend-rowbtns {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	gap: 4px;
+	gap: 10px;
 	flex-shrink: 0;
+	/* 凡例 1 行の高さ（24px）とボタン（18px）の差の半分。＋は先頭行、−は最終行の文字の中心に揃う */
+	padding: 3px 0;
+}
+
+/* ＋と−の間をつなぐ薄いグレーの破線（−が表示されている時だけ） */
+.orc-legend-rowbtns.has-minus::before {
+	content: '';
+	position: absolute;
+	top: 23px;
+	bottom: 23px;
+	left: 50%;
+	border-left: 1px dashed #d3d9de;
+	transform: translateX(-0.5px);
+}
+
+html[color-scheme="dark"] .orc-legend-rowbtns.has-minus::before {
+	border-left-color: #4f4f4f;
 }
 
 /* 凡例の行数ボタン（＋／−）。Zabbix のアイコンフォントに − が無いため、両方を CSS で同じ線幅に描く */
@@ -220,6 +238,8 @@ html[color-scheme="dark"] .orc-rowbtn:focus-visible {
 }
 
 .orc-legend-chip {
+	box-sizing: border-box;
+	height: 24px;
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
