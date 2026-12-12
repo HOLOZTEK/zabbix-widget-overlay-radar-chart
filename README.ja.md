@@ -12,8 +12,6 @@ Overlay Radar Chartは、複数ホストの数値アイテムを共通の軸で�
 
 サンプルデータを使ったZabbixダッシュボードのスクリーンショット。左が積層、右が断面です。
 
-著作権者との契約に基づいて利用できる方が対象です。詳しくは[ライセンス](#ライセンス)を参照してください。
-
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v0.4.7) · [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm) · [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart_0.4.7_all.deb) · [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.zip)
 
 ## Overlay Radar Chartを使う理由

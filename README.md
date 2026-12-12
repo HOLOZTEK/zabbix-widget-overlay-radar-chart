@@ -12,8 +12,6 @@ A Stacked widget is enough to compare hosts. Add a Cross section widget to see t
 
 Zabbix dashboard screenshot using sample data. The Stacked widget is on the left and the Cross section is on the right.
 
-Downloads are intended for users authorized under an agreement with the copyright holder. See the [license terms](#license).
-
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v0.4.7) · [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm) · [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart_0.4.7_all.deb) · [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.zip)
 
 ## Why Overlay Radar Chart?
