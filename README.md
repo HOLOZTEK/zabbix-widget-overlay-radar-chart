@@ -149,6 +149,9 @@ Developed and maintained by [HOLOZTEK](https://github.com/HOLOZTEK).
 
 ## License
 
-This project is proprietary software. Unauthorized copying, redistribution, or use is prohibited. Use is allowed only under an agreement with the copyright holder. See [LICENSE](LICENSE) for the complete terms.
+This project is licensed under the [MIT License](LICENSE).
 
-The bundled Apache ECharts and ZRender components remain subject to the Apache License 2.0.
+Copyright (c) 2026 ttake-55
+HOLOZTEK by ttake-55
+
+The bundled Apache ECharts and ZRender components remain subject to the Apache License 2.0. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
