@@ -1,9 +1,9 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.7
+Version:        0.4.8
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
-License:        Proprietary
+License:        MIT AND Apache-2.0
 BuildArch:      noarch
 Requires:       (php >= 8.3 or php-common >= 8.3)
 Requires:       php-fpm >= 8.3
@@ -104,6 +104,10 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.8-0
+- issue #15 対応: ライセンスを Proprietary から MIT に変更（LICENSE・README）。
+  同梱の Apache ECharts / ZRender は Apache License 2.0 のまま。
+
 * Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.7-0
 - issue #11 対応: 積層ロールの設定を「対象・軸・表示・データ」の4タブに整理。
   入力エラー時は該当タブを開き、項目（軸は一覧の行）を赤で示す。
