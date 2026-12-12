@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-> 1.0.0 staging draft. The packages, test results, and license terms are pending confirmation.
+> 1.0.0 staging draft. Package verification and synchronization of the confirmed MIT license text are pending.
 
 ## Overview
 
@@ -139,17 +139,21 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 
 The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** changes the calculation of the **Time average** overlay. The host profiles continue to use the latest values.
 
-Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** averages each host's latest value on each axis. **Time average** calculates an average over the selected period for each host and axis, then averages those results across hosts. **Hiding hosts in the legend does not change which hosts are included in either average.**
+Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** uses the latest value for each host and axis. **Time average** first calculates an average for each host and axis over the selected period. Both then give equal weight to each host that meets the **Minimum available axes** setting. **Hiding hosts in the legend does not change which hosts are included in either average.**
 
 <a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
 
 The dashed line shows the population average. The tooltip at the CPU vertex shows the host, its collected value, and the collection time.
 
-> The handling of missing values, measured zeroes, and axes with no values in either average is pending verification for 1.0.0.
+In the verified behavior, both averages include missing values as zero. Measured zeroes also contribute zero. If the hosts included in the average all lack a value on an axis, the average on that axis is zero. For example, values of `60`, `70`, `80`, one measured `0`, and one missing value give `(60 + 70 + 80 + 0 + 0) / 5 = 42`. The average is calculated from the original values before the chart applies the axis range and direction.
+
+##### How the selected period is calculated
+
+For periods shorter than two hours, **Time average** uses the arithmetic mean of History samples for each host and axis. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count. A trend hour still waiting to be written contributes no samples. If there are no eligible rows for a host and axis in the selected period, its value for **Time average** is zero.
 
 #### Missing data
 
-A missing item or a matched item with no collected value leaves the axis without data for that host. The chart draws the missing point at the center to show the shape. Use the no-data label color and tooltip to distinguish that position from a collected zero, which is a valid measurement. In the Stacked chart the label is marked when every visible host lacks data on that axis. In a Cross section card the label reflects the data for that card's host. A dimmed card indicates that the entire host is hidden by the Stacked legend.
+A missing item or a matched item with no collected value leaves the axis without data for that host. Drawing its point at the center is a chart convention. Use the no-data label color on a Cross section card to distinguish a missing measurement from a valid measured zero. In the Stacked chart the label is marked when every visible host lacks data on that axis. A dimmed card indicates that the entire host is hidden by the Stacked legend.
 
 [![Cross section cards comparing missing Disk and Inode data on edge-01 with a measured zero for Swap on edge-02](docs/images/overlay-radar-missing-data-en.png)](docs/images/overlay-radar-missing-data-en.png)
 
@@ -177,7 +181,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 ### Tested environments
 
-The preceding version was tested with Zabbix 7.0.32 and 8.0.0. Test results for the 1.0.0 packages are pending.
+Earlier versions were tested with Zabbix 7.0.32 and 8.0.0. The average overlays were verified on Zabbix 8.0.0 with the preceding RPM. Test results for the 1.0.0 packages are pending.
 
 ## Installation
 
@@ -242,4 +246,10 @@ See [Development Approach](https://github.com/HOLOZTEK#development-approach) for
 
 ## License
 
-The license for the widget and its documentation, and the copyright notice for 1.0.0, are pending confirmation. The [LICENSE](LICENSE) in this staging branch records the terms of the preceding version. See [Bundled dependencies](#bundled-dependencies) for the terms applicable to Apache ECharts and ZRender.
+The widget and its accompanying documentation are licensed under the MIT License for 1.0.0.
+
+Copyright (c) 2026 ttake-55
+
+HOLOZTEK by ttake-55
+
+The staging branch still carries the [license file from its base version](LICENSE). It needs the 1.0.0 license file before publication. See [Bundled dependencies](#bundled-dependencies) for the terms applicable to Apache ECharts and ZRender.
