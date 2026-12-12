@@ -4,9 +4,14 @@ English | [日本語](README.ja.md)
 
 ## Overview
 
-Overlay Radar Chart is a Zabbix dashboard widget for comparing numeric items from multiple hosts on shared axes. Overlaying each host's values on one radar chart makes it easier to spot hosts with unusual patterns and metrics that vary widely across hosts.
+Overlay Radar Chart is a Zabbix dashboard widget for comparing hosts on shared radar-chart axes. Choose any combination of three to eight numeric items, such as CPU, memory, and disk utilization, and compare that same set of metrics for each host.
 
-A Stacked widget is enough to compare hosts. Add a Cross section widget to see their charts side by side. When you hide a host in the Stacked widget's legend, its Cross section card is dimmed.
+You can overlay an average for each axis across the target hosts. **Population average** uses the latest values, and **Time average** uses values from a selected period. The averages are calculated across the target hosts before legend filtering.
+
+The widget has two modes, called roles in the settings.
+
+- **Stacked** is the source widget. It retrieves data for the configured hosts and axes and overlays the host profiles in one chart. You can use it on its own.
+- **Cross section** requires a Stacked widget as its data source. It uses the source's data, axes, colors, and display state to draw one chart per host in a grid. When you hide a host in the Stacked legend, its Cross section card is dimmed.
 
 [![The Stacked legend shows four of thirteen hosts, and the Cross section dims cards for hidden hosts](docs/images/overlay-radar-legend-en.png)](docs/images/overlay-radar-legend-en.png)
 
