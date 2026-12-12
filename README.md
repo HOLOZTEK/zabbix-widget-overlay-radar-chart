@@ -31,6 +31,102 @@ When several servers run the same service, differences in CPU, memory, or disk u
 | Missing-data labels and filtering | See which axes lack data and exclude hosts that have too few available axes. |
 | Tree Navigator integration | Change the host group or host being compared directly on the dashboard. |
 
+## Settings
+
+The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data**). Unsaved values are kept when you switch tabs. If an input is invalid, the form opens its tab and marks the field or axis row.
+
+| Setting | What it controls |
+| --- | --- |
+| Role | Choose **Stacked** to overlay hosts or **Cross section** to display a card for each host. |
+| Targets › Host groups / Hosts / Host patterns | Choose the hosts to compare. Host patterns accept the wildcard `*`. |
+| Targets › Minimum available axes | Hide hosts with values on fewer axes than this number (1–8, default 1). For a CPU, memory, and disk chart, a setting of 3 requires a value on all three axes. |
+| Axes | Set the label, item, range, and direction. Drag rows to reorder axes or use the actions to edit, duplicate, or remove a row. |
+| Display › Initial display / Host | Set initial point, line, and area visibility. Set host line width (1–10, default 2), point size (1–20, default 4), or area opacity (0–100%, default 25%). |
+| Display › Grid lines | Set the grid line color and width (1–5, default 1). |
+| Display › Average | Set the average overlay's color, line width (1–10, default 2), line style (solid or dashed, default dashed), and point size (1–20, default 3). |
+| Display › No-data axis labels | Set the axis-label color for missing data. The default is light gray. |
+| Data › Time period | Set the period used for the time-average overlay. The dashboard time period is used by default. |
+| Data › History data limit | Limit History rows per numeric value type for averages over periods shorter than two hours (1,000–1,000,000, default 50,000). |
+| Data › Latest fetch warning threshold | Show a warning when the target host count before legend filtering × the axis count reaches this value (10–100,000, default 500). |
+| Data source widget / Grid | Choose the Stacked widget to mirror. Set Columns and Rows to 1–6 each (default 3 × 2). |
+
+### Configure the hosts and axes to compare
+
+1. Edit the dashboard, add an Overlay Radar Chart widget, and set **Role** to **Stacked**.
+2. On the **Targets** tab, select hosts directly with **Host groups**, **Hosts**, or **Host patterns**. If you set both host groups and host patterns, only matching hosts within the selected groups are included.
+3. On the **Axes** tab, click **Add**, use **Select** to choose a numeric item from a reference host, then set the range and add the axis. Repeat until you have three to eight axes.
+4. Save to compare the latest values for the selected hosts on one radar chart. Hover over a vertex to see the host name, value, unit, and collection time.
+
+For example, if you select `CPU utilization` on the reference host, the widget uses a monitored numeric item with that same name on each target host. The **item name must match exactly**. If a host has several eligible items with that name, the widget uses the one with the lowest item ID.
+
+For a first comparison, use hosts that share a template and choose items with the same units and meaning across them, such as CPU, memory, and disk utilization. An axis label is for display. The selected item's name still determines which items match.
+
+#### Edit an axis
+
+| Field | How to set it |
+| --- | --- |
+| Item | Select a monitored numeric item from the reference host. |
+| Label | Enter a short chart label such as `CPU`. Leave it blank to use the item name. |
+| Min value / Max value | Set the shared range for this metric. Enter finite values with the minimum below the maximum. For utilization in percent, start with 0 and 100. |
+| Direction | Use **Normal** to put the maximum at the outer edge. With **Reversed**, the minimum is at the outer edge. For example, this can make lower latency extend farther out. |
+
+The plotted position is normalized as `(value − minimum) / (maximum − minimum)` and clipped to the axis range. On a normal 0–100 axis, a value of 75 appears three-quarters of the way out. Reversing the axis puts it one-quarter of the way out. The tooltip preserves the collected value and unit in both cases. Drag the rows on the **Axes** tab to set their order on the chart. **Duplicate** inserts a copy below the original.
+
+## Dashboard Integration
+
+### Add a Cross section widget (optional)
+
+Add a second Overlay Radar Chart and set **Role** to **Cross section**. Select the Stacked widget you just configured under **Data source widget**, then set **Columns** and **Rows** under **Grid** to between 1 and 6 each (default 3 columns × 2 rows).
+
+Cross section uses the data and colors from the Stacked widget and shows a chart for each host. The axis label at the bottom inside each card can wrap onto up to three lines.
+
+For example, a 4 × 2 grid has eight cards per page. With 13 target hosts, use the arrows in the upper-right corner to move between two pages. Hiding a host in the Stacked legend dims its card in place, so you can still locate it in the grid.
+
+### Connect Tree Navigator (optional)
+
+1. Add Tree Navigator to the same dashboard page as the Stacked widget.
+2. Open the Stacked widget's **Targets** tab. Set Tree Navigator as the source for **Host groups** to compare hosts in the selected group. Use **Hosts** if you want the Stacked widget to follow host selections.
+3. Save and select a group or host in the tree. The Stacked chart updates its targets, and each Cross section widget connected to that Stacked widget follows the change.
+
+For example, in a dashboard with `Web servers` and `Database servers`, link **Host groups** to Tree Navigator and select each group in turn. The axes remain configured on the Stacked widget. Choose items that match by name in both groups if you want the same metrics in both views.
+
+To compare only the tree selection, clear any other host selectors and patterns carried over from a direct configuration. Explicitly selected hosts can be included in addition to the selected group. If a host pattern is set, it filters hosts within the selected group.
+
+### Reading the chart
+
+| Feature | What you see and how to use it |
+| --- | --- |
+| Legend | Adjust the number of legend rows and click a host name to toggle its visibility. The reset button clears the legend filter. |
+| Host count and page number | `4/13 hosts` means that 4 of the 13 target hosts are visible. The Cross section count covers all pages. In its upper-right corner, `1 / 2` means that the first of two pages is open. |
+| Missing data and measured zero | In the Stacked chart, an axis uses the configured label color when none of the visible hosts has a value for it. A Cross section card uses that color when the host on that card has no value on the axis. A measured `0` is valid data. Hiding a host in the legend dims its entire Cross section card. |
+| Points, lines, and areas | Use the controls above the chart to toggle points, lines, and filled areas. |
+
+#### Latest values and average overlays
+
+The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** changes the calculation of the **Time average** overlay. The host profiles continue to use the latest values.
+
+Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** averages each host's latest value on each axis. **Time average** calculates an average over the selected period for each host and axis, then averages those results across hosts. **Hiding hosts in the legend does not change which hosts are included in either average.**
+
+For periods shorter than two hours, **Time average** uses History. From two hours onward it uses Trends and weights each trend row by its sample count when calculating each host's average. The resulting host averages have equal weight. Missing values are treated as zero in the overlay calculation. If the History row limit is reached, the widget warns you and calculates the average from the rows it retrieved.
+
+#### Missing data
+
+A missing item or a matched item with no collected value leaves the axis without data for that host. The missing point is drawn at the center. Use the no-data label color to distinguish missing data from a collected zero. In the Stacked chart the label is marked when every visible host lacks data on that axis. In a Cross section card the label reflects the data for that card's host.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| No hosts are shown | Check the selected host group, hosts, or host pattern and that you can see those monitored hosts in Zabbix. Compare the number of items with collected values against **Minimum available axes**. |
+| One axis has no data | On the affected host, check for a monitored numeric item with exactly the same name and confirm that it has a latest value. |
+| Cross section is empty or shows the wrong hosts | Check that **Data source widget** points to the intended Stacked widget on the dashboard page. Confirm that the Stacked widget currently has data. |
+| A warning appears above the chart | Narrow the host scope or reduce the number of axes if the latest-value warning appears. For a History limit warning, adjust the period or row limit and check whether the average still represents the intended period. |
+
+### Known limitations
+
+- Numeric float and numeric unsigned items are supported.
+- Host charts use the latest values. Maximum and minimum aggregation are unavailable.
+
 ## Requirements
 
 - Zabbix 7.0 or 8.0 (tested with 7.0.32 and 8.0.0)
@@ -69,112 +165,23 @@ If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/
 
 In the Zabbix frontend, open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**.
 
-## Configure the hosts and axes to compare
-
-1. Edit the dashboard, add an Overlay Radar Chart widget, and set **Role** to **Stacked**.
-2. On the **Targets** tab, select hosts directly with **Host groups**, **Hosts**, or **Host patterns**. If you set both host groups and host patterns, only matching hosts within the selected groups are included.
-3. On the **Axes** tab, click **Add**, use **Select** to choose a numeric item from a reference host, then set the range and add the axis. Repeat until you have three to eight axes.
-4. Save to compare the latest values for the selected hosts on one radar chart. Hover over a vertex to see the host name, value, unit, and collection time.
-
-For example, if you select `CPU utilization` on the reference host, the widget uses a monitored numeric item with that same name on each target host. The **item name must match exactly**. If a host has several eligible items with that name, the widget uses the one with the lowest item ID.
-
-For a first comparison, use hosts that share a template and choose items with the same units and meaning across them, such as CPU, memory, and disk utilization. An axis label is for display. The selected item's name still determines which items match.
-
-### Edit an axis
-
-| Field | How to set it |
-| --- | --- |
-| Item | Select a monitored numeric item from the reference host. |
-| Label | Enter a short chart label such as `CPU`. Leave it blank to use the item name. |
-| Min value / Max value | Set the shared range for this metric. Enter finite values with the minimum below the maximum. For utilization in percent, start with 0 and 100. |
-| Direction | Use **Normal** to put the maximum at the outer edge. With **Reversed**, the minimum is at the outer edge. For example, this can make lower latency extend farther out. |
-
-The plotted position is normalized as `(value − minimum) / (maximum − minimum)` and clipped to the axis range. On a normal 0–100 axis, a value of 75 appears three-quarters of the way out. Reversing the axis puts it one-quarter of the way out. The tooltip preserves the collected value and unit in both cases. Drag the rows on the **Axes** tab to set their order on the chart. **Duplicate** inserts a copy below the original.
-
-## Add a Cross section widget (optional)
-
-Add a second Overlay Radar Chart and set **Role** to **Cross section**. Select the Stacked widget you just configured under **Data source widget**, then set **Columns** and **Rows** under **Grid** to between 1 and 6 each (default 3 columns × 2 rows).
-
-Cross section uses the data and colors from the Stacked widget and shows a chart for each host. The axis label at the bottom inside each card can wrap onto up to three lines.
-
-For example, a 4 × 2 grid has eight cards per page. With 13 target hosts, use the arrows in the upper-right corner to move between two pages. Hiding a host in the Stacked legend dims its card in place, so you can still locate it in the grid.
-
-## Connect Tree Navigator (optional)
-
-1. Add Tree Navigator to the same dashboard page as the Stacked widget.
-2. Open the Stacked widget's **Targets** tab. Set Tree Navigator as the source for **Host groups** to compare hosts in the selected group. Use **Hosts** if you want the Stacked widget to follow host selections.
-3. Save and select a group or host in the tree. The Stacked chart updates its targets, and each Cross section widget connected to that Stacked widget follows the change.
-
-For example, in a dashboard with `Web servers` and `Database servers`, link **Host groups** to Tree Navigator and select each group in turn. The axes remain configured on the Stacked widget. Choose items that match by name in both groups if you want the same metrics in both views.
-
-To compare only the tree selection, clear any other host selectors and patterns carried over from a direct configuration. Explicitly selected hosts can be included in addition to the selected group. If a host pattern is set, it filters hosts within the selected group.
-
-## Reading the chart
-
-| Feature | What you see and how to use it |
-| --- | --- |
-| Legend | Adjust the number of legend rows and click a host name to toggle its visibility. The reset button clears the legend filter. |
-| Host count and page number | `4/13 hosts` means that 4 of the 13 target hosts are visible. The Cross section count covers all pages. In its upper-right corner, `1 / 2` means that the first of two pages is open. |
-| Missing data and measured zero | In the Stacked chart, an axis uses the configured label color when none of the visible hosts has a value for it. A Cross section card uses that color when the host on that card has no value on the axis. A measured `0` is valid data. Hiding a host in the legend dims its entire Cross section card. |
-| Points, lines, and areas | Use the controls above the chart to toggle points, lines, and filled areas. |
-
-### Latest values and average overlays
-
-The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** changes the calculation of the **Time average** overlay. The host profiles continue to use the latest values.
-
-Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** averages each host's latest value on each axis. **Time average** calculates an average over the selected period for each host and axis, then averages those results across hosts. **Hiding hosts in the legend does not change which hosts are included in either average.**
-
-For periods shorter than two hours, **Time average** uses History. From two hours onward it uses Trends and weights each trend row by its sample count when calculating each host's average. The resulting host averages have equal weight. Missing values are treated as zero in the overlay calculation. If the History row limit is reached, the widget warns you and calculates the average from the rows it retrieved.
-
-### Missing data
-
-A missing item or a matched item with no collected value leaves the axis without data for that host. The missing point is drawn at the center. Use the no-data label color to distinguish missing data from a collected zero. In the Stacked chart the label is marked when every visible host lacks data on that axis. In a Cross section card the label reflects the data for that card's host.
-
-## Settings
-
-The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data**). Unsaved values are kept when you switch tabs. If an input is invalid, the form opens its tab and marks the field or axis row.
-
-| Setting | What it controls |
-| --- | --- |
-| Role | Choose **Stacked** to overlay hosts or **Cross section** to display a card for each host. |
-| Targets › Host groups / Hosts / Host patterns | Choose the hosts to compare. Host patterns accept the wildcard `*`. |
-| Targets › Minimum available axes | Hide hosts with values on fewer axes than this number (1–8, default 1). For a CPU, memory, and disk chart, a setting of 3 requires a value on all three axes. |
-| Axes | Set the label, item, range, and direction. Drag rows to reorder axes or use the actions to edit, duplicate, or remove a row. |
-| Display › Initial display / Host | Set initial point, line, and area visibility. Set host line width (1–10, default 2), point size (1–20, default 4), or area opacity (0–100%, default 25%). |
-| Display › Grid lines | Set the grid line color and width (1–5, default 1). |
-| Display › Average | Set the average overlay's color, line width (1–10, default 2), line style (solid or dashed, default dashed), and point size (1–20, default 3). |
-| Display › No-data axis labels | Set the axis-label color for missing data. The default is light gray. |
-| Data › Time period | Set the period used for the time-average overlay. The dashboard time period is used by default. |
-| Data › History data limit | Limit History rows per numeric value type for averages over periods shorter than two hours (1,000–1,000,000, default 50,000). |
-| Data › Latest fetch warning threshold | Show a warning when the target host count before legend filtering × the axis count reaches this value (10–100,000, default 500). |
-| Data source widget / Grid | Choose the Stacked widget to mirror. Set Columns and Rows to 1–6 each (default 3 × 2). |
-
-## Troubleshooting
-
-| Symptom | What to check |
-| --- | --- |
-| No hosts are shown | Check the selected host group, hosts, or host pattern and that you can see those monitored hosts in Zabbix. Compare the number of items with collected values against **Minimum available axes**. |
-| One axis has no data | On the affected host, check for a monitored numeric item with exactly the same name and confirm that it has a latest value. |
-| Cross section is empty or shows the wrong hosts | Check that **Data source widget** points to the intended Stacked widget on the dashboard page. Confirm that the Stacked widget currently has data. |
-| A warning appears above the chart | Narrow the host scope or reduce the number of axes if the latest-value warning appears. For a History limit warning, adjust the period or row limit and check whether the average still represents the intended period. |
-
-## Known limitations
-
-- Numeric float and numeric unsigned items are supported.
-- Host charts use the latest values. Maximum and minimum aggregation are unavailable.
-
-## Documentation and repository layout
+## Documentation
 
 - [Package changelog](debian/changelog) and [module manifest](manifest.json).
+
+## Repository Layout
+
 - Runtime code is in the repository root and in `actions/`, `assets/`, `includes/`, `locale/`, and `views/`.
 - Package definitions are in `packaging/rpm/` and `debian/`. README screenshots are in `docs/images/`.
 
-## License
-
-The widget and its accompanying documentation are proprietary and confidential. Use is subject to an agreement with the copyright holder. Unauthorized copying, redistribution, and use are prohibited. See [LICENSE](LICENSE) for the full terms.
+## Bundled dependencies
 
 The bundled Apache ECharts and ZRender components are distributed under Apache License 2.0. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
 ## Maintainer
 
 Developed and maintained by [HOLOZTEK](https://github.com/HOLOZTEK).
+
+## License
+
+The widget and its accompanying documentation are proprietary and confidential. Use is subject to an agreement with the copyright holder. Unauthorized copying, redistribution, and use are prohibited. See [LICENSE](LICENSE) for the full terms.
