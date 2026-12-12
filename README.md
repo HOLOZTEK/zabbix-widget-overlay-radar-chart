@@ -2,146 +2,205 @@
 
 English | [日本語](README.ja.md)
 
-Overlay Radar Chart is a Zabbix dashboard widget that draws the same numeric items from many hosts as semi-transparent polygons on one radar chart. Hosts that stand out from the rest, unbalanced profiles, and deviations from the group average become visible at a glance.
+## Overview
 
-## Usage example
+Overlay Radar Chart is a Zabbix dashboard widget for comparing hosts on shared radar-chart axes. Choose any combination of three to eight numeric items, such as CPU, memory, and disk utilization, and compare that same set of metrics for each host.
 
-You run seven web servers and want to know which one behaves differently.
+You can overlay an average for each axis across the target hosts. **Population average** uses the latest values, and **Time average** uses values from a selected period. The averages are calculated across the target hosts before legend filtering.
 
-1. Add an Overlay Radar Chart widget with the role **Stacked**. On the **Targets** tab, select the host group `Web servers`.
-2. On the **Axes** tab, add six items from one of the servers: `CPU utilization`, `Memory utilization`, `Load average (1m avg)`, `Space utilization` of `/`, `Number of processes`, and `Interface eth0: Bits received`. Set a range for each axis (for example 0–100 for percentages).
-3. Save. All seven servers appear as overlapping polygons. A server whose polygon sticks out on one axis is the one to investigate. Point at a vertex to see the host, value, unit, and collection time.
-4. Optionally add a second Overlay Radar Chart widget with the role **Cross section** and select the first widget as its data source. It shows one small radar chart per host in a 3 × 3 grid, using the same data and colors.
+The widget has two modes, called roles in the settings.
 
-Click hosts in the legend to hide them. The host count above the chart then reads, for example, "3/7 hosts" (point at it to see "3 of 7 hosts shown"). When all hosts are shown, it reads "7 hosts".
+- **Stacked** is the source widget. It retrieves data for the configured hosts and axes and overlays the host profiles in one chart. You can use it on its own.
+- **Cross section** requires a Stacked widget as its data source. It uses the source's data, axes, colors, and display state to draw one chart per host in a grid. When you hide a host in the Stacked legend, its Cross section card is dimmed.
 
-## Download
+[![The Stacked legend shows four of thirteen hosts, and the Cross section dims cards for hidden hosts](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-legend-en.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-legend-en.png)
 
-| Package | Link |
-|---|---|
-| RPM (Rocky Linux 9 / 10) | [zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm) |
-| DEB (Ubuntu 22.04 / 24.04) | [zabbix-widget-overlay-radarchart_0.4.8_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart_0.4.8_all.deb) |
-| ZIP (manual installation) | [zabbix-widget-overlay-radarchart-0.4.8.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart-0.4.8.zip) |
+Zabbix dashboard screenshot using sample data. The Stacked widget is on the left and the Cross section is on the right.
 
-All releases: [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v1.0.0) · [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) · [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) · [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip)
+
+## Why Overlay Radar Chart?
+
+When several servers run the same service, differences in CPU, memory, or disk usage can be hard to spot across separate graphs. Overlay their profiles on shared axes to see which host differs and on which metric. For example, if a web server has comparable CPU and memory usage but a much longer disk-usage axis, hover over that vertex to check its value and collection time. Open a Cross section view when overlapping profiles are difficult to separate.
+
+## Features
+
+| Feature | What it helps you do |
+| --- | --- |
+| Stacked chart and legend | Compare the latest values of multiple hosts on one chart and isolate the hosts you want to inspect. |
+| Cross section grid | View a chart for each host on the same scale and in the same colors as the Stacked chart. |
+| Average overlays | Compare individual profiles with a baseline calculated from the latest values or from a selected period. |
+| Per-axis range and direction | Put different metrics on a common visual scale and set which end of an axis represents higher values. |
+| Missing-data labels and filtering | See which axes lack data and exclude hosts that have too few available axes. |
+| Tree Navigator integration | Change the host group or host being compared directly on the dashboard. |
+
+## Settings
+
+The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data**). Unsaved values are kept when you switch tabs. If an input is invalid, the form opens its tab and marks the field or axis row.
+
+| Setting | What it controls |
+| --- | --- |
+| Role | Choose **Stacked** to overlay hosts or **Cross section** to display a card for each host. |
+| Targets › Host groups / Hosts / Host patterns | Choose the hosts to compare. Host patterns accept the wildcard `*`. |
+| Targets › Minimum available axes | Hide hosts with values on fewer axes than this number (1–8, default 1). For a CPU, memory, and disk chart, a setting of 3 requires a value on all three axes. |
+| Axes | Set the label, item, range, and direction. Drag rows to reorder axes or use the actions to edit, duplicate, or remove a row. |
+| Display › Initial display / Host | Set initial point, line, and area visibility. Set host line width (1–10, default 2), point size (1–20, default 4), or area opacity (0–100%, default 25%). |
+| Display › Grid lines | Set the grid line color and width (1–5, default 1). |
+| Display › Average | Set the average overlay's color, line width (1–10, default 2), line style (solid or dashed, default dashed), and point size (1–20, default 3). |
+| Display › No-data axis labels | Set the axis-label color for missing data. The default is light gray. |
+| Data › Time period | Set the period used for the time-average overlay. The dashboard time period is used by default. |
+| Data › History data limit | Limit History rows per numeric value type for averages over periods shorter than two hours (1,000–1,000,000, default 50,000). |
+| Data › Latest fetch warning threshold | Show a warning when the target host count before legend filtering × the axis count reaches this value (10–100,000, default 500). |
+| Data source widget / Grid | Choose the Stacked widget to mirror. Set Columns and Rows to 1–6 each (default 3 × 2). |
+
+### Configure the hosts and axes to compare
+
+1. Edit the dashboard, add an Overlay Radar Chart widget, and set **Role** to **Stacked**.
+2. On the **Targets** tab, select hosts directly with **Host groups**, **Hosts**, or **Host patterns**. If you set both host groups and host patterns, only matching hosts within the selected groups are included.
+3. On the **Axes** tab, click **Add**, use **Select** to choose a numeric item from a reference host, then set the range and add the axis. Repeat until you have three to eight axes.
+4. Save to compare the latest values for the selected hosts on one radar chart. Hover over a vertex to see the host name, value, unit, and collection time.
+
+| Targets tab | Axes tab |
+| --- | --- |
+| [![Targets tab with host groups, hosts, host patterns, and minimum available axes](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-targets-en.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-targets-en.png) | [![Axes tab listing six items with axis labels, ranges, and directions](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-axes-en.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-axes-en.png) |
+| Fields for selecting hosts and setting the minimum number of available axes. | Six axes configured from a reference host. |
+
+For example, if you select `CPU utilization` on the reference host, the widget uses a monitored numeric item with that same name on each target host. The **item name must match exactly**. If a host has several eligible items with that name, the widget uses the one with the lowest item ID.
+
+For a first comparison, use hosts that share a template and choose items with the same units and meaning across them, such as CPU, memory, and disk utilization. An axis label is for display. The selected item's name still determines which items match.
+
+#### Edit an axis
+
+| Field | How to set it |
+| --- | --- |
+| Item | Select a monitored numeric item from the reference host. |
+| Label | Enter a short chart label such as `CPU`. Leave it blank to use the item name. |
+| Min value / Max value | Set the shared range for this metric. Enter finite values with the minimum below the maximum. For utilization in percent, start with 0 and 100. |
+| Direction | Use **Normal** to put the maximum at the outer edge. With **Reversed**, the minimum is at the outer edge. For example, this can make lower latency extend farther out. |
+
+[![CPU axis editor with a 0–100 range and normal direction](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-item-settings-en.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-item-settings-en.png)
+
+The `CPU utilization` item appears as `CPU` on a normal 0–100 axis.
+
+The plotted position is normalized as `(value − minimum) / (maximum − minimum)` and clipped to the axis range. On a normal 0–100 axis, a value of 75 appears three-quarters of the way out. Reversing the axis puts it one-quarter of the way out. The tooltip preserves the collected value and unit in both cases. Drag the rows on the **Axes** tab to set their order on the chart. **Duplicate** inserts a copy below the original.
+
+## Dashboard Integration
+
+### Add a Cross section widget (optional)
+
+Add a second Overlay Radar Chart and set **Role** to **Cross section**. Select the Stacked widget you just configured under **Data source widget**, then set **Columns** and **Rows** under **Grid** to between 1 and 6 each (default 3 columns × 2 rows).
+
+Cross section uses the data and colors from the Stacked widget and shows a chart for each host. The axis label at the bottom inside each card can wrap onto up to three lines.
+
+For example, a 4 × 2 grid has eight cards per page. With 13 target hosts, use the arrows in the upper-right corner to move between two pages. Hiding a host in the Stacked legend dims its card in place, so you can still locate it in the grid.
+
+### Connect Tree Navigator (optional)
+
+1. Add Tree Navigator to the same dashboard page as the Stacked widget.
+2. Open the Stacked widget's **Targets** tab. Set Tree Navigator as the source for **Host groups** to compare hosts in the selected group. Use **Hosts** if you want the Stacked widget to follow host selections.
+3. Save and select a group or host in the tree. The Stacked chart updates its targets, and each Cross section widget connected to that Stacked widget follows the change.
+
+For example, in a dashboard with `Web servers` and `Database servers`, link **Host groups** to Tree Navigator and select each group in turn. The axes remain configured on the Stacked widget. Choose items that match by name in both groups if you want the same metrics in both views.
+
+To compare only the tree selection, clear any other host selectors and patterns carried over from a direct configuration. Explicitly selected hosts can be included in addition to the selected group. If a host pattern is set, it filters hosts within the selected group.
+
+[![Tree Navigator selects Web, and Stacked and Cross section both show five hosts](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tree-integration-en.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tree-integration-en.png)
+
+With `Web` selected in the tree, the Stacked and Cross section widgets both show the same five hosts.
+
+### Reading the chart
+
+| Feature | What you see and how to use it |
+| --- | --- |
+| Legend | Adjust the number of legend rows and click a host name to toggle its visibility. The reset button clears the legend filter. |
+| Host count and page number | `4/13 hosts` means that 4 of the 13 target hosts are visible. The Cross section count covers all pages. In its upper-right corner, `1 / 2` means that the first of two pages is open. |
+| Missing data and measured zero | In the Stacked chart, an axis uses the configured label color when none of the visible hosts has a value for it. A Cross section card uses that color when the host on that card has no value on the axis. A measured `0` is valid data. Hiding a host in the legend dims its entire Cross section card. |
+| Points, lines, and areas | Use the controls above the chart to toggle points, lines, and filled areas. |
+
+#### Latest values and average overlays
+
+The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** changes the calculation of the **Time average** overlay. The host profiles continue to use the latest values.
+
+Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** averages each host's latest value on each axis. **Time average** calculates an average over the selected period for each host and axis, then averages those results across hosts. **Hiding hosts in the legend does not change which hosts are included in either average.**
+
+<a href="https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tooltip-average-en.png"><img src="https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
+
+The dashed line shows the population average. The tooltip at the CPU vertex shows the host, its collected value, and the collection time.
+
+For periods shorter than two hours, **Time average** uses History. From two hours onward it uses Trends and weights each trend row by its sample count when calculating each host's average. The resulting host averages have equal weight. Missing values are treated as zero in the overlay calculation. If the History row limit is reached, the widget warns you and calculates the average from the rows it retrieved.
+
+#### Missing data
+
+A missing item or a matched item with no collected value leaves the axis without data for that host. The missing point is drawn at the center. Use the no-data label color to distinguish missing data from a collected zero. In the Stacked chart the label is marked when every visible host lacks data on that axis. In a Cross section card the label reflects the data for that card's host.
+
+[![Cross section cards comparing missing Disk and Inode data on edge-01 with a measured zero for Swap on edge-02](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-missing-data-en.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-missing-data-en.png)
+
+In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels are light gray. On `edge-02`, **Swap** has a measured value of `0`. Its point is at the center, and its label keeps its usual color.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| No hosts are shown | Check the selected host group, hosts, or host pattern and that you can see those monitored hosts in Zabbix. Compare the number of items with collected values against **Minimum available axes**. |
+| One axis has no data | On the affected host, check for a monitored numeric item with exactly the same name and confirm that it has a latest value. |
+| Cross section is empty or shows the wrong hosts | Check that **Data source widget** points to the intended Stacked widget on the dashboard page. Confirm that the Stacked widget currently has data. |
+| A warning appears above the chart | Narrow the host scope or reduce the number of axes if the latest-value warning appears. For a History limit warning, adjust the period or row limit and check whether the average still represents the intended period. |
+
+### Known limitations
+
+- Numeric float and numeric unsigned items are supported.
+- Host charts use the latest values. Maximum and minimum aggregation are unavailable.
 
 ## Requirements
 
 - Zabbix 7.0 or 8.0 (tested with 7.0.32 and 8.0.0)
 - PHP 8.3 or later
-- RPM: Rocky Linux 9 / 10. DEB: Ubuntu 22.04 / 24.04
+- RPM for Rocky Linux 9 or 10, DEB for Ubuntu 22.04 or 24.04
 - A browser supported by the Zabbix frontend
 
-> **PHP 8.0 notice:** PHP 8.0.x can crash PHP-FPM workers (SIGSEGV) when several widget forms are processed while a dashboard is drawn. Use PHP 8.3 or later.
+## Installation
 
-## Setup
+Choose the format for your environment. The RPM and DEB packages install the module as `overlay-radarchart` under `/usr/share/zabbix/ui/modules` if it exists, or under `/usr/share/zabbix/modules` otherwise.
 
-Follow these steps in order.
-
-### 1. Install the package
-
-RPM:
+### RPM
 
 ```bash
-rpm -Uvh zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm
+rpm -Uvh zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
 ```
 
-DEB:
+### DEB
 
 ```bash
-dpkg -i zabbix-widget-overlay-radarchart_0.4.8_all.deb
+dpkg -i zabbix-widget-overlay-radarchart_1.0.0_all.deb
 ```
 
-The packages place the module as `overlay-radarchart` in `/usr/share/zabbix/ui/modules` when that directory exists (for example, Zabbix 8.0 RPM packages), otherwise in `/usr/share/zabbix/modules`.
+### Manual installation
 
-ZIP (manual installation): extract the archive and copy the `overlay-radarchart` directory into the module directory.
+Download the manual-installation ZIP from Releases. Extract it and copy the `overlay-radarchart` directory into the Zabbix modules directory.
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-0.4.8.zip
-cp -r overlay-radarchart /usr/share/zabbix/ui/modules/   # or /usr/share/zabbix/modules/
+unzip zabbix-widget-overlay-radarchart-1.0.0.zip
+cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
 ```
 
-### 2. Enable the module
+If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/share/zabbix/modules/`.
+
+### Enable the module
 
 In the Zabbix frontend, open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**.
 
-### 3. Add the Stacked widget
+## Documentation
 
-Edit a dashboard, add a widget, choose the type **Overlay Radar Chart**, and keep the role **Stacked**. The Stacked widget reads the data and draws all hosts on one chart. Its settings are split into four tabs.
+- [Package changelog](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/blob/v1.0.0/debian/changelog) and [module manifest](manifest.json).
 
-| Tab | What to set |
-|---|---|
-| **Targets** | The hosts to compare: **Host groups**, **Hosts**, and/or **Host patterns** (wildcards with `*`). Host groups can also come from a navigator widget such as Tree Navigator. **Minimum available axes** hides hosts with values on fewer axes than this number (default 1). |
-| **Axes** | Three to eight numeric items. Each row shows the drag handle, **Label**, **Item** (with its host), **Range**, **Direction**, and the actions **Edit**, **Duplicate**, and **Remove**. Drag rows to change the order; the saved order is the order of the axes on the chart. Duplicate inserts a copy directly below the original. Long item names are shortened with …; point at them to see the full name with the host. |
-| **Display** | One row per drawn element. **Initial display**: point, line, area. **Host**: line width, point size, area opacity (%). **Grid lines**: color palette, line width. **Average**: color palette, line width, line style, point size. **No-data axis labels**: color palette (default light grey). Point at a palette to see what it sets. |
-| **Data** | **Time period**, **History data limit**, and **Latest fetch warning threshold**. The warning threshold is compared with the number of displayed hosts multiplied by the number of axes; when it is reached, a warning appears above the chart. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes. |
+## Repository Layout
 
-Unsaved values are kept when you switch tabs. If a value is invalid when you save, the form opens the tab that contains it and marks the field (or the axis row) in red.
-
-### 4. Edit each axis
-
-In the axis dialog, select an item and set:
-
-- **Label**: the text shown on the chart. Leave it empty to use the item name.
-- **Min value** and **Max value**: the range of the axis. Values outside the range are drawn at the center or the outer edge. Tooltips always show the collected value. Min must be smaller than Max.
-- **Direction**: **Normal** puts Max on the outer edge. **Reversed** puts Min on the outer edge, which suits metrics where smaller is better (for example response time).
-
-### 5. Save and check the chart
-
-Use the controls at the top of the widget to show or hide points, lines, and areas, to add an average overlay (**Population average** or **Time average**), and to hide hosts that have no data at all. Click hosts in the legend to hide them; the reset icon shows them again.
-
-### 6. (Optional) Add a Cross section widget
-
-Add another Overlay Radar Chart widget and set:
-
-- **Role**: **Cross section**
-- **Data source widget**: the Stacked widget from step 3
-- **Grid**: **Columns** and **Rows** (1–6 each, default 3 × 2)
-
-The Cross section widget does not read data itself. It mirrors the hosts, colors, axes, average overlay, legend filter, and no-data label color of the Stacked widget, one host per card. Use the page buttons when there are more hosts than cards. The host count is the same as on the Stacked widget and covers all pages.
-
-### 7. (Optional) Link a navigator
-
-On the **Targets** tab, set **Host groups** to receive its value from a navigator widget (for example Tree Navigator). Selecting a group in the navigator then changes the hosts shown in both the Stacked and the Cross section widget.
-
-## How items are matched across hosts
-
-You select each axis item on one host. The widget then looks for the same item on every target host:
-
-- Items are matched by **item name** exactly as configured in Zabbix, not by item key, template, or host.
-- Only monitored items of type numeric float or numeric unsigned are used.
-- If a host has several items with the same name, the one with the smallest item ID is used.
-- If a host has no matching item, or the item has no value yet, that axis has no data for that host. The point is drawn as the value 0, and the tooltip shows the dashboard time period instead of a collection time.
-- When none of the displayed hosts has data for an axis, the axis label is drawn in the color set for **No-data axis labels** (Display tab). A value of 0 is data and uses the normal label color.
-
-Items that come from the same template usually have the same name on every host, so they match without extra work. If item names differ between hosts (for example because the item was renamed on one host), those hosts show no data for that axis.
-
-## Features
-
-- Semi-transparent overlay of all target hosts on one radar chart
-- Stacked and Cross section roles; the Cross section grid pages through the hosts without reading data again
-- Population average (latest values) and time average (History below two hours, Trends otherwise) overlays with their own style
-- Per-axis minimum, maximum, and normal or reversed direction
-- Legend with host hiding, paging, row count buttons, and reset
-- Tooltips with host, value, unit, and collection time
-- Warnings when the History row limit is reached or when hosts × axes reaches the warning threshold
-- English and Japanese user interface
-
-## Known limitations
-
-- Only numeric float and numeric unsigned items are supported.
-- When both **Host groups** and **Host patterns** are set, the patterns are evaluated only inside the selected groups (the fields are not combined with OR).
-- Host polygons always use the latest value. Max and min aggregation is not implemented.
-- With the default **Minimum available axes** value of 1, hosts with no data on any axis are not drawn.
-- Earlier versions could take axes from a Metric Navigator widget (`mn_selection`). New widgets no longer show the data source selection. Widgets that were saved with the Metric Navigator source keep working and show the selection when you edit them.
-
-## Package contents
-
-The RPM, DEB, and ZIP are built from the same revision. Each contains the module files, `README.md`, `README.ja.md`, `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`. The RPM and DEB keep a copy in `/usr/share/zabbix-widget-overlay-radarchart/` and copy it to the module directory during installation.
+- Runtime code is in the repository root and in `actions/`, `assets/`, `includes/`, `locale/`, and `views/`.
+- Package definitions are in `packaging/rpm/` and `debian/`. README screenshots are in `docs/images/`.
 
 ## Bundled dependencies
 
-`assets/js/echarts.min.js` is a minified build of Apache ECharts, including ZRender, distributed under the Apache License 2.0. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The widget bundles Apache ECharts 6.1.0, which is distributed under the Apache License 2.0. Apache ECharts includes ZRender (Apache License 2.0), code derived from d3.js (BSD 3-Clause License), and tslib helpers (0BSD). The full license texts and the upstream NOTICE are in [licenses/echarts/](licenses/echarts/). See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
 ## Maintainer
 
@@ -153,5 +212,3 @@ This project is licensed under the [MIT License](LICENSE).
 
 Copyright (c) 2026 ttake-55
 HOLOZTEK by ttake-55
-
-The bundled Apache ECharts and ZRender components remain subject to the Apache License 2.0. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

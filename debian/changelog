@@ -1,3 +1,13 @@
+zabbix-widget-overlay-radarchart (1.0.0) unstable; urgency=medium
+
+  * 初回公開版（issue #18）。ウィジェット本体の動作は 0.4.8 から変更なし。
+  * 同梱の Apache ECharts 6.1.0 の LICENSE（Apache License 2.0 全文）・NOTICE・
+    LICENSE-d3 を licenses/echarts/ に同梱し、NOTICE・THIRD_PARTY_NOTICES.md を更新。
+  * debian/copyright に d3.js 由来部分（BSD-3-Clause）と tslib（0BSD）を追加。
+  * README（英日）を公開用の内容に更新。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Sun, 13 Dec 2026 18:00:00 +0900
+
 zabbix-widget-overlay-radarchart (0.4.8) unstable; urgency=medium
 
   * issue #15 対応: ライセンスを Proprietary から MIT に変更（LICENSE・README）。

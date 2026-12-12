@@ -3,6 +3,9 @@ NOTICE usr/share/zabbix-widget-overlay-radarchart/
 README.md usr/share/zabbix-widget-overlay-radarchart/
 README.ja.md usr/share/zabbix-widget-overlay-radarchart/
 THIRD_PARTY_NOTICES.md usr/share/zabbix-widget-overlay-radarchart/
+licenses/echarts/LICENSE usr/share/zabbix-widget-overlay-radarchart/licenses/echarts/
+licenses/echarts/NOTICE usr/share/zabbix-widget-overlay-radarchart/licenses/echarts/
+licenses/echarts/LICENSE-d3 usr/share/zabbix-widget-overlay-radarchart/licenses/echarts/
 manifest.json usr/share/zabbix-widget-overlay-radarchart/
 Module.php usr/share/zabbix-widget-overlay-radarchart/
 Widget.php usr/share/zabbix-widget-overlay-radarchart/

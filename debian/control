@@ -1,7 +1,7 @@
 Source: zabbix-widget-overlay-radarchart
 Section: web
 Priority: optional
-Maintainer: claude <noreply@example.com>
+Maintainer: HOLOZTEK <ttake-55@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.6.2
 
@@ -9,11 +9,9 @@ Package: zabbix-widget-overlay-radarchart
 Architecture: all
 Depends: ${misc:Depends}, php (>= 2:8.3~)
 Description: Overlay Radar Chart widget for Zabbix dashboard
- Zabbix dashboard widget that overlays multiple hosts' item values onto a
- single radar chart with transparency, to help identify outliers and
- deviations from the norm at a glance. The Stacked role can take its data
- either from a fixed item/host selection or from a Metric Navigator widget:
- in the latter mode the host x metric combination and the itemids come
- straight from the mn_selection broadcast and are plotted without
- re-resolving any item keys. Includes a per-host minimum available metrics
- filter so hosts with too few available metrics are excluded from display.
+ Zabbix dashboard widget that overlays the same numeric items from many
+ hosts as semi-transparent polygons on one radar chart, to help identify
+ outliers and deviations from the group average at a glance. A Cross
+ section role shows one radar chart per host. Host selection can follow
+ Tree Navigator. Includes population and time average overlays and a
+ minimum available axes filter.
