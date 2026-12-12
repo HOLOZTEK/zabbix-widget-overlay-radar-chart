@@ -8,9 +8,9 @@ Overlay Radar Chart is a Zabbix dashboard widget for comparing numeric items fro
 
 A Stacked widget is enough to compare hosts. Add a Cross section widget to see their charts side by side. When you hide a host in the Stacked widget's legend, its Cross section card is dimmed.
 
-[![The Stacked legend shows four of thirteen hosts, and the Cross section dims cards for hidden hosts](docs/images/overlay-radar-legend.svg)](docs/images/overlay-radar-legend.svg)
+[![The Stacked legend shows four of thirteen hosts, and the Cross section dims cards for hidden hosts](docs/images/overlay-radar-legend-en.png)](docs/images/overlay-radar-legend-en.png)
 
-Example using sample data. The Stacked widget is on the left and the Cross section is on the right.
+Zabbix dashboard screenshot using sample data. The Stacked widget is on the left and the Cross section is on the right.
 
 Downloads are intended for users authorized under an agreement with the copyright holder. See the [license terms](#license).
 
