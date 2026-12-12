@@ -19,9 +19,9 @@ Overlay Radar Chart は、複数ホストの同じ数値アイテムを、1枚�
 
 | パッケージ | リンク |
 |---|---|
-| RPM（Rocky Linux 9 / 10） | [zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm) |
-| DEB（Ubuntu 22.04 / 24.04） | [zabbix-widget-overlay-radarchart_0.4.7_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart_0.4.7_all.deb) |
-| ZIP（手動インストール） | [zabbix-widget-overlay-radarchart-0.4.7.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.zip) |
+| RPM（Rocky Linux 9 / 10） | [zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm) |
+| DEB（Ubuntu 22.04 / 24.04） | [zabbix-widget-overlay-radarchart_0.4.8_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart_0.4.8_all.deb) |
+| ZIP（手動インストール） | [zabbix-widget-overlay-radarchart-0.4.8.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart-0.4.8.zip) |
 
 すべてのリリース: [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
 
@@ -43,13 +43,13 @@ Overlay Radar Chart は、複数ホストの同じ数値アイテムを、1枚�
 RPM:
 
 ```bash
-rpm -Uvh zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm
+rpm -Uvh zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm
 ```
 
 DEB:
 
 ```bash
-dpkg -i zabbix-widget-overlay-radarchart_0.4.7_all.deb
+dpkg -i zabbix-widget-overlay-radarchart_0.4.8_all.deb
 ```
 
 パッケージは、`/usr/share/zabbix/ui/modules` があればそこに（Zabbix 8.0 の RPM パッケージなど）、なければ `/usr/share/zabbix/modules` に、`overlay-radarchart` としてモジュールを配置します。
@@ -57,7 +57,7 @@ dpkg -i zabbix-widget-overlay-radarchart_0.4.7_all.deb
 ZIP（手動インストール）: アーカイブを展開し、`overlay-radarchart` ディレクトリをモジュールディレクトリにコピーします。
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-0.4.7.zip
+unzip zabbix-widget-overlay-radarchart-0.4.8.zip
 cp -r overlay-radarchart /usr/share/zabbix/ui/modules/   # または /usr/share/zabbix/modules/
 ```
 

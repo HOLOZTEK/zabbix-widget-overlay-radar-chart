@@ -19,9 +19,9 @@ Click hosts in the legend to hide them. The host count above the chart then read
 
 | Package | Link |
 |---|---|
-| RPM (Rocky Linux 9 / 10) | [zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm) |
-| DEB (Ubuntu 22.04 / 24.04) | [zabbix-widget-overlay-radarchart_0.4.7_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart_0.4.7_all.deb) |
-| ZIP (manual installation) | [zabbix-widget-overlay-radarchart-0.4.7.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.7/zabbix-widget-overlay-radarchart-0.4.7.zip) |
+| RPM (Rocky Linux 9 / 10) | [zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm) |
+| DEB (Ubuntu 22.04 / 24.04) | [zabbix-widget-overlay-radarchart_0.4.8_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart_0.4.8_all.deb) |
+| ZIP (manual installation) | [zabbix-widget-overlay-radarchart-0.4.8.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v0.4.8/zabbix-widget-overlay-radarchart-0.4.8.zip) |
 
 All releases: [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
 
@@ -43,13 +43,13 @@ Follow these steps in order.
 RPM:
 
 ```bash
-rpm -Uvh zabbix-widget-overlay-radarchart-0.4.7.noarch.rpm
+rpm -Uvh zabbix-widget-overlay-radarchart-0.4.8.noarch.rpm
 ```
 
 DEB:
 
 ```bash
-dpkg -i zabbix-widget-overlay-radarchart_0.4.7_all.deb
+dpkg -i zabbix-widget-overlay-radarchart_0.4.8_all.deb
 ```
 
 The packages place the module as `overlay-radarchart` in `/usr/share/zabbix/ui/modules` when that directory exists (for example, Zabbix 8.0 RPM packages), otherwise in `/usr/share/zabbix/modules`.
@@ -57,7 +57,7 @@ The packages place the module as `overlay-radarchart` in `/usr/share/zabbix/ui/m
 ZIP (manual installation): extract the archive and copy the `overlay-radarchart` directory into the module directory.
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-0.4.7.zip
+unzip zabbix-widget-overlay-radarchart-0.4.8.zip
 cp -r overlay-radarchart /usr/share/zabbix/ui/modules/   # or /usr/share/zabbix/modules/
 ```
 

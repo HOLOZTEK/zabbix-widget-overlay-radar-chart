@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Overlay Radar Chart",
 	"namespace": "OverlayRadarChart",
-	"version": "0.4.7",
+	"version": "0.4.8",
 	"widget": {
 		"size": {"width": 6, "height": 5},
 		"js_class": "CWidgetOverlayRadarChart",
