@@ -57,6 +57,11 @@ The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data
 3. On the **Axes** tab, click **Add**, use **Select** to choose a numeric item from a reference host, then set the range and add the axis. Repeat until you have three to eight axes.
 4. Save to compare the latest values for the selected hosts on one radar chart. Hover over a vertex to see the host name, value, unit, and collection time.
 
+| Targets tab | Axes tab |
+| --- | --- |
+| [![Targets tab with host groups, hosts, host patterns, and minimum available axes](docs/images/overlay-radar-settings-targets-en.png)](docs/images/overlay-radar-settings-targets-en.png) | [![Axes tab listing six items with axis labels, ranges, and directions](docs/images/overlay-radar-settings-axes-en.png)](docs/images/overlay-radar-settings-axes-en.png) |
+| Fields for selecting hosts and setting the minimum number of available axes. | Six axes configured from a reference host. |
+
 For example, if you select `CPU utilization` on the reference host, the widget uses a monitored numeric item with that same name on each target host. The **item name must match exactly**. If a host has several eligible items with that name, the widget uses the one with the lowest item ID.
 
 For a first comparison, use hosts that share a template and choose items with the same units and meaning across them, such as CPU, memory, and disk utilization. An axis label is for display. The selected item's name still determines which items match.
@@ -69,6 +74,10 @@ For a first comparison, use hosts that share a template and choose items with th
 | Label | Enter a short chart label such as `CPU`. Leave it blank to use the item name. |
 | Min value / Max value | Set the shared range for this metric. Enter finite values with the minimum below the maximum. For utilization in percent, start with 0 and 100. |
 | Direction | Use **Normal** to put the maximum at the outer edge. With **Reversed**, the minimum is at the outer edge. For example, this can make lower latency extend farther out. |
+
+[![CPU axis editor with a 0–100 range and normal direction](docs/images/overlay-radar-item-settings-en.png)](docs/images/overlay-radar-item-settings-en.png)
+
+The `CPU utilization` item appears as `CPU` on a normal 0–100 axis.
 
 The plotted position is normalized as `(value − minimum) / (maximum − minimum)` and clipped to the axis range. On a normal 0–100 axis, a value of 75 appears three-quarters of the way out. Reversing the axis puts it one-quarter of the way out. The tooltip preserves the collected value and unit in both cases. Drag the rows on the **Axes** tab to set their order on the chart. **Duplicate** inserts a copy below the original.
 
@@ -92,6 +101,10 @@ For example, in a dashboard with `Web servers` and `Database servers`, link **Ho
 
 To compare only the tree selection, clear any other host selectors and patterns carried over from a direct configuration. Explicitly selected hosts can be included in addition to the selected group. If a host pattern is set, it filters hosts within the selected group.
 
+[![Tree Navigator selects Web, and Stacked and Cross section both show five hosts](docs/images/overlay-radar-tree-integration-en.png)](docs/images/overlay-radar-tree-integration-en.png)
+
+With `Web` selected in the tree, the Stacked and Cross section widgets both show the same five hosts.
+
 ### Reading the chart
 
 | Feature | What you see and how to use it |
@@ -107,11 +120,19 @@ The host profiles use the latest collected value for each matched item. Hover ov
 
 Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** averages each host's latest value on each axis. **Time average** calculates an average over the selected period for each host and axis, then averages those results across hosts. **Hiding hosts in the legend does not change which hosts are included in either average.**
 
+<a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
+
+The dashed line shows the population average. The tooltip at the CPU vertex shows the host, its collected value, and the collection time.
+
 For periods shorter than two hours, **Time average** uses History. From two hours onward it uses Trends and weights each trend row by its sample count when calculating each host's average. The resulting host averages have equal weight. Missing values are treated as zero in the overlay calculation. If the History row limit is reached, the widget warns you and calculates the average from the rows it retrieved.
 
 #### Missing data
 
 A missing item or a matched item with no collected value leaves the axis without data for that host. The missing point is drawn at the center. Use the no-data label color to distinguish missing data from a collected zero. In the Stacked chart the label is marked when every visible host lacks data on that axis. In a Cross section card the label reflects the data for that card's host.
+
+[![Cross section cards comparing missing Disk and Inode data on edge-01 with a measured zero for Swap on edge-02](docs/images/overlay-radar-missing-data-en.png)](docs/images/overlay-radar-missing-data-en.png)
+
+In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels are light gray. On `edge-02`, **Swap** has a measured value of `0`. Its point is at the center, and its label keeps its usual color.
 
 ### Troubleshooting
 
