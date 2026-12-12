@@ -149,6 +149,9 @@ RPM・DEB・ZIP は同じリビジョンからビルドしています。いず�
 
 ## ライセンス
 
-本ソフトウェアはプロプライエタリソフトウェアです。無断での複製・再配布・使用を禁じます。使用には著作権者との契約が必要です。条件の全文は [LICENSE](LICENSE) を参照してください。
+本ソフトウェアは [MIT License](LICENSE) で提供します。
 
-同梱の Apache ECharts と ZRender には、それぞれ Apache License 2.0 が適用されます。
+Copyright (c) 2026 ttake-55
+HOLOZTEK by ttake-55
+
+同梱の Apache ECharts と ZRender には、それぞれ Apache License 2.0 が適用されます。詳しくは [NOTICE](NOTICE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。

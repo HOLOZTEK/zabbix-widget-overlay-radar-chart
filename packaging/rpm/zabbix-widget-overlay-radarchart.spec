@@ -3,7 +3,7 @@ Name:           zabbix-widget-overlay-radarchart
 Version:        0.4.7
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
-License:        Proprietary
+License:        MIT AND Apache-2.0
 BuildArch:      noarch
 Requires:       (php >= 8.3 or php-common >= 8.3)
 Requires:       php-fpm >= 8.3
