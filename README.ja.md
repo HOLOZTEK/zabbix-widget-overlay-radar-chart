@@ -195,7 +195,7 @@ Overlay Radar Chartは、Zabbixの複数ホストの最新値を共通の軸に�
 | --- | --- | --- |
 | Rocky Linux 9.8 | 8.3.36 | AppStreamの `php:8.3` モジュールストリームを使います。 |
 | Rocky Linux 10.2 | 8.3.36、8.4.27 | OS標準のPHP 8.3が要件を満たします。 |
-| Ubuntu 22.04 | 8.4.27 | 標準のPHP 8.1は要件を満たしません。導入前にZabbixフロントエンドでPHP 8.3以上を使えるようにします。試験ではOndřej SurýのPPAのPHPパッケージを使いました。 |
+| Ubuntu 22.04 | 8.3.36（Apache） | 標準のPHP 8.1は要件を満たしません。導入前にZabbixフロントエンドでPHP 8.3以上を使えるようにします。試験ではOndřej SurýのPPAのPHPパッケージを使いました。 |
 | Ubuntu 24.04 | 8.3.6 | OS標準のPHP 8.3が要件を満たします。 |
 
 ## インストール

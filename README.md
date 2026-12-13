@@ -195,7 +195,7 @@ Version 1.0.1 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered u
 | --- | --- | --- |
 | Rocky Linux 9.8 | 8.3.36 | Use the AppStream `php:8.3` module stream. |
 | Rocky Linux 10.2 | 8.3.36 and 8.4.27 | The OS-provided PHP 8.3 meets the requirement. |
-| Ubuntu 22.04 | 8.4.27 | The standard PHP 8.1 falls below the requirement. Prepare PHP 8.3 or later for the Zabbix frontend before installation. The test used the PHP packages from the Ondřej Surý PPA. |
+| Ubuntu 22.04 | 8.3.36 (Apache) | The standard PHP 8.1 falls below the requirement. Prepare PHP 8.3 or later for the Zabbix frontend before installation. The test used the PHP packages from the Ondřej Surý PPA. |
 | Ubuntu 24.04 | 8.3.6 | The OS-provided PHP 8.3 meets the requirement. |
 
 ## Installation
