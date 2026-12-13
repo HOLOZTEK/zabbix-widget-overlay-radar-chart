@@ -1,6 +1,6 @@
 'use strict';
 
-class CWidgetOverlayRadarChart extends CWidget {
+class CWidgetHoloztekOverlayRadarChart extends CWidget {
 
 	static #PALETTE = [
 		'#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de',
@@ -203,7 +203,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 		// 色はホストごとに固定（凡例での表示/非表示切り替えで他ホストの色が変わらないようにする）。
 		const host_color = new Map(candidates.map((h, i) =>
-			[h.hostid, CWidgetOverlayRadarChart.#PALETTE[i % CWidgetOverlayRadarChart.#PALETTE.length]]
+			[h.hostid, CWidgetHoloztekOverlayRadarChart.#PALETTE[i % CWidgetHoloztekOverlayRadarChart.#PALETTE.length]]
 		));
 
 		// 平均値ポリゴン（集団平均・集団時間平均）は凡例のホスト非表示に関わらず、
@@ -246,7 +246,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 	}
 
 	// サーバー警告（History limit 到達／対象ホスト過多）をツールバー直下に表示する。
-	// 文言はサーバー側で _orc() 済み。断面（受信）ロールには警告を伝播しない（積層側でのみ表示）。
+	// 文言はサーバー側で _holoztek_orc() 済み。断面（受信）ロールには警告を伝播しない（積層側でのみ表示）。
 	#appendWarnings() {
 		const warnings = this.#data.warnings ?? [];
 		if (!warnings.length) return;
@@ -285,7 +285,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 					avg_line_width:   this.#show_line  ? (style.avg_line_width   ?? 2) : 0,
 					avg_point_size:   this.#show_point ? (style.avg_point_size   ?? 3) : 0,
 					avg_line_style:   style.avg_line_style   ?? 1,
-					nodata_label_color: style.nodata_label_color ?? CWidgetOverlayRadarChart.#NODATA_LABEL_COLOR,
+					nodata_label_color: style.nodata_label_color ?? CWidgetHoloztekOverlayRadarChart.#NODATA_LABEL_COLOR,
 				},
 				period_from: this.#data.period_from,
 				period_to:   this.#data.period_to,
@@ -433,7 +433,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		if (no_data.length === n) return null;
 
 		return {
-			hostid:      CWidgetOverlayRadarChart.#AVG_HOST_ID,
+			hostid:      CWidgetHoloztekOverlayRadarChart.#AVG_HOST_ID,
 			name:        population ? t('Population average') : t('Time average'),
 			values,
 			clocks:      values.map(() => 0),
@@ -591,9 +591,9 @@ class CWidgetOverlayRadarChart extends CWidget {
 		row_inc.type = 'button';
 		row_inc.className = 'orc-rowbtn orc-rowbtn-plus';
 		row_inc.title = t('Show more legend rows');
-		row_inc.disabled = this.#legend_rows >= CWidgetOverlayRadarChart.#LEGEND_MAX_ROWS;
+		row_inc.disabled = this.#legend_rows >= CWidgetHoloztekOverlayRadarChart.#LEGEND_MAX_ROWS;
 		row_inc.addEventListener('click', () => {
-			this.#legend_rows = Math.min(CWidgetOverlayRadarChart.#LEGEND_MAX_ROWS, this.#legend_rows + 1);
+			this.#legend_rows = Math.min(CWidgetHoloztekOverlayRadarChart.#LEGEND_MAX_ROWS, this.#legend_rows + 1);
 			this.#legend_page = 0;
 			this.#render();
 		});
@@ -604,7 +604,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 		row_dec.className = 'orc-rowbtn orc-rowbtn-minus';
 		row_dec.title = t('Show fewer legend rows');
 		row_dec.addEventListener('click', () => {
-			this.#legend_rows = Math.max(CWidgetOverlayRadarChart.#LEGEND_MIN_ROWS, this.#legend_rows - 1);
+			this.#legend_rows = Math.max(CWidgetHoloztekOverlayRadarChart.#LEGEND_MIN_ROWS, this.#legend_rows - 1);
 			this.#legend_page = 0;
 			this.#render();
 		});
@@ -710,15 +710,15 @@ class CWidgetOverlayRadarChart extends CWidget {
 	static #measure_ctx = null;
 
 	static #textWidth(text) {
-		if (CWidgetOverlayRadarChart.#measure_ctx === null) {
-			CWidgetOverlayRadarChart.#measure_ctx = document.createElement('canvas').getContext('2d');
+		if (CWidgetHoloztekOverlayRadarChart.#measure_ctx === null) {
+			CWidgetHoloztekOverlayRadarChart.#measure_ctx = document.createElement('canvas').getContext('2d');
 		}
 
-		const ctx = CWidgetOverlayRadarChart.#measure_ctx;
-		if (!ctx) return text.length * CWidgetOverlayRadarChart.#AXIS_FONT_SIZE;
+		const ctx = CWidgetHoloztekOverlayRadarChart.#measure_ctx;
+		if (!ctx) return text.length * CWidgetHoloztekOverlayRadarChart.#AXIS_FONT_SIZE;
 
 		// ECharts の既定フォント（sans-serif）で測る
-		ctx.font = `${CWidgetOverlayRadarChart.#AXIS_FONT_SIZE}px sans-serif`;
+		ctx.font = `${CWidgetHoloztekOverlayRadarChart.#AXIS_FONT_SIZE}px sans-serif`;
 
 		return ctx.measureText(text).width;
 	}
@@ -730,7 +730,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 	 * 上端は先頭軸（真上）のラベル行数＋ホスト名タイトル、左右は横向きの軸ラベルの幅を確保する。
 	 */
 	static #cardRadarLayout(axis_names, card, has_title) {
-		const C = CWidgetOverlayRadarChart;
+		const C = CWidgetHoloztekOverlayRadarChart;
 		const line   = C.#AXIS_LINE_HEIGHT;
 		const gap    = C.#AXIS_NAME_GAP;
 		const margin = 3;
@@ -766,7 +766,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 	 * max_lines を超える分は最終行の末尾を「…」にする（null なら行数を制限しない）。
 	 */
 	static #wrapLabelPx(text, max_width, max_lines = null) {
-		const C = CWidgetOverlayRadarChart;
+		const C = CWidgetHoloztekOverlayRadarChart;
 		const lines = [];
 		let line = '';
 
@@ -879,7 +879,7 @@ class CWidgetOverlayRadarChart extends CWidget {
 
 		// 表示中の全ホストで値がない軸は、軸名を「値がない軸のラベル色」で表示する（平均値ポリゴンは判定対象外）。
 		// 値がない＝アイテムがない、または値を取得できない（no_data_indices）。実測値 0 は有効値として通常色。
-		const nodata_label_color = '#' + (style.nodata_label_color || CWidgetOverlayRadarChart.#NODATA_LABEL_COLOR);
+		const nodata_label_color = '#' + (style.nodata_label_color || CWidgetHoloztekOverlayRadarChart.#NODATA_LABEL_COLOR);
 		const real_hosts = chart_hosts.filter(h => !h.is_avg);
 		const axis_no_data = indicators.map((_, i) =>
 			real_hosts.length > 0 && real_hosts.every(h => (h.no_data_indices ?? []).includes(i))
@@ -893,16 +893,16 @@ class CWidgetOverlayRadarChart extends CWidget {
 			const sin = Math.abs(Math.sin(2 * Math.PI * i / indicators.length));
 
 			if (sin >= 0.2) {
-				return CWidgetOverlayRadarChart.#wrapLabel(label, CWidgetOverlayRadarChart.#AXIS_WRAP_CHARS);
+				return CWidgetHoloztekOverlayRadarChart.#wrapLabel(label, CWidgetHoloztekOverlayRadarChart.#AXIS_WRAP_CHARS);
 			}
 
-			return CWidgetOverlayRadarChart.#wrapLabelPx(label, Math.max(60, Math.min(160, plot_width * 0.6)),
-				card !== null ? CWidgetOverlayRadarChart.#CARD_BOTTOM_LABEL_LINES : null
+			return CWidgetHoloztekOverlayRadarChart.#wrapLabelPx(label, Math.max(60, Math.min(160, plot_width * 0.6)),
+				card !== null ? CWidgetHoloztekOverlayRadarChart.#CARD_BOTTOM_LABEL_LINES : null
 			);
 		});
 
 		const layout = card !== null
-			? CWidgetOverlayRadarChart.#cardRadarLayout(axis_names, card, title !== null)
+			? CWidgetHoloztekOverlayRadarChart.#cardRadarLayout(axis_names, card, title !== null)
 			: {radius: '60%', center: title ? ['50%', '56%'] : ['50%', '50%']};
 
 		const option = {
@@ -921,23 +921,23 @@ class CWidgetOverlayRadarChart extends CWidget {
 					const val   = host.values?.[i] ?? 0;
 					const clock = host.clocks?.[i]  ?? 0;
 					// tooltip は HTML で描画されるためエスケープ必須
-					const name_e = CWidgetOverlayRadarChart.#escapeHtml(host.name);
-					const unit   = CWidgetOverlayRadarChart.#escapeHtml(ind.units ?? '');
-					const val_e  = CWidgetOverlayRadarChart.#escapeHtml(val);
+					const name_e = CWidgetHoloztekOverlayRadarChart.#escapeHtml(host.name);
+					const unit   = CWidgetHoloztekOverlayRadarChart.#escapeHtml(ind.units ?? '');
+					const val_e  = CWidgetHoloztekOverlayRadarChart.#escapeHtml(val);
 
 					// 平均値ポリゴンで母数が0件の軸（全ホスト欠測）は数値を出さず「値なし」と表示する
 					const val_str = host.is_avg && (host.no_data_indices ?? []).includes(i)
-						? CWidgetOverlayRadarChart.#escapeHtml(t('No value'))
+						? CWidgetHoloztekOverlayRadarChart.#escapeHtml(t('No value'))
 						: (unit ? `${val_e} ${unit}` : `${val_e}`);
 
 					let time_str = '';
 					if (clock > 0) {
-						time_str = CWidgetOverlayRadarChart.#escapeHtml(CWidgetOverlayRadarChart.#formatTime(clock));
+						time_str = CWidgetHoloztekOverlayRadarChart.#escapeHtml(CWidgetHoloztekOverlayRadarChart.#formatTime(clock));
 					} else if (period_from && period_to && host.show_period !== false) {
-						time_str = CWidgetOverlayRadarChart.#escapeHtml(
-							CWidgetOverlayRadarChart.#formatTime(period_from)
+						time_str = CWidgetHoloztekOverlayRadarChart.#escapeHtml(
+							CWidgetHoloztekOverlayRadarChart.#formatTime(period_from)
 							+ ' 〜 '
-							+ CWidgetOverlayRadarChart.#formatTime(period_to)
+							+ CWidgetHoloztekOverlayRadarChart.#formatTime(period_to)
 						);
 					}
 
@@ -958,10 +958,10 @@ class CWidgetOverlayRadarChart extends CWidget {
 				})),
 				radius:   layout.radius,
 				center:   layout.center,
-				nameGap:  CWidgetOverlayRadarChart.#AXIS_NAME_GAP,
+				nameGap:  CWidgetHoloztekOverlayRadarChart.#AXIS_NAME_GAP,
 				axisName: {
-					fontSize:   CWidgetOverlayRadarChart.#AXIS_FONT_SIZE,
-					lineHeight: CWidgetOverlayRadarChart.#AXIS_LINE_HEIGHT,
+					fontSize:   CWidgetHoloztekOverlayRadarChart.#AXIS_FONT_SIZE,
+					lineHeight: CWidgetHoloztekOverlayRadarChart.#AXIS_LINE_HEIGHT,
 					color:      '#555',
 				},
 				splitLine: {lineStyle: {color: chart_color, width: chart_line_width}},

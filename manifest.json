@@ -1,15 +1,15 @@
 {
 	"manifest_version": 2.0,
-	"id": "overlay-radarchart",
+	"id": "holoztek_overlay_radar_chart",
 	"type": "widget",
 	"name": "Overlay Radar Chart",
-	"namespace": "OverlayRadarChart",
+	"namespace": "HoloztekOverlayRadarChart",
 	"author": "HOLOZTEK",
 	"description": "Zabbix dashboard widget that overlays the same numeric items from many hosts as semi-transparent polygons on one radar chart.",
 	"version": "1.0.1",
 	"widget": {
 		"size": {"width": 6, "height": 5},
-		"js_class": "CWidgetOverlayRadarChart",
+		"js_class": "CWidgetHoloztekOverlayRadarChart",
 		"out": [{"type": "orc_snapshot"}],
 		"in": {
 			"groupids": {"type": "_hostgroupid"},
@@ -20,8 +20,8 @@
 		}
 	},
 	"actions": {
-		"widget.overlay-radarchart.view": {"class": "WidgetView"},
-		"widget.overlay-radarchart.item.edit": {
+		"widget.holoztek_overlay_radar_chart.view": {"class": "WidgetView"},
+		"widget.holoztek_overlay_radar_chart.item.edit": {
 			"class": "ItemEdit",
 			"view": "item.edit",
 			"layout": "layout.json"

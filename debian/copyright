@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: zabbix-widget-overlay-radarchart
-Source: https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart
+Upstream-Name: zabbix-widget-overlay-radar-chart
+Source: https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart
 
 Files: *
 Copyright: 2026 ttake-55 (HOLOZTEK)

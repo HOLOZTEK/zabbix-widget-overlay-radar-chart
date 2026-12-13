@@ -1,5 +1,5 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
-Name:           zabbix-widget-overlay-radarchart
+Name:           zabbix-widget-overlay-radar-chart
 Version:        1.0.1
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
@@ -7,6 +7,9 @@ License:        MIT AND Apache-2.0 AND BSD-3-Clause AND 0BSD
 BuildArch:      noarch
 Requires:       (php >= 8.3 or php-common >= 8.3)
 Requires:       php-fpm >= 8.3
+# 1.0.1 でパッケージ名を zabbix-widget-overlay-radarchart から改名
+Obsoletes:      zabbix-widget-overlay-radarchart < 1.0.1
+Provides:       zabbix-widget-overlay-radarchart = %{version}-%{release}
 
 %description
 Zabbix dashboard widget that overlays the same numeric items from many
@@ -29,8 +32,8 @@ Features:
 # nothing
 
 %install
-SRCDIR=%{_sourcedir}/zabbix-widget-overlay-radarchart
-STAGEDIR=%{buildroot}/usr/share/zabbix-widget-overlay-radarchart
+SRCDIR=%{_sourcedir}/zabbix-widget-overlay-radar-chart
+STAGEDIR=%{buildroot}/usr/share/zabbix-widget-overlay-radar-chart
 
 install -d ${STAGEDIR}/actions
 install -d ${STAGEDIR}/assets/css
@@ -63,10 +66,10 @@ install -m 644 ${SRCDIR}/includes/CWidgetFieldMultiSelectBroadcastSource.php    
 install -m 644 ${SRCDIR}/includes/CWidgetFieldMultiSelectBroadcastSourceView.php    ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/helpers.php                                       ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/WidgetForm.php                                    ${STAGEDIR}/includes/
-install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
-install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.mo                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
-install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/en_US/LC_MESSAGES/
-install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/overlay-radarchart.mo                   ${STAGEDIR}/locale/en_US/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/holoztek-overlay-radar-chart.po             ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/holoztek-overlay-radar-chart.mo             ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/holoztek-overlay-radar-chart.po             ${STAGEDIR}/locale/en_US/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/holoztek-overlay-radar-chart.mo             ${STAGEDIR}/locale/en_US/LC_MESSAGES/
 install -m 644 ${SRCDIR}/views/item.edit.js.php                                     ${STAGEDIR}/views/
 install -m 644 ${SRCDIR}/views/item.edit.php                                        ${STAGEDIR}/views/
 install -m 644 ${SRCDIR}/views/widget.edit.js.php                                   ${STAGEDIR}/views/
@@ -74,7 +77,7 @@ install -m 644 ${SRCDIR}/views/widget.edit.php                                  
 install -m 644 ${SRCDIR}/views/widget.view.php                                      ${STAGEDIR}/views/
 
 %files
-/usr/share/zabbix-widget-overlay-radarchart/
+/usr/share/zabbix-widget-overlay-radar-chart/
 
 %post
 if [ -d /usr/share/zabbix/ui/modules ]; then
@@ -86,23 +89,50 @@ else
     exit 0
 fi
 
-SRCSTAGE=/usr/share/zabbix-widget-overlay-radarchart
-MODDIR=${ZBXMODDIR}/overlay-radarchart
+SRCSTAGE=/usr/share/zabbix-widget-overlay-radar-chart
+MODDIR=${ZBXMODDIR}/holoztek_overlay_radar_chart
 
+# 自パッケージ専有のディレクトリなので無条件で置き換える
 rm -rf "${MODDIR}"
 mkdir -p "${MODDIR}"
 cp -rp "${SRCSTAGE}/." "${MODDIR}/"
 
+%posttrans
+# 旧ディレクトリ（1.0.0 以前の modules/overlay-radarchart）の扱い。
+# 旧パッケージ zabbix-widget-overlay-radarchart からの更新では、Obsoletes により
+# 旧パッケージが削除され、その %preun が旧ディレクトリを削除する。ここでは
+# 手動インストール等で残っている場合だけを扱う（旧パッケージ削除後に判定するため
+# %posttrans で実行する）。自動削除は「author が HOLOZTEK」または「id が新形式
+# holoztek_overlay_radar_chart」の場合に限り、それ以外は警告のみとする
+# （author 欄のない 1.0.0 と他ベンダー製を区別できないため）。
+for ZBXMODDIR in /usr/share/zabbix/ui/modules /usr/share/zabbix/modules; do
+    OLDMODDIR=${ZBXMODDIR}/overlay-radarchart
+    [ -f "${OLDMODDIR}/manifest.json" ] || continue
+    ID_VAL=$(grep -Eo '"id"[[:space:]]*:[[:space:]]*"[^"]*"' "${OLDMODDIR}/manifest.json" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/')
+    AUTHOR_VAL=$(grep -Eo '"author"[[:space:]]*:[[:space:]]*"[^"]*"' "${OLDMODDIR}/manifest.json" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/')
+    if [ "${AUTHOR_VAL}" = "HOLOZTEK" ] || [ "${ID_VAL}" = "holoztek_overlay_radar_chart" ]; then
+        rm -rf "${OLDMODDIR}"
+    else
+        echo "Warning: ${OLDMODDIR} exists (id=${ID_VAL:-unknown}, author=${AUTHOR_VAL:-unset}) but could not be confirmed as a HOLOZTEK Overlay Radar Chart install. Leaving it in place; please verify manually (namespace=OverlayRadarChart and js_class=CWidgetOverlayRadarChart indicate the old HOLOZTEK 1.0.0 install) and remove it yourself if appropriate." >&2
+    fi
+done
+exit 0
+
 %preun
 if [ $1 -eq 0 ]; then
-    rm -rf /usr/share/zabbix/ui/modules/overlay-radarchart 2>/dev/null || true
-    rm -rf /usr/share/zabbix/modules/overlay-radarchart 2>/dev/null || true
+    rm -rf /usr/share/zabbix/ui/modules/holoztek_overlay_radar_chart 2>/dev/null || true
+    rm -rf /usr/share/zabbix/modules/holoztek_overlay_radar_chart 2>/dev/null || true
 fi
 
 %changelog
 * Mon Dec 14 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.1-0
 - manifest.json に author（HOLOZTEK）と description を追加し、Zabbix のモジュール一覧に
   製作者と説明を表示する（issue #23）。
+- モジュール ID を overlay-radarchart から holoztek_overlay_radar_chart に変更し、
+  配置先ディレクトリ・名前空間・JS クラス・アクション名・翻訳ドメインを追随（issue #25）。
+  既存ダッシュボードのウィジェットは新しい ID で配置し直す必要がある。
+- パッケージ名を zabbix-widget-overlay-radarchart から zabbix-widget-overlay-radar-chart に
+  変更（Obsoletes/Provides により旧パッケージから更新可能・issue #25）。
 
 * Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.0-0
 - 初回公開版（issue #18）。
