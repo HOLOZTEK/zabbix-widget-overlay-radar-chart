@@ -205,6 +205,29 @@ form .orc-axes-row.orc-has-error > td {
 	line-height: 18px;
 }
 
+/* ツールバー・凡例・断面のページ送りなどの操作アイコンは、テーマ既定のアイコン色ではなく
+   ウィジェット本文の文字色で描き、どのテーマでも有効な操作が読めるようにする。
+   無効状態は薄く、ホバー・フォーカス時は少し薄くして区別する。 */
+.orc-toolbar .btn-icon,
+.orc-legend-paging .btn-icon {
+	color: inherit;
+}
+
+.orc-toolbar .btn-icon:hover:not(:disabled),
+.orc-toolbar .btn-icon:focus-visible,
+.orc-legend-paging .btn-icon:hover:not(:disabled),
+.orc-legend-paging .btn-icon:focus-visible {
+	color: inherit;
+	opacity: 0.7;
+}
+
+.orc-toolbar .btn-icon:disabled,
+.orc-legend-paging .btn-icon:disabled {
+	color: inherit;
+	opacity: 0.3;
+	cursor: default;
+}
+
 .orc-toggle-active {
 	color: #1f93ff !important;
 }
@@ -219,7 +242,6 @@ form .orc-axes-row.orc-has-error > td {
 }
 
 .orc-host-count {
-	color: #777;
 	font-size: 11px;
 }
 
@@ -284,7 +306,6 @@ html[color-scheme="dark"] .orc-legend {
 
 .orc-legend-page-info {
 	font-size: 11px;
-	color: #777;
 	min-width: 3em;
 	text-align: center;
 }
@@ -437,10 +458,12 @@ html[color-scheme="dark"] .orc-rowbtn:focus-visible {
 
 .orc-cell {
 	position: relative;
-	border: 1px solid #e0e0e0;
+	/* 背景は塗らずウィジェットの背景を見せる。境界線は本文の文字色を薄めた細線にし、どのテーマでも隣のカードと区別できるようにする */
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 	border-radius: 4px;
 	overflow: hidden;
-	background: #fff;
+	background: transparent;
 	min-height: 0;
 }
 
@@ -462,7 +485,6 @@ html[color-scheme="dark"] .orc-rowbtn:focus-visible {
 
 .orc-paging-info {
 	font-size: 11px;
-	color: #777;
 	min-width: 3em;
 	text-align: center;
 }

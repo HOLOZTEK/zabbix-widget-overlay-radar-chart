@@ -133,6 +133,9 @@ fi
   既存ダッシュボードのウィジェットは新しい ID で配置し直す必要がある。
 - パッケージ名を zabbix-widget-overlay-radarchart から zabbix-widget-overlay-radar-chart に
   変更（Obsoletes/Provides により旧パッケージから更新可能・issue #25）。
+- 暗いテーマで読みにくかった配色を修正（issue #26）。軸名・断面のホスト名・ホスト数・
+  ページ番号・操作ボタンは、ウィジェット本文の文字色に従う。断面のカードは背景を透明にし、
+  薄い枠を付ける。欠測の色・系列の色・平均線などの設定と計算は変えない。
 
 * Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.0-0
 - 初回公開版（issue #18）。

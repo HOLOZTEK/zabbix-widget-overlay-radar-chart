@@ -119,6 +119,16 @@ class CWidgetHoloztekOverlayRadarChart extends CWidget {
 		}
 	}
 
+	// ウィジェット本文の通常文字色（テーマ・閲覧者ごとに解決される）。描画のたびにこのウィジェット自身の
+	// 本文要素から取得し、前のテーマや別のウィジェットの色を使い回さない。ECharts はキャンバスに描くため
+	// CSS の色を継承しないので、軸名と断面のホスト名にはこの色を明示的に渡す。
+	// 取得元は本文の器（this._body）だけとし、固定色を持つ軸ラベル・欠測・無効状態の要素は使わない。
+	#textColor() {
+		const color = this._body ? getComputedStyle(this._body).color : '';
+
+		return color || '#555';
+	}
+
 	#disposeCharts() {
 		if (this.#chart) {
 			this.#chart.dispose();
@@ -834,7 +844,7 @@ class CWidgetHoloztekOverlayRadarChart extends CWidget {
 	}
 
 	// title: 断面モードの各グリッドセルにホスト名タイトルを表示する場合に指定する（積層モードでは null のまま）。
-	// 新規の色/サイズ設定は追加せず、積層モードの平均値ポリゴンと同系統の固定色・サイズを使う。
+	// 新規の色/サイズ設定は追加せず、文字色はウィジェット本文の文字色、サイズは固定値を使う。
 	// card: 断面カードの描画サイズ（{width, height}）。指定時は軸ラベルの余白を確保してレーダーの中心・半径を決める。
 	#buildOption(chart_hosts, host_color, indicators, style, getAxis, title = null, card = null) {
 		const line_width       = this.#show_line  ? (style.line_width   ?? 2)         : 0;
@@ -855,6 +865,9 @@ class CWidgetHoloztekOverlayRadarChart extends CWidget {
 		const time_fs = Math.max(9, tip_fs - 1);
 
 		const {period_from, period_to} = this.#data;
+
+		// 通常の軸名と断面のホスト名はウィジェット本文の文字色に追従させる（欠測軸は設定色のまま）
+		const text_color = this.#textColor();
 
 		// ─── チャート描画位置の正規化（zabbix-widget-radar-chart v1.0.7 と同じ方式）───
 		// 各軸を (value - min) / (max - min) で 0.0〜1.0 に正規化し、範囲外は 0/1 にクリップする。
@@ -962,7 +975,7 @@ class CWidgetHoloztekOverlayRadarChart extends CWidget {
 				axisName: {
 					fontSize:   CWidgetHoloztekOverlayRadarChart.#AXIS_FONT_SIZE,
 					lineHeight: CWidgetHoloztekOverlayRadarChart.#AXIS_LINE_HEIGHT,
-					color:      '#555',
+					color:      text_color,
 				},
 				splitLine: {lineStyle: {color: chart_color, width: chart_line_width}},
 				splitArea: {show: false},
@@ -1002,7 +1015,7 @@ class CWidgetHoloztekOverlayRadarChart extends CWidget {
 		if (title) {
 			option.title = {
 				text:      title,
-				textStyle: {fontSize: 11, color: '#333333', fontWeight: 'normal'},
+				textStyle: {fontSize: 11, color: text_color, fontWeight: 'normal'},
 				left:      'center',
 				top:       2,
 			};

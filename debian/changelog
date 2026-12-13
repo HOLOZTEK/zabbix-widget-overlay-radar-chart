@@ -8,6 +8,10 @@ zabbix-widget-overlay-radar-chart (1.0.1) unstable; urgency=medium
   * パッケージ名を zabbix-widget-overlay-radarchart から
     zabbix-widget-overlay-radar-chart に変更（Conflicts/Replaces/Provides により
     旧パッケージから更新可能・issue #25）。
+  * 暗いテーマで読みにくかった配色を修正（issue #26）。軸名・断面のホスト名・
+    ホスト数・ページ番号・操作ボタンは、ウィジェット本文の文字色に従う。断面の
+    カードは背景を透明にし、薄い枠を付ける。欠測の色・系列の色・平均線などの
+    設定と計算は変えない。
 
  -- HOLOZTEK <ttake-55@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0900
 
