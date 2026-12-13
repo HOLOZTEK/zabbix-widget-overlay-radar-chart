@@ -4,7 +4,7 @@
 
 ## 概要
 
-Overlay Radar Chartは、複数ホストをレーダーチャートの共通の軸で比較するZabbixダッシュボードウィジェットです。CPU・メモリ・ディスクの使用率など、任意の数値アイテムを3～8個組み合わせて軸に設定し、同じ指標をホストごとに比較できます。
+Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレーダーチャートに重ねて比較するウィジェットです。CPU・メモリ・ディスクの使用率など、任意の数値アイテムを3～8個組み合わせて軸に設定できます。必要に応じて、ホストごとのチャートを並べて確認できます。
 
 表示対象のホストについて、各軸の最新値に基づく **集団平均** と、指定期間内の値に基づく **期間平均** を切り替えて重ね表示できます。平均の計算には、凡例で絞り込む前の対象ホストを使います。
 
@@ -13,11 +13,25 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 - **積層** はデータの参照元です。設定した対象ホストと軸のデータを取得し、各ホストの形を1枚のチャートに重ねます。積層だけでも比較できます。
 - **断面** は参照元となる積層ウィジェットが必要です。積層のデータ、軸、色、表示状態を引き継ぎ、ホストごとのチャートをグリッドに並べます。積層側の凡例でホストを非表示にすると、断面側では対応するカードがグレーアウトします。
 
-[![積層の凡例で13台のうち4台を表示し、断面で非表示のホストをグレーアウトした例](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-legend-ja.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-legend-ja.png)
+積層はTree Navigatorと連携して、ダッシュボード上で比較するホストグループやホストを切り替えられます。断面とTree Navigatorの追加はどちらも任意です。
+
+[![積層の凡例で13台のうち4台を表示し、断面で非表示のホストをグレーアウトした例](docs/images/overlay-radar-legend-ja.png)](docs/images/overlay-radar-legend-ja.png)
 
 サンプルデータを使ったZabbixダッシュボードのスクリーンショット。左が積層、右が断面です。
 
-[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/tag/v1.0.0) · [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) · [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) · [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip)
+### ダウンロード
+
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
+
+| 形式 | 対象環境 | 1.0.0のダウンロード |
+| --- | --- | --- |
+| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
+| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
+| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+
+手動インストールでは、**Assets** にある上記のファイル名のZIPを選びます。GitHubが自動生成する **Source code (zip)** は別に掲載されます。
+
+[設定項目](#設定項目) · [ダッシュボード連携](#ダッシュボード連携) · [動作要件](#動作要件) · [インストール](#インストール) · [ライセンス](#ライセンス)
 
 ## Overlay Radar Chartを使う理由
 
@@ -49,7 +63,7 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 | 表示 › 平均値 | 平均値の色、線幅（1～10、既定2）、線種（実線／破線、既定は破線）、点の大きさ（1～20、既定3）を設定します。 |
 | 表示 › 値がない軸のラベル | 欠測を示す軸ラベルの色を設定します。既定は薄いグレーです。 |
 | データ › 期間 | 期間平均の集計期間を設定します。既定はダッシュボードの期間です。 |
-| データ › ヒストリー件数上限 | 2時間未満の指定期間で、期間平均に使用するヒストリーの行数を数値のデータ型ごとに制限します（1,000～1,000,000、既定50,000）。 |
+| データ › ヒストリー件数上限 | 指定期間が2時間未満の場合、期間平均で取得するヒストリーの行数を数値のデータ型ごとに制限します（1,000～1,000,000、既定50,000）。 |
 | データ › 最新値取得の警告閾値 | 凡例で絞り込む前の対象ホスト数 × 軸数が設定値に達すると警告を表示します（10～100,000、既定500）。 |
 | 参照元ウィジェット／グリッド | 断面で参照する積層を選び、カードを並べる列数と行数をそれぞれ1～6で指定します（既定は3列×2行）。 |
 
@@ -62,12 +76,12 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 
 | 対象タブ | 軸タブ |
 | --- | --- |
-| [![ホストグループ、ホスト、ホストパターン、最小有効軸数を入力する対象タブ](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-targets-ja.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-targets-ja.png) | [![6軸のラベル、アイテム、範囲、方向を一覧で確認できる軸タブ](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-axes-ja.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-settings-axes-ja.png) |
+| [![ホストグループ、ホスト、ホストパターン、最小有効軸数を入力する対象タブ](docs/images/overlay-radar-settings-targets-ja.png)](docs/images/overlay-radar-settings-targets-ja.png) | [![6軸のラベル、アイテム、範囲、方向を一覧で確認できる軸タブ](docs/images/overlay-radar-settings-axes-ja.png)](docs/images/overlay-radar-settings-axes-ja.png) |
 | ホストの選択と最小有効軸数の入力欄です。 | 基準ホストから6軸を登録した例です。 |
 
-例えば、基準ホストで `CPU utilization` を選ぶと、各対象ホストで同じ名前の監視中の数値アイテムを使用します。照合条件は**アイテム名の完全一致**です。同じホスト上に同名の対象アイテムが複数ある場合は、最小のアイテムIDを採用します。
+例えば、基準ホストで `CPU utilization` を選ぶと、各対象ホストで同じ名前の監視中の数値アイテムを使用します。照合条件は**アイテム名の完全一致**です。同じホスト上に同名の対象アイテムが複数ある場合は、最小のアイテムIDを採用します。一致するアイテムがない場合、そのホストの該当軸はデータなしになります。
 
-最初は同じテンプレートを使っているホストを選び、CPU・メモリ・ディスクの使用率など、全ホストで同じ意味と単位を持つ項目を比較すると設定しやすくなります。軸のラベルを変えても、照合には選択したアイテムの名前を使います。
+最初は同じテンプレートを使っているホストを選ぶと設定しやすくなります。名前が同じアイテムでも、全ホストで指標の意味と単位が一致するか確認してください。軸のラベルを変えても、照合には選択したアイテムの名前を使います。
 
 #### 軸を編集する
 
@@ -78,7 +92,7 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 | 最小値／最大値 | 指標を比較する共通の範囲を設定します。有限の値を入力し、最小値を最大値より小さくします。使用率（%）なら、まず0と100を指定できます。 |
 | 方向 | **通常** は最大値が外周、**反転** は最小値が外周です。たとえば遅延を反転すると、遅延が小さいほど外側に伸びます。 |
 
-[![CPU軸の編集画面。範囲は0～100、方向は通常](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-item-settings-ja.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-item-settings-ja.png)
+[![CPU軸の編集画面。範囲は0～100、方向は通常](docs/images/overlay-radar-item-settings-ja.png)](docs/images/overlay-radar-item-settings-ja.png)
 
 `CPU utilization` を `CPU` と表示し、範囲を0～100、方向を通常に設定した例です。
 
@@ -97,14 +111,16 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 ### Tree Navigatorと連携する（任意）
 
 1. 積層ウィジェットと同じダッシュボードページに Tree Navigator を追加します。
-2. 積層の **対象** タブを開きます。ツリーで選んだグループ内のホストを比較する場合は **ホストグループ** で、ホストの選択に追従させる場合は **ホスト** で Tree Navigator を参照元に指定します。
+2. 積層の **対象** タブを開きます。連携する項目の **選択** ボタンの横にあるメニューから **ウィジェット** を選び、追加した Tree Navigator を指定します。
+   - ツリーで選択したグループ内のホストを比較する場合は **ホストグループ** を連携します。
+   - ツリーで選択したホストを比較する場合は **ホスト** を連携します。
 3. 保存して、ツリーでグループまたはホストを選びます。積層の比較対象が更新され、その積層を参照する断面も切り替わります。
 
 たとえば `Web servers` と `Database servers` を同じダッシュボードで確認する場合は、**ホストグループ** を連携してツリーでグループを順に選びます。軸は積層に設定したままなので、両グループで同じ指標を見るには、同じ名前で照合できるアイテムを選んでおきます。
 
 ツリーの選択だけを比較対象にするには、直接指定で使っていた他の対象欄やホストパターンを空にします。ホストを個別指定すると、選択したグループのホストに加わる場合があります。ホストパターンを指定した場合は、選択したグループの中で絞り込みます。
 
-[![Tree NavigatorでWebを選択し、積層と断面に5台を表示](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tree-integration-ja.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tree-integration-ja.png)
+[![Tree NavigatorでWebを選択し、積層と断面に5台を表示](docs/images/overlay-radar-tree-integration-ja.png)](docs/images/overlay-radar-tree-integration-ja.png)
 
 ツリーで `Web` を選ぶと、積層と断面に同じ5台が表示されます。
 
@@ -113,7 +129,7 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 | 機能 | 表示と操作 |
 | --- | --- |
 | 凡例 | 表示行数を調整でき、ホスト名をクリックすると表示・非表示を切り替えられます。リセットで凡例の絞り込みを解除できます。 |
-| ホスト数とページ番号 | `4/13 ホスト` は対象13台のうち4台を表示中という意味です。断面でも全ページを通した台数を示します。断面右上の `1 / 2` は、全2ページのうち1ページ目を表示していることを示します。 |
+| ホスト数とページ番号 | `10/13 ホスト` は対象13台のうち10台が表示対象という意味です。概要の画面例では、凡例で絞り込んだ結果が `4/13 ホスト` です。断面のホスト数は全ページを通した台数で、1ページのカード数はグリッドの設定で決まります。断面右上の `1 / 2` は、全2ページのうち1ページ目を表示していることを示します。 |
 | 欠測と実測値 | 積層では表示中の全ホストで値がない軸、断面ではそのホストで値がない軸に、設定したラベル色を使います。実測値 `0` は有効値です。凡例で非表示にしたホストは断面カード全体がグレーアウトします。 |
 | 点・線・面 | ウィジェット上部の操作で、点・線・面の表示を切り替えられます。 |
 
@@ -121,28 +137,27 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 
 ホストごとの形には、対応する各アイテムの最新収集値が使われます。頂点にカーソルを合わせると、値・単位・収集時刻を確認できます。**期間** を変えると **期間平均** の集計対象が変わります。ホストごとの形は引き続き最新値を表示します。
 
-積層ウィジェット上部のメニューで **集団平均** または **期間平均** を選びます。**集団平均** は、各軸についてホストごとの最新値を平均します。**期間平均** は、各軸について指定期間内の平均をホストごとに求め、その結果をホスト間で平均します。**凡例で一部のホストを非表示にしても、平均の対象は変わりません。**
+積層ウィジェット上部のメニューで **集団平均** または **期間平均** を選びます。**集団平均** は、各ホストの軸ごとの最新値を使います。**期間平均** は、まずホストごと、軸ごとに指定期間内の平均を求めます。どちらも、各軸に値がある対象ホストを同じ重みで平均します。**最小有効軸数** に満たないホストは対象から外れます。**凡例で一部のホストを非表示にしても、平均の対象は変わりません。**
 
-<a href="https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tooltip-average-ja.png"><img src="https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-tooltip-average-ja.png" width="360" alt="集団平均の破線と、web-03のCPU使用率50.3%および収集時刻を表示するツールチップ"></a>
+<a href="docs/images/overlay-radar-tooltip-average-ja.png"><img src="docs/images/overlay-radar-tooltip-average-ja.png" width="360" alt="集団平均の破線と、web-03のCPU使用率50.3%および収集時刻を表示するツールチップ"></a>
 
 破線は集団平均です。CPUの頂点にカーソルを合わせると、ホスト名、収集値、収集時刻を確認できます。
 
-指定期間が2時間未満の場合、期間平均はヒストリーから算出します。2時間以上の場合はトレンドを使い、各ホストの平均を求める際にトレンド行を収集件数で重み付けします。ホスト間の平均では各ホストを同じ重みで扱います。ヒストリー件数上限に達した場合は警告を表示し、取得できた行から平均を算出します。
+どちらの平均も、欠測は軸ごとに除きます。**集団平均** ではアイテムまたは最新値がないホストを、**期間平均** ではアイテムまたは指定期間内のデータがないホストを、その軸の計算から外します。実測値 `0` は計算に含めます。たとえば5台の値が `60`、`70`、`80`、実測の `0`、欠測なら、平均は `(60 + 70 + 80 + 0) / 4 = 52.5` です。軸の範囲と方向は平均の計算後に適用します。
 
-どちらの平均も軸ごとに求め、その軸に値がないホストは計算から除きます。
+どのホストにも値がない軸の平均値はありません。その軸の平均の頂点は中心に描画され、ツールチップには **値なし** と表示されます。すべての軸で値がない場合は、平均を重ね表示しません。
 
-- **集団平均** では、アイテムがないホストと最新値がないホストを除きます。
-- **期間平均** では、アイテムがないホストと指定期間内にデータがないホストを除きます。
-- 収集値の0は実際の値として計算に含めます。
-- どのホストにも値がない軸では、平均値はありません。その軸の頂点は中心に描かれ、ツールチップには数値の代わりに **値なし** と表示されます。すべての軸で値がない場合、平均値は表示されません。
+##### 指定期間の集計方法
 
-トレンドは1時間ごとに保存されるため、指定期間が2時間以上の場合は直近の1時間の値がまだ含まれないことがあります。指定期間内のデータが直近の値だけのホストは、期間平均ではデータなしとして扱われます。また、2時間を境に参照するデータが切り替わるため、同じデータでも2時間をわずかに下回る期間と上回る期間で平均が異なることがあります。
+指定期間が2時間未満の場合は、ホストごと、軸ごとにヒストリーの値を単純平均します。取得件数が上限に達した場合は警告を表示し、取得できた行から平均を求めます。2時間以上の場合はトレンドを使い、1時間ごとの平均値を収集件数で重み付けします。
+
+直近1時間の値はまだトレンドに書き込まれていないことがあります。ホストの該当軸にその時間帯の値しかない場合は、その軸の平均から除かれることがあります。指定期間が2時間になると参照先がヒストリーからトレンドに切り替わるため、同じ収集値でも平均が変わることがあります。
 
 #### 欠測の見分け方
 
-対応するアイテムがない場合や値が未収集の場合、そのホストの該当軸は欠測となり、点は中心に描画されます。欠測を実測値0と区別するには軸ラベルの色を確認します。積層では表示中の全ホストに値がない軸のラベルが変わり、断面ではカードごとにそのホストの欠測が反映されます。
+対応するアイテムがない場合や値が未収集の場合、そのホストの該当軸は欠測となり、形を描くために点を中心に置きます。断面カードの軸ラベルの色で、欠測と有効な測定値である実測値0を区別できます。積層では表示中の全ホストに値がない軸のラベルが変わります。断面カード全体のグレーアウトは、積層の凡例でホストを非表示にしたことを示します。
 
-[![edge-01のDiskとInodeが欠測、edge-02のSwapが実測値0の断面カード](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-missing-data-ja.png)](https://raw.githubusercontent.com/HOLOZTEK/zabbix-widget-overlay-radarchart/v1.0.0/docs/images/overlay-radar-missing-data-ja.png)
+[![edge-01のDiskとInodeが欠測、edge-02のSwapが実測値0の断面カード](docs/images/overlay-radar-missing-data-ja.png)](docs/images/overlay-radar-missing-data-ja.png)
 
 断面では、`edge-01` の **Disk** と **Inode** に値がないため、ラベルが薄いグレーです。`edge-02` の **Swap** は実測値 `0` で、点は中心にありますが、ラベルは通常の色です。
 
@@ -162,25 +177,35 @@ Overlay Radar Chartは、複数ホストをレーダーチャートの共通の�
 
 ## 動作要件
 
-- Zabbix 7.0／8.0（7.0.32／8.0.0で動作確認）
+- Zabbix 7.0／8.0
 - PHP 8.3以上
-- RPMはRocky Linux 9／10、DEBはUbuntu 22.04／24.04
 - Zabbixフロントエンドがサポートするブラウザー
+
+### 試験済み環境
+
+1.0.0はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
 
 ## インストール
 
-環境に合う形式を1つ選びます。RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、なければ `/usr/share/zabbix/modules` の配下に、モジュールを `overlay-radarchart` として配置します。
+1. [ダウンロード](#ダウンロード)から、環境に合う配布物を1つ選びます。
+2. [RPM](#rpm)、[DEB](#deb)、または[手動インストール用ZIP](#手動インストール)の手順で導入します。
+3. [モジュールをスキャンし、Overlay Radar Chartを有効にします](#モジュールを有効にする)。
+4. [積層を追加し、比較するホストと軸を設定します](#比較するホストと軸の設定)。保存するとチャートが表示されます。
+5. ホストごとのチャートを確認する場合は、[断面ウィジェットを追加します](#断面ウィジェットを追加する任意)。
+6. ダッシュボード上でホストグループやホストを切り替える場合は、[Tree Navigatorと連携します](#tree-navigatorと連携する任意)。
+
+RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、なければ `/usr/share/zabbix/modules` の配下に、モジュールを `overlay-radarchart` として配置します。
 
 ### RPM
 
 ```bash
-rpm -Uvh zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i zabbix-widget-overlay-radarchart_1.0.0_all.deb
+dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
 ```
 
 ### 手動インストール
@@ -200,7 +225,7 @@ Zabbixフロントエンドの **管理 → 一般設定 → モジュール** �
 
 ## ドキュメント
 
-- [パッケージ変更履歴](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/blob/v1.0.0/debian/changelog)と[モジュールマニフェスト](manifest.json)。
+- [パッケージ変更履歴](debian/changelog)と[モジュールマニフェスト](manifest.json)。
 
 ## 構成
 
@@ -209,15 +234,18 @@ Zabbixフロントエンドの **管理 → 一般設定 → モジュール** �
 
 ## 同梱依存ライブラリ
 
-Apache ECharts 6.1.0 を同梱しています。Apache ECharts には Apache License 2.0 が適用されます。Apache ECharts には ZRender（Apache License 2.0）、d3.js 由来のコード（BSD 3-Clause License）、tslib のヘルパー（0BSD）が含まれます。ライセンスの全文と上流の NOTICE は [licenses/echarts/](licenses/echarts/) にあります。詳細は [NOTICE](NOTICE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
+同梱のApache ECharts 6.1.0とZRenderにはApache License 2.0が適用されます。Apache EChartsには、BSD 3-Clause Licenseのd3.js由来コードと、Zero-Clause BSD Licenseのtslibヘルパーが含まれます。[上流ライセンス文書](licenses/echarts/)、[NOTICE](NOTICE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)を参照してください。
 
 ## メンテナ
 
 開発・保守は [HOLOZTEK](https://github.com/HOLOZTEK) が担当します。
 
+開発におけるAI利用については、組織トップの [Development Approach](https://github.com/HOLOZTEK#development-approach) を参照してください。
+
 ## ライセンス
 
-本ソフトウェアは [MIT License](LICENSE) で提供します。
+本体と付属文書には[MITライセンス](LICENSE)が適用されます。
 
 Copyright (c) 2026 ttake-55
+
 HOLOZTEK by ttake-55
