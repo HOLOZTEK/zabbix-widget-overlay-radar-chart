@@ -2,8 +2,6 @@
 
 [English](README.md) | 日本語
 
-> 1.0.0のステージング原稿です。配布物の検証と、確定したMITライセンス本文の反映が残っています。
-
 ## 概要
 
 Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレーダーチャートに重ねて比較するウィジェットです。CPU・メモリ・ディスクの使用率など、任意の数値アイテムを3～8個組み合わせて軸に設定できます。必要に応じて、ホストごとのチャートを並べて確認できます。
@@ -25,11 +23,11 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
 
-| 形式 | 対象環境 | 1.0.0候補の確認状況 |
+| 形式 | 対象環境 | 1.0.0のダウンロード |
 | --- | --- | --- |
-| RPM | Rocky Linux 9／10 | ビルド成果物名の確認待ち |
-| DEB | Ubuntu 22.04／24.04 | ビルド成果物名の確認待ち |
-| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip)（予定URL、タグ確認待ち） |
+| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
+| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
+| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
 
 手動インストールでは、**Assets** にある上記のファイル名のZIPを選びます。GitHubが自動生成する **Source code (zip)** は別に掲載されます。
 
@@ -65,7 +63,7 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 | 表示 › 平均値 | 平均値の色、線幅（1～10、既定2）、線種（実線／破線、既定は破線）、点の大きさ（1～20、既定3）を設定します。 |
 | 表示 › 値がない軸のラベル | 欠測を示す軸ラベルの色を設定します。既定は薄いグレーです。 |
 | データ › 期間 | 期間平均の集計期間を設定します。既定はダッシュボードの期間です。 |
-| データ › ヒストリー件数上限 | 期間平均にヒストリーを使う場合、取得する行数を数値のデータ型ごとに制限します（1,000～1,000,000、既定50,000）。 |
+| データ › ヒストリー件数上限 | 指定期間が2時間未満の場合、期間平均で取得するヒストリーの行数を数値のデータ型ごとに制限します（1,000～1,000,000、既定50,000）。 |
 | データ › 最新値取得の警告閾値 | 凡例で絞り込む前の対象ホスト数 × 軸数が設定値に達すると警告を表示します（10～100,000、既定500）。 |
 | 参照元ウィジェット／グリッド | 断面で参照する積層を選び、カードを並べる列数と行数をそれぞれ1～6で指定します（既定は3列×2行）。 |
 
@@ -139,17 +137,21 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ホストごとの形には、対応する各アイテムの最新収集値が使われます。頂点にカーソルを合わせると、値・単位・収集時刻を確認できます。**期間** を変えると **期間平均** の集計対象が変わります。ホストごとの形は引き続き最新値を表示します。
 
-積層ウィジェット上部のメニューで **集団平均** または **期間平均** を選びます。**集団平均** はホストごと、軸ごとの最新値を使います。**期間平均** は、まずホストごと、軸ごとに指定期間内の平均を求めます。どちらも **最小有効軸数** を満たしたホストを同じ重みで平均します。**凡例で一部のホストを非表示にしても、平均の対象は変わりません。**
+積層ウィジェット上部のメニューで **集団平均** または **期間平均** を選びます。**集団平均** は、各ホストの軸ごとの最新値を使います。**期間平均** は、まずホストごと、軸ごとに指定期間内の平均を求めます。どちらも、各軸に値がある対象ホストを同じ重みで平均します。**最小有効軸数** に満たないホストは対象から外れます。**凡例で一部のホストを非表示にしても、平均の対象は変わりません。**
 
 <a href="docs/images/overlay-radar-tooltip-average-ja.png"><img src="docs/images/overlay-radar-tooltip-average-ja.png" width="360" alt="集団平均の破線と、web-03のCPU使用率50.3%および収集時刻を表示するツールチップ"></a>
 
 破線は集団平均です。CPUの頂点にカーソルを合わせると、ホスト名、収集値、収集時刻を確認できます。
 
-確認済みの動作では、どちらの平均も欠測を0として含めます。実測値0も計算上は0です。平均の対象ホストすべてで値がない軸は、平均値が0になります。たとえば `60`、`70`、`80`、実測の `0`、欠測が1件ずつの場合は `(60 + 70 + 80 + 0 + 0) / 5 = 42` です。平均は収集値で計算し、その後で描画時に軸の範囲と方向を適用します。
+どちらの平均も、欠測は軸ごとに除きます。**集団平均** ではアイテムまたは最新値がないホストを、**期間平均** ではアイテムまたは指定期間内のデータがないホストを、その軸の計算から外します。実測値 `0` は計算に含めます。たとえば5台の値が `60`、`70`、`80`、実測の `0`、欠測なら、平均は `(60 + 70 + 80 + 0) / 4 = 52.5` です。軸の範囲と方向は平均の計算後に適用します。
+
+どのホストにも値がない軸の平均値はありません。その軸の平均の頂点は中心に描画され、ツールチップには **値なし** と表示されます。すべての軸で値がない場合は、平均を重ね表示しません。
 
 ##### 指定期間の集計方法
 
-指定期間が2時間未満の場合は、ホストごと、軸ごとにヒストリーの値を単純平均します。2時間以上の場合はトレンドを使い、1時間ごとの平均値をそれぞれの収集件数で重み付けします。書き込み前の時間帯のトレンドは集計対象に入らず、そのホストの軸に該当するデータがなければ、期間平均では0として含めます。
+指定期間が2時間未満の場合は、ホストごと、軸ごとにヒストリーの値を単純平均します。取得件数が上限に達した場合は警告を表示し、取得できた行から平均を求めます。2時間以上の場合はトレンドを使い、1時間ごとの平均値を収集件数で重み付けします。
+
+直近1時間の値はまだトレンドに書き込まれていないことがあります。ホストの該当軸にその時間帯の値しかない場合は、その軸の平均から除かれることがあります。指定期間が2時間になると参照先がヒストリーからトレンドに切り替わるため、同じ収集値でも平均が変わることがあります。
 
 #### 欠測の見分け方
 
@@ -181,7 +183,7 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ### 試験済み環境
 
-従来版はZabbix 7.0.32と8.0.0で動作を確認しています。平均値の表示はZabbix 8.0.0に前版のRPMを導入して検証しました。1.0.0の配布物での試験結果は確認待ちです。
+1.0.0はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
 
 ## インストール
 
@@ -196,18 +198,14 @@ RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、な�
 
 ### RPM
 
-`package.rpm` は、ダウンロードしたRPMのファイル名に置き換えます。
-
 ```bash
-rpm -Uvh ./package.rpm
+rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
 ```
 
 ### DEB
 
-`package.deb` は、ダウンロードしたDEBのファイル名に置き換えます。
-
 ```bash
-dpkg -i ./package.deb
+dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
 ```
 
 ### 手動インストール
@@ -236,7 +234,7 @@ Zabbixフロントエンドの **管理 → 一般設定 → モジュール** �
 
 ## 同梱依存ライブラリ
 
-同梱の Apache ECharts と ZRender には Apache License 2.0 が適用されます。詳細は [NOTICE](NOTICE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
+同梱のApache ECharts 6.1.0とZRenderにはApache License 2.0が適用されます。Apache EChartsには、BSD 3-Clause Licenseのd3.js由来コードと、Zero-Clause BSD Licenseのtslibヘルパーが含まれます。[上流ライセンス文書](licenses/echarts/)、[NOTICE](NOTICE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)を参照してください。
 
 ## メンテナ
 
@@ -246,10 +244,8 @@ Zabbixフロントエンドの **管理 → 一般設定 → モジュール** �
 
 ## ライセンス
 
-1.0.0の本体と付属文書にはMITライセンスが適用されます。
+本体と付属文書には[MITライセンス](LICENSE)が適用されます。
 
 Copyright (c) 2026 ttake-55
 
 HOLOZTEK by ttake-55
-
-この候補ブランチの [LICENSE](LICENSE) には基点の版の条件が残っているため、公開前に1.0.0の本文を反映します。Apache EChartsとZRenderの条件は[同梱依存ライブラリ](#同梱依存ライブラリ)を参照してください。

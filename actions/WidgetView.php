@@ -302,7 +302,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			$time_avg_values = [];
 			foreach ($items_cfg as $idx => $ic) {
 				$iid                = $time_avg_itemid_grid[$hid][$idx] ?? null;
-				$time_avg_values[]  = $iid !== null ? round($time_avg_by_itemid[$iid] ?? 0.0, 4) : 0.0;
+				$avg                = $iid !== null ? ($time_avg_by_itemid[$iid] ?? null) : null;
+				$time_avg_values[]  = $avg !== null ? round($avg, 4) : null;
 			}
 			$ch['time_avg_values'] = $time_avg_values;
 		}
@@ -601,7 +602,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			$time_avg_values = [];
 			foreach ($indicators as $idx => $ind) {
 				$iid               = $cell[$hid][$idx] ?? null;
-				$time_avg_values[] = $iid !== null ? round($time_avg_by_itemid[$iid] ?? 0.0, 4) : 0.0;
+				$avg               = $iid !== null ? ($time_avg_by_itemid[$iid] ?? null) : null;
+				$time_avg_values[] = $avg !== null ? round($avg, 4) : null;
 			}
 			$ch['time_avg_values'] = $time_avg_values;
 		}
@@ -759,7 +761,9 @@ class WidgetView extends CControllerDashboardWidgetView {
 
 	// value_type 別の itemid 集合について集団時間平均（ホストごとの期間平均をホスト間で単純平均する
 	// 元データ）を算出し、itemid => 平均値 を返す。2時間未満はヒストリから、2時間以上はトレンド
-	// （num で重み付け）から算出する。データが1件も取得できないitemidの平均は0として扱う。
+	// （num で重み付け）から算出する。期間内にデータが1件も取得できないitemidは null（欠測）とし、
+	// クライアント側の集団時間平均の母数から除外する（1.0.0 で 0 扱いから変更）。
+	// トレンドは1時間単位で集計されるため、集計前の現在時刻を含む1時間の値は2時間以上の期間では含まれない。
 	// 固定アイテムモードと Metric Navigator モードで共有する（v0.4.0で抽出）。
 	// ヒストリ取得は value_type ごとに最大 $hist_limit 行とし、上限に達したら $limit_hit を立てる
 	// （その場合の平均は取得できた範囲のみから算出される）。
@@ -798,7 +802,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 					$cnt[$iid] = ($cnt[$iid] ?? 0) + 1;
 				}
 				foreach ($ids as $iid) {
-					$time_avg_by_itemid[$iid] = ($cnt[$iid] ?? 0) > 0 ? $sum[$iid] / $cnt[$iid] : 0.0;
+					$time_avg_by_itemid[$iid] = ($cnt[$iid] ?? 0) > 0 ? $sum[$iid] / $cnt[$iid] : null;
 				}
 			}
 		}
@@ -817,7 +821,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 				$numsum[$iid] = ($numsum[$iid] ?? 0) + $num;
 			}
 			foreach ($time_avg_ids as $iid) {
-				$time_avg_by_itemid[$iid] = ($numsum[$iid] ?? 0) > 0 ? $sum[$iid] / $numsum[$iid] : 0.0;
+				$time_avg_by_itemid[$iid] = ($numsum[$iid] ?? 0) > 0 ? $sum[$iid] / $numsum[$iid] : null;
 			}
 		}
 

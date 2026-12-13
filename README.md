@@ -2,13 +2,11 @@
 
 English | [日本語](README.ja.md)
 
-> 1.0.0 staging draft. Package verification and synchronization of the confirmed MIT license text are pending.
-
 ## Overview
 
 Overlay Radar Chart overlays the same metrics from multiple Zabbix hosts on one radar chart. Choose any combination of three to eight numeric items, such as CPU, memory, and disk utilization. Add a per-host view when you want to inspect the shape of each host separately.
 
-You can overlay an average for each axis across the target hosts. **Population average** uses the latest values, and **Time average** uses values from a selected period. The averages are calculated across the target hosts before legend filtering.
+You can overlay an average for each axis across the target hosts. **Population average** uses the latest values, and **Period average** uses values from a selected period. The averages are calculated across the target hosts before legend filtering.
 
 The widget has two modes, called roles in the settings.
 
@@ -25,11 +23,11 @@ Zabbix dashboard screenshot using sample data. The Stacked widget is on the left
 
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
 
-| Package | Environment | 1.0.0 staging status |
+| Package | Environment | 1.0.0 download |
 | --- | --- | --- |
-| RPM | Rocky Linux 9 or 10 | Build filename pending |
-| DEB | Ubuntu 22.04 or 24.04 | Build filename pending |
-| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) (planned URL, tag pending) |
+| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
+| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
+| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
 
 For a manual install, choose the named ZIP asset under **Assets**. GitHub lists its automatic **Source code (zip)** archive separately.
 
@@ -64,8 +62,8 @@ The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data
 | Display › Grid lines | Set the grid line color and width (1–5, default 1). |
 | Display › Average | Set the average overlay's color, line width (1–10, default 2), line style (solid or dashed, default dashed), and point size (1–20, default 3). |
 | Display › No-data axis labels | Set the axis-label color for missing data. The default is light gray. |
-| Data › Time period | Set the period used for the time-average overlay. The dashboard time period is used by default. |
-| Data › History data limit | Limit the number of History rows fetched per numeric value type when the period calculation uses History (1,000–1,000,000, default 50,000). |
+| Data › Time period | Set the period used for the **Period average** overlay. The dashboard time period is used by default. |
+| Data › History data limit | Limit the number of History rows fetched per numeric value type for periods shorter than two hours (1,000–1,000,000, default 50,000). |
 | Data › Latest fetch warning threshold | Show a warning when the target host count before legend filtering × the axis count reaches this value (10–100,000, default 500). |
 | Data source widget / Grid | Choose the Stacked widget to mirror. Set Columns and Rows to 1–6 each (default 3 × 2). |
 
@@ -137,19 +135,23 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 
 #### Latest values and average overlays
 
-The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** changes the calculation of the **Time average** overlay. The host profiles continue to use the latest values.
+The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** updates the **Period average** overlay. The host profiles continue to use the latest values.
 
-Select **Population average** or **Time average** from the menu above the Stacked chart. **Population average** uses the latest value for each host and axis. **Time average** first calculates an average for each host and axis over the selected period. Both then give equal weight to each host that meets the **Minimum available axes** setting. **Hiding hosts in the legend does not change which hosts are included in either average.**
+Select **Population average** or **Period average** from the menu above the Stacked chart. **Population average** uses each host's latest value on each axis. **Period average** first calculates an average for each host and axis over the selected period. Both give equal weight to the eligible hosts with a value on that axis. The **Minimum available axes** setting can exclude a host. **Hiding hosts in the legend does not change which hosts are included in either average.**
 
 <a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
 
 The dashed line shows the population average. The tooltip at the CPU vertex shows the host, its collected value, and the collection time.
 
-In the verified behavior, both averages include missing values as zero. Measured zeroes also contribute zero. If the hosts included in the average all lack a value on an axis, the average on that axis is zero. For example, values of `60`, `70`, `80`, one measured `0`, and one missing value give `(60 + 70 + 80 + 0 + 0) / 5 = 42`. The average is calculated from the original values before the chart applies the axis range and direction.
+Both averages exclude missing values separately for each axis. **Population average** skips hosts with a missing item or no latest value on that axis. **Period average** skips hosts with a missing item or no data for that axis in the selected period. A measured `0` is included. For example, if five hosts have values of `60`, `70`, `80`, a measured `0`, and one missing value, the average is `(60 + 70 + 80 + 0) / 4 = 52.5`. The widget calculates the average before applying the axis range and direction.
+
+When no host has a value on an axis, the average vertex is drawn at the center and its tooltip shows **No value**. If every axis lacks data, the average overlay is omitted.
 
 ##### How the selected period is calculated
 
-For periods shorter than two hours, **Time average** uses the arithmetic mean of History samples for each host and axis. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count. A trend hour still waiting to be written contributes no samples. If there are no eligible rows for a host and axis in the selected period, its value for **Time average** is zero.
+For periods shorter than two hours, **Period average** uses the arithmetic mean of History samples for each host and axis. If the History row limit is reached, the widget shows a warning and calculates the average from the rows it retrieved. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count.
+
+The most recent hour may still be waiting to be written to Trends. If a host only has data from that hour on an axis, it can be excluded from the average for that axis. The switch from History to Trends at two hours can change the average for the same underlying data.
 
 #### Missing data
 
@@ -181,7 +183,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 ### Tested environments
 
-Earlier versions were tested with Zabbix 7.0.32 and 8.0.0. The average overlays were verified on Zabbix 8.0.0 with the preceding RPM. Test results for the 1.0.0 packages are pending.
+Version 1.0.0 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
 
 ## Installation
 
@@ -196,18 +198,14 @@ The RPM and DEB packages install the module as `overlay-radarchart` under `/usr/
 
 ### RPM
 
-Replace `package.rpm` with the name of the downloaded RPM.
-
 ```bash
-rpm -Uvh ./package.rpm
+rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
 ```
 
 ### DEB
 
-Replace `package.deb` with the name of the downloaded DEB.
-
 ```bash
-dpkg -i ./package.deb
+dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
 ```
 
 ### Manual installation
@@ -236,7 +234,7 @@ In the Zabbix frontend, open **Administration → General → Modules**, click *
 
 ## Bundled dependencies
 
-The bundled Apache ECharts and ZRender components are distributed under Apache License 2.0. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+The widget bundles Apache ECharts 6.1.0 and ZRender under Apache License 2.0. Apache ECharts includes code derived from d3.js under the BSD 3-Clause License and tslib helpers under the Zero-Clause BSD License. See the [upstream license files](licenses/echarts/), [NOTICE](NOTICE), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Maintainer
 
@@ -246,10 +244,8 @@ See [Development Approach](https://github.com/HOLOZTEK#development-approach) for
 
 ## License
 
-The widget and its accompanying documentation are licensed under the MIT License for 1.0.0.
+The widget and its accompanying documentation are licensed under the [MIT License](LICENSE).
 
 Copyright (c) 2026 ttake-55
 
 HOLOZTEK by ttake-55
-
-The staging branch still carries the [license file from its base version](LICENSE). It needs the 1.0.0 license file before publication. See [Bundled dependencies](#bundled-dependencies) for the terms applicable to Apache ECharts and ZRender.
