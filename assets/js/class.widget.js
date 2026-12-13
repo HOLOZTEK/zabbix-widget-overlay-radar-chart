@@ -391,28 +391,55 @@ class CWidgetOverlayRadarChart extends CWidget {
 	}
 
 	// 候補ホスト群（candidates）から平均値ポリゴン用の疑似ホストを構築する。
-	// 集団平均: 各ホストの最新値（values）をそのまま平均。
+	// 集団平均: 各ホストの最新値（values）を平均。
 	// 集団時間平均: 各ホストの期間平均（time_avg_values、サーバー側で算出済み）を平均。
 	// いずれもホスト単位で単純平均（データ件数による重み付けはしない）。
+	// 1.0.0 から、軸ごとに欠測（アイテムなし・値なし。集団時間平均は期間内データなし＝null）の
+	// ホストを母数から除外する。実測値 0 は有効値として含める。全ホストが欠測の軸は平均値なし
+	// （no_data_indices に入れ、描画は中心・ツールチップは「値なし」）とし、全軸で平均値がなければ
+	// 平均値ポリゴン自体を出さない（null を返す）。
 	#buildAvgHost(candidates, n) {
 		if (this.#avg_mode === 'none' || candidates.length === 0) return null;
 
-		const key = this.#avg_mode === 'population' ? 'values' : 'time_avg_values';
-		const values = [];
+		const population = this.#avg_mode === 'population';
+		const values  = [];
+		const no_data = [];
 		for (let i = 0; i < n; i++) {
 			let sum = 0;
-			for (const h of candidates) sum += h[key]?.[i] ?? 0;
-			values.push(sum / candidates.length);
+			let cnt = 0;
+			for (const h of candidates) {
+				let v;
+				if (population) {
+					if ((h.no_data_indices ?? []).includes(i)) continue;
+					v = h.values?.[i];
+				}
+				else {
+					v = h.time_avg_values?.[i];
+				}
+				if (v === null || v === undefined || !Number.isFinite(Number(v))) continue;
+				sum += Number(v);
+				cnt++;
+			}
+			if (cnt > 0) {
+				values.push(Math.round(sum / cnt * 10000) / 10000);
+			}
+			else {
+				values.push(0);
+				no_data.push(i);
+			}
 		}
+
+		// 全軸で平均値がない場合は平均値ポリゴン自体を描画しない
+		if (no_data.length === n) return null;
 
 		return {
 			hostid:      CWidgetOverlayRadarChart.#AVG_HOST_ID,
-			name:        this.#avg_mode === 'population' ? t('Population average') : t('Time average'),
+			name:        population ? t('Population average') : t('Time average'),
 			values,
 			clocks:      values.map(() => 0),
-			no_data_indices: [],
+			no_data_indices: no_data,
 			is_avg:      true,
-			show_period: this.#avg_mode === 'time',  // 集団平均は最新値ベースのため期間表示は不要
+			show_period: !population,  // 集団平均は最新値ベースのため期間表示は不要
 		};
 	}
 
@@ -898,7 +925,10 @@ class CWidgetOverlayRadarChart extends CWidget {
 					const unit   = CWidgetOverlayRadarChart.#escapeHtml(ind.units ?? '');
 					const val_e  = CWidgetOverlayRadarChart.#escapeHtml(val);
 
-					const val_str = unit ? `${val_e} ${unit}` : `${val_e}`;
+					// 平均値ポリゴンで母数が0件の軸（全ホスト欠測）は数値を出さず「値なし」と表示する
+					const val_str = host.is_avg && (host.no_data_indices ?? []).includes(i)
+						? CWidgetOverlayRadarChart.#escapeHtml(t('No value'))
+						: (unit ? `${val_e} ${unit}` : `${val_e}`);
 
 					let time_str = '';
 					if (clock > 0) {

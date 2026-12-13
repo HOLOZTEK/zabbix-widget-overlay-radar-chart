@@ -101,7 +101,11 @@ fi
 
 %changelog
 * Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.0-0
-- 初回公開版（issue #18）。ウィジェット本体の動作は 0.4.8 から変更なし。
+- 初回公開版（issue #18）。
+- 平均値の計算を変更：集団平均・期間平均とも、軸ごとに欠測（アイテムなし・値なし・
+  期間内データなし）のホストを母数から除外する（従来は 0 として計算）。実測値 0 は
+  含める。全ホストが欠測の軸はツールチップに「値なし」と表示し、全軸で欠測の場合は
+  平均値を表示しない。
 - 同梱の Apache ECharts 6.1.0 の LICENSE（Apache License 2.0 全文）・NOTICE・
   LICENSE-d3 を licenses/echarts/ に同梱し、NOTICE・THIRD_PARTY_NOTICES.md を更新。
 - パッケージのライセンス表記に、ECharts が含む d3.js 由来部分（BSD-3-Clause）と

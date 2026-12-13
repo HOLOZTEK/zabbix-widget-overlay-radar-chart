@@ -127,7 +127,16 @@ Select **Population average** or **Period average** from the menu above the Stac
 
 The dashed line shows the population average. The tooltip at the CPU vertex shows the host, its collected value, and the collection time.
 
-For periods shorter than two hours, **Period average** uses History. From two hours onward it uses Trends and weights each trend row by its sample count when calculating each host's average. The resulting host averages have equal weight. Missing values are treated as zero in the overlay calculation. If the History row limit is reached, the widget warns you and calculates the average from the rows it retrieved.
+For periods shorter than two hours, **Period average** uses History. From two hours onward it uses Trends and weights each trend row by its sample count when calculating each host's average. The resulting host averages have equal weight. If the History row limit is reached, the widget warns you and calculates the average from the rows it retrieved.
+
+Both averages are calculated separately for each axis, and hosts without a value on that axis are left out:
+
+- **Population average** leaves out hosts whose item is missing or has no latest value.
+- **Period average** leaves out hosts whose item is missing or has no data in the period.
+- A collected value of 0 is a real value and is included.
+- If no host has a value on an axis, the average has no value on that axis. Its vertex is drawn at the center and its tooltip shows **No value** instead of a number. If no axis has a value, the average overlay is not drawn.
+
+Trends are stored once per hour, so for periods of two hours or more, values from the most recent hour may not be included yet. A host whose only data in the period is that recent data counts as having no data for **Period average**. Because the data source switches at two hours, a period just under two hours and one just over can give different averages for the same data.
 
 #### Missing data
 
