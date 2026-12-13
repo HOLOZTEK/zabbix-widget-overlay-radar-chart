@@ -55,6 +55,9 @@ msgstr ""
 msgid "Time average"
 msgstr "Period average"
 
+msgid "No value"
+msgstr ""
+
 msgid "Stacked"
 msgstr ""
 

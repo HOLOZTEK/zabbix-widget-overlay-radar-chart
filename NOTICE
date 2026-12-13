@@ -1,17 +1,29 @@
-Apache ECharts
-Copyright 2017-2024 The Apache Software Foundation
+Overlay Radar Chart for Zabbix
+Copyright (c) 2026 ttake-55
+HOLOZTEK by ttake-55
 
-This product includes software developed at
-The Apache Software Foundation (http://www.apache.org/).
-
-================================================================================
-
-This product bundles ZRender, which is available under the Apache License 2.0.
-ZRender: https://github.com/ecomfe/zrender
-Copyright (c) 2013, Baidu Inc.
+This software is licensed under the MIT License. See LICENSE.
 
 ================================================================================
 
-The bundled file assets/js/echarts.min.js is a minified build of Apache ECharts
-and includes ZRender. Both are licensed under the Apache License, Version 2.0.
-See THIRD_PARTY_NOTICES.md for full license text.
+This product bundles Apache ECharts 6.1.0 (assets/js/echarts.min.js),
+which is licensed under the Apache License, Version 2.0.
+
+The upstream NOTICE of Apache ECharts follows:
+
+    Apache ECharts
+    Copyright 2017-2026 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+
+The full text of the Apache License, Version 2.0 and the upstream notices are
+included in this distribution:
+
+    licenses/echarts/LICENSE      Apache License 2.0 (full text) and the
+                                  list of Apache ECharts subcomponents
+    licenses/echarts/NOTICE       Upstream NOTICE of Apache ECharts
+    licenses/echarts/LICENSE-d3   BSD 3-Clause License of d3.js, parts of
+                                  which are embedded in Apache ECharts
+
+See THIRD_PARTY_NOTICES.md for details of the bundled components.
