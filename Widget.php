@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart;
+namespace Modules\HoloztekOverlayRadarChart;
 
 use Zabbix\Core\CWidget;
 
@@ -9,50 +9,50 @@ require_once __DIR__ . '/includes/helpers.php';
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {
-		return _orc('Overlay Radar Chart');
+		return _holoztek_orc('Overlay Radar Chart');
 	}
 
 	public function getTranslationStrings(): array {
 		return [
 			'class.widget.js' => [
 				'No data available.'
-					=> _orc('No data available.'),
+					=> _holoztek_orc('No data available.'),
 				'hosts'
-					=> _orc('hosts'),
+					=> _holoztek_orc('hosts'),
 				'%1$s of %2$s hosts shown'
-					=> _orc('%1$s of %2$s hosts shown'),
+					=> _holoztek_orc('%1$s of %2$s hosts shown'),
 				'Showing all hosts — click to hide all-missing hosts'
-					=> _orc('Showing all hosts — click to hide all-missing hosts'),
+					=> _holoztek_orc('Showing all hosts — click to hide all-missing hosts'),
 				'All-missing hosts are hidden — click to show'
-					=> _orc('All-missing hosts are hidden — click to show'),
+					=> _holoztek_orc('All-missing hosts are hidden — click to show'),
 				'Point'
-					=> _orc('Point'),
+					=> _holoztek_orc('Point'),
 				'Line'
-					=> _orc('Line'),
+					=> _holoztek_orc('Line'),
 				'Area'
-					=> _orc('Area'),
+					=> _holoztek_orc('Area'),
 				'Show fewer legend rows'
-					=> _orc('Show fewer legend rows'),
+					=> _holoztek_orc('Show fewer legend rows'),
 				'Show more legend rows'
-					=> _orc('Show more legend rows'),
+					=> _holoztek_orc('Show more legend rows'),
 				'Previous page'
-					=> _orc('Previous page'),
+					=> _holoztek_orc('Previous page'),
 				'Next page'
-					=> _orc('Next page'),
+					=> _holoztek_orc('Next page'),
 				'Reset legend filter'
-					=> _orc('Reset legend filter'),
+					=> _holoztek_orc('Reset legend filter'),
 				'Average: hidden'
-					=> _orc('Average: hidden'),
+					=> _holoztek_orc('Average: hidden'),
 				'Population average'
-					=> _orc('Population average'),
+					=> _holoztek_orc('Population average'),
 				'Time average'
-					=> _orc('Time average'),
+					=> _holoztek_orc('Time average'),
 				'No value'
-					=> _orc('No value'),
+					=> _holoztek_orc('No value'),
 				'Stacked'
-					=> _orc('Stacked'),
+					=> _holoztek_orc('Stacked'),
 				'Cross section'
-					=> _orc('Cross section'),
+					=> _holoztek_orc('Cross section'),
 			]
 		];
 	}

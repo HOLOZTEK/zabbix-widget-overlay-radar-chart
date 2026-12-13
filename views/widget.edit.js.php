@@ -1,11 +1,11 @@
 <?php declare(strict_types = 0);
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
-use Modules\OverlayRadarChart\Includes\WidgetForm;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldItems;
+use Modules\HoloztekOverlayRadarChart\Includes\WidgetForm;
 
 ?>
 
-window.widget_overlay_radarchart_form = new class {
+window.widget_holoztek_overlay_radar_chart_form = new class {
 
 	static ITEM_KEYS = ['itemid', 'name', 'label', 'min_val', 'max_val', 'direction'];
 
@@ -98,8 +98,8 @@ window.widget_overlay_radarchart_form = new class {
 	 */
 	#initTabs() {
 		const $tabs = jQuery(this.#tabs);
-		const restore = window.orc_form_restore_tab;
-		delete window.orc_form_restore_tab;
+		const restore = window.holoztek_orc_form_restore_tab;
+		delete window.holoztek_orc_form_restore_tab;
 
 		if (Number.isInteger(restore) && restore > 0) {
 			$tabs.tabs('option', 'active', restore);
@@ -275,7 +275,7 @@ window.widget_overlay_radarchart_form = new class {
 				this.#item_index = this.#getItemRows().length;
 
 				popup = PopUp(
-					'widget.overlay-radarchart.item.edit',
+					'widget.holoztek_overlay_radar_chart.item.edit',
 					{},
 					{dialogueid: 'orc-item-edit-overlay', dialogue_class: 'modal-popup-generic'}
 				).$dialogue[0];
@@ -291,7 +291,7 @@ window.widget_overlay_radarchart_form = new class {
 				const item = fields.items?.[this.#item_index] ?? {};
 
 				popup = PopUp(
-					'widget.overlay-radarchart.item.edit',
+					'widget.holoztek_overlay_radar_chart.item.edit',
 					{...item, edit: 1},
 					{dialogueid: 'orc-item-edit-overlay', dialogue_class: 'modal-popup-generic'}
 				).$dialogue[0];
@@ -396,7 +396,7 @@ window.widget_overlay_radarchart_form = new class {
 	// ダイアログに CWidgetForm.EVENT_RELOAD_REQUEST を送る。
 	#reloadForm() {
 		// 再読み込み後のフォームで、今開いているタブ（通常は「軸」）に戻す。
-		window.orc_form_restore_tab = this.#activeTab();
+		window.holoztek_orc_form_restore_tab = this.#activeTab();
 
 		if (typeof ZABBIX.Dashboard.reloadWidgetProperties === 'function') {
 			ZABBIX.Dashboard.reloadWidgetProperties();

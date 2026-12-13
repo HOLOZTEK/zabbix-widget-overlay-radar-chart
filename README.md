@@ -1,12 +1,14 @@
-# zabbix-widget-overlay-radarchart
+# zabbix-widget-overlay-radar-chart
 
 English | [日本語](README.ja.md)
 
+[Latest release](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/tag/v1.0.1) | [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) | [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) | [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip)
+
 ## Overview
 
-Overlay Radar Chart overlays the same metrics from multiple Zabbix hosts on one radar chart. Choose any combination of three to eight numeric items, such as CPU, memory, and disk utilization. Add a per-host view when you want to inspect the shape of each host separately.
+Overlay Radar Chart overlays the latest values from multiple Zabbix hosts on shared axes so you can see which hosts diverge from the group. Choose any combination of three to eight numeric items, such as CPU, memory, and disk utilization. Add a per-host view when you want to inspect the shape of each host separately.
 
-You can overlay an average for each axis across the target hosts. **Population average** uses the latest values, and **Period average** uses values from a selected period. The averages are calculated across the target hosts before legend filtering.
+Compare each host with a **Population average** of the latest values or a **Time average** over a selected period.
 
 The widget has two modes, called roles in the settings.
 
@@ -21,13 +23,13 @@ Zabbix dashboard screenshot using sample data. The Stacked widget is on the left
 
 ### Downloads
 
-[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases)
 
-| Package | Environment | 1.0.0 download |
+| Package | Environment | 1.0.1 download |
 | --- | --- | --- |
-| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
-| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
-| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) |
+| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radar-chart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) |
+| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radar-chart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip) |
 
 For a manual install, choose the named ZIP asset under **Assets**. GitHub lists its automatic **Source code (zip)** archive separately.
 
@@ -36,6 +38,8 @@ For a manual install, choose the named ZIP asset under **Assets**. GitHub lists 
 ## Why Overlay Radar Chart?
 
 When several servers run the same service, differences in CPU, memory, or disk usage can be hard to spot across separate graphs. Overlay their profiles on shared axes to see which host differs and on which metric. For example, if a web server has comparable CPU and memory usage but a much longer disk-usage axis, hover over that vertex to check its value and collection time. Open a Cross section view when overlapping profiles are difficult to separate.
+
+For independent charts per host with a choice of Latest, Max, Min, or Avg for each item, see [Radar Chart](https://github.com/HOLOZTEK/zabbix-widget-radar-chart).
 
 ## Features
 
@@ -62,7 +66,7 @@ The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data
 | Display › Grid lines | Set the grid line color and width (1–5, default 1). |
 | Display › Average | Set the average overlay's color, line width (1–10, default 2), line style (solid or dashed, default dashed), and point size (1–20, default 3). |
 | Display › No-data axis labels | Set the axis-label color for missing data. The default is light gray. |
-| Data › Time period | Set the period used for the **Period average** overlay. The dashboard time period is used by default. |
+| Data › Time period | Set the period used for the **Time average** overlay. The dashboard time period is used by default. |
 | Data › History data limit | Limit the number of History rows fetched per numeric value type for periods shorter than two hours (1,000–1,000,000, default 50,000). |
 | Data › Latest fetch warning threshold | Show a warning when the target host count before legend filtering × the axis count reaches this value (10–100,000, default 500). |
 | Data source widget / Grid | Choose the Stacked widget to mirror. Set Columns and Rows to 1–6 each (default 3 × 2). |
@@ -135,27 +139,29 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 
 #### Latest values and average overlays
 
-The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** updates the **Period average** overlay. The host profiles continue to use the latest values.
+The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** updates the **Time average** overlay.
 
-Select **Population average** or **Period average** from the menu above the Stacked chart. **Population average** uses each host's latest value on each axis. **Period average** first calculates an average for each host and axis over the selected period. Both give equal weight to the eligible hosts with a value on that axis. The **Minimum available axes** setting can exclude a host. **Hiding hosts in the legend does not change which hosts are included in either average.**
+Use the menu above the Stacked chart. **Population average** uses each host's latest value on each axis. **Time average** (labeled **Period average** in the English UI) first calculates an average over the selected period for each host and axis, then weights the hosts with a value equally. The **Minimum available axes** setting can exclude a host.
+
+Both averages include only hosts with data for the respective axis. Missing values are excluded, and measured zeros are included. If no host has data for an axis, no average is shown for that axis. Hiding hosts in the legend does not affect either average.
 
 <a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
 
 The dashed line shows the population average. The tooltip at the CPU vertex shows the host, its collected value, and the collection time.
 
-Both averages exclude missing values separately for each axis. **Population average** skips hosts with a missing item or no latest value on that axis. **Period average** skips hosts with a missing item or no data for that axis in the selected period. A measured `0` is included. For example, if five hosts have values of `60`, `70`, `80`, a measured `0`, and one missing value, the average is `(60 + 70 + 80 + 0) / 4 = 52.5`. The widget calculates the average before applying the axis range and direction.
+For example, if five hosts have values of `60`, `70`, `80`, a measured `0`, and one missing value, the average is `(60 + 70 + 80 + 0) / 4 = 52.5`. The widget calculates the average before applying the axis range and direction.
 
 When no host has a value on an axis, the average vertex is drawn at the center and its tooltip shows **No value**. If every axis lacks data, the average overlay is omitted.
 
 ##### How the selected period is calculated
 
-For periods shorter than two hours, **Period average** uses the arithmetic mean of History samples for each host and axis. If the History row limit is reached, the widget shows a warning and calculates the average from the rows it retrieved. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count.
+For periods shorter than two hours, **Time average** uses the arithmetic mean of History samples for each host and axis. If the History row limit is reached, the widget shows a warning and calculates the average from the rows it retrieved. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count within each host.
 
 The most recent hour may still be waiting to be written to Trends. If a host only has data from that hour on an axis, it can be excluded from the average for that axis. The switch from History to Trends at two hours can change the average for the same underlying data.
 
 #### Missing data
 
-A missing item or a matched item with no collected value leaves the axis without data for that host. Drawing its point at the center is a chart convention. Use the no-data label color on a Cross section card to distinguish a missing measurement from a valid measured zero. In the Stacked chart the label is marked when every visible host lacks data on that axis. A dimmed card indicates that the entire host is hidden by the Stacked legend.
+A missing item or a matched item with no collected value leaves the axis without data for that host. The chart places the missing point at the center. In the Stacked chart the label is marked when every visible host lacks data on that axis. When only some hosts lack data, check the axis-label color on their Cross section cards to distinguish missing measurements from measured zeros. A dimmed card indicates that the entire host is hidden by the Stacked legend.
 
 [![Cross section cards comparing missing Disk and Inode data on edge-01 with a measured zero for Swap on edge-02](docs/images/overlay-radar-missing-data-en.png)](docs/images/overlay-radar-missing-data-en.png)
 
@@ -173,7 +179,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 ### Known limitations
 
 - Numeric float and numeric unsigned items are supported.
-- Host charts use the latest values. Maximum and minimum aggregation are unavailable.
+- Each host's profile uses the latest values. Per-item Max, Min, and Avg are unavailable. The two averages are overlays for comparing hosts.
 
 ## Requirements
 
@@ -183,7 +189,14 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 ### Tested environments
 
-Version 1.0.0 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
+Version 1.0.1 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
+
+| OS | PHP used in testing | Preparation |
+| --- | --- | --- |
+| Rocky Linux 9.8 | 8.3.36 | Use the AppStream `php:8.3` module stream. |
+| Rocky Linux 10.2 | 8.3.36 and 8.4.27 | The OS-provided PHP 8.3 meets the requirement. |
+| Ubuntu 22.04 | 8.4.27 | The standard PHP 8.1 falls below the requirement. Prepare PHP 8.3 or later for the Zabbix frontend before installation. The test used the PHP packages from the Ondřej Surý PPA. |
+| Ubuntu 24.04 | 8.3.6 | The OS-provided PHP 8.3 meets the requirement. |
 
 ## Installation
 
@@ -194,27 +207,27 @@ Version 1.0.0 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered u
 5. Optionally [add a Cross section widget](#add-a-cross-section-widget-optional) to see a chart for each host.
 6. Optionally [connect Tree Navigator](#connect-tree-navigator-optional) to change the hosts or groups on the dashboard.
 
-The RPM and DEB packages install the module as `overlay-radarchart` under `/usr/share/zabbix/ui/modules` if it exists, or under `/usr/share/zabbix/modules` otherwise.
+The RPM and DEB packages install the module as `holoztek_overlay_radar_chart` under `/usr/share/zabbix/ui/modules` if it exists, or under `/usr/share/zabbix/modules` otherwise.
 
 ### RPM
 
 ```bash
-rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+dnf install ./zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
+apt install ./zabbix-widget-overlay-radar-chart_1.0.1_all.deb
 ```
 
 ### Manual installation
 
-Download the manual-installation ZIP from Releases. Extract it and copy the `overlay-radarchart` directory into the Zabbix modules directory.
+Download the manual-installation ZIP from Releases. Extract it and copy the `holoztek_overlay_radar_chart` directory into the Zabbix modules directory.
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-1.0.0.zip
-cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
+unzip zabbix-widget-overlay-radar-chart-1.0.1.zip
+cp -r holoztek_overlay_radar_chart /usr/share/zabbix/ui/modules/
 ```
 
 If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/share/zabbix/modules/`.
@@ -222,6 +235,14 @@ If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/
 ### Enable the module
 
 In the Zabbix frontend, open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**.
+
+### Upgrading from 1.0.0
+
+In 1.0.1, the module ID changed from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and the package name changed from `zabbix-widget-overlay-radarchart` to `zabbix-widget-overlay-radar-chart`.
+
+1. Install the new package with the [RPM](#rpm) or [DEB](#deb) command above. The old package is removed automatically. For a manual installation, copy the new directory. Confirm that any remaining `overlay-radarchart` directory belongs to your previous Overlay Radar Chart installation before removing it.
+2. Open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**. The scan removes the entry of the old module.
+3. Widgets added with 1.0.0 keep the old widget type and are no longer displayed. Add them to the dashboards again. To keep their settings instead, use the Zabbix API: get the dashboard with `dashboard.get` (`selectPages: "extend"`), change the `type` of each widget from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and save the pages with `dashboard.update`.
 
 ## Documentation
 

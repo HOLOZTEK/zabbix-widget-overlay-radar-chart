@@ -1,12 +1,14 @@
-# zabbix-widget-overlay-radarchart
+# zabbix-widget-overlay-radar-chart
 
 [English](README.md) | 日本語
 
+[最新リリース](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/tag/v1.0.1) | [RPM](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) | [DEB](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) | [ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip)
+
 ## 概要
 
-Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレーダーチャートに重ねて比較するウィジェットです。CPU・メモリ・ディスクの使用率など、任意の数値アイテムを3～8個組み合わせて軸に設定できます。必要に応じて、ホストごとのチャートを並べて確認できます。
+Overlay Radar Chartは、Zabbixの複数ホストの最新値を共通の軸に重ね、集団の傾向と異なるホストを探せるウィジェットです。CPU・メモリ・ディスクの使用率など、任意の数値アイテムを3～8個組み合わせて軸に設定できます。必要に応じて、ホストごとのチャートを並べて確認できます。
 
-表示対象のホストについて、各軸の最新値に基づく **集団平均** と、指定期間内の値に基づく **期間平均** を切り替えて重ね表示できます。平均の計算には、凡例で絞り込む前の対象ホストを使います。
+各軸の最新値に基づく **集団平均** と、指定期間内の値に基づく **期間平均** を切り替え、各ホストと比較できます。
 
 ウィジェットには、設定画面の **役割** から選ぶ2つのモードがあります。
 
@@ -21,13 +23,13 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ### ダウンロード
 
-[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases)
 
-| 形式 | 対象環境 | 1.0.0のダウンロード |
+| 形式 | 対象環境 | 1.0.1のダウンロード |
 | --- | --- | --- |
-| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
-| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
-| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) |
+| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radar-chart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) |
+| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radar-chart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip) |
 
 手動インストールでは、**Assets** にある上記のファイル名のZIPを選びます。GitHubが自動生成する **Source code (zip)** は別に掲載されます。
 
@@ -36,6 +38,8 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 ## Overlay Radar Chartを使う理由
 
 同じサービスを稼働させている複数のサーバーを個別のグラフで見ていると、CPU・メモリ・ディスクの使われ方の違いを見つけにくいことがあります。各ホストの形を共通の軸に重ねると、どのホストのどの指標に差があるかを見比べられます。たとえば、CPUとメモリの使用率は同程度でも、1台だけディスク使用率の軸が大きく伸びていれば、その頂点にカーソルを合わせて値と収集時刻を確認できます。形の重なりが多い場合は、断面でホストごとに確認します。
+
+ホストごとに独立したチャートを表示し、アイテムごとに最新値・最大値・最小値・平均値を選びたい場合は、[Radar Chart](https://github.com/HOLOZTEK/zabbix-widget-radar-chart)を利用できます。
 
 ## 機能
 
@@ -135,27 +139,29 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 #### 最新値と平均値の重ね表示
 
-ホストごとの形には、対応する各アイテムの最新収集値が使われます。頂点にカーソルを合わせると、値・単位・収集時刻を確認できます。**期間** を変えると **期間平均** の集計対象が変わります。ホストごとの形は引き続き最新値を表示します。
+ホストごとの形には、対応する各アイテムの最新収集値が使われます。頂点にカーソルを合わせると、値・単位・収集時刻を確認できます。**期間** を変えると **期間平均** の集計対象が変わります。
 
-積層ウィジェット上部のメニューで **集団平均** または **期間平均** を選びます。**集団平均** は、各ホストの軸ごとの最新値を使います。**期間平均** は、まずホストごと、軸ごとに指定期間内の平均を求めます。どちらも、各軸に値がある対象ホストを同じ重みで平均します。**最小有効軸数** に満たないホストは対象から外れます。**凡例で一部のホストを非表示にしても、平均の対象は変わりません。**
+積層ウィジェット上部のメニューで **集団平均** または **期間平均** を選びます。**集団平均** は、各ホストの軸ごとの最新値を使います。**期間平均** は、ホストごと、軸ごとに指定期間内の平均を求め、値のあるホストを等しく重み付けします。**最小有効軸数** に満たないホストは対象から外れます。
+
+集団平均と期間平均は、軸ごとに値があるホストだけを対象に計算します。欠測は除外し、実測値の 0 は含めます。対象ホストのすべてがその軸で欠測の場合、その軸の平均値は表示されません。凡例でホストを非表示にしても、平均の計算対象は変わりません。
 
 <a href="docs/images/overlay-radar-tooltip-average-ja.png"><img src="docs/images/overlay-radar-tooltip-average-ja.png" width="360" alt="集団平均の破線と、web-03のCPU使用率50.3%および収集時刻を表示するツールチップ"></a>
 
 破線は集団平均です。CPUの頂点にカーソルを合わせると、ホスト名、収集値、収集時刻を確認できます。
 
-どちらの平均も、欠測は軸ごとに除きます。**集団平均** ではアイテムまたは最新値がないホストを、**期間平均** ではアイテムまたは指定期間内のデータがないホストを、その軸の計算から外します。実測値 `0` は計算に含めます。たとえば5台の値が `60`、`70`、`80`、実測の `0`、欠測なら、平均は `(60 + 70 + 80 + 0) / 4 = 52.5` です。軸の範囲と方向は平均の計算後に適用します。
+たとえば5台の値が `60`、`70`、`80`、実測の `0`、欠測なら、平均は `(60 + 70 + 80 + 0) / 4 = 52.5` です。軸の範囲と方向は平均の計算後に適用します。
 
 どのホストにも値がない軸の平均値はありません。その軸の平均の頂点は中心に描画され、ツールチップには **値なし** と表示されます。すべての軸で値がない場合は、平均を重ね表示しません。
 
 ##### 指定期間の集計方法
 
-指定期間が2時間未満の場合は、ホストごと、軸ごとにヒストリーの値を単純平均します。取得件数が上限に達した場合は警告を表示し、取得できた行から平均を求めます。2時間以上の場合はトレンドを使い、1時間ごとの平均値を収集件数で重み付けします。
+指定期間が2時間未満の場合は、ホストごと、軸ごとにヒストリーの値を単純平均します。取得件数が上限に達した場合は警告を表示し、取得できた行から平均を求めます。2時間以上の場合はトレンドを使い、各ホスト内で1時間ごとの平均値を収集件数で重み付けします。
 
 直近1時間の値はまだトレンドに書き込まれていないことがあります。ホストの該当軸にその時間帯の値しかない場合は、その軸の平均から除かれることがあります。指定期間が2時間になると参照先がヒストリーからトレンドに切り替わるため、同じ収集値でも平均が変わることがあります。
 
 #### 欠測の見分け方
 
-対応するアイテムがない場合や値が未収集の場合、そのホストの該当軸は欠測となり、形を描くために点を中心に置きます。断面カードの軸ラベルの色で、欠測と有効な測定値である実測値0を区別できます。積層では表示中の全ホストに値がない軸のラベルが変わります。断面カード全体のグレーアウトは、積層の凡例でホストを非表示にしたことを示します。
+対応するアイテムがない場合や値が未収集の場合、そのホストの該当軸は欠測となり、点は中心に描画されます。積層では表示中の全ホストに値がない軸のラベルが変わります。一部のホストだけが欠測の場合は、該当する断面カードの軸ラベル色で欠測と実測値0を区別できます。断面カード全体のグレーアウトは、積層の凡例でホストを非表示にしたことを示します。
 
 [![edge-01のDiskとInodeが欠測、edge-02のSwapが実測値0の断面カード](docs/images/overlay-radar-missing-data-ja.png)](docs/images/overlay-radar-missing-data-ja.png)
 
@@ -173,7 +179,7 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 ### 制約事項
 
 - 数値（浮動小数）と数値（符号なし整数）のアイテムに対応します。
-- ホストごとのチャートには最新値を使います。最大値・最小値による集計表示には対応していません。
+- ホストごとの形は最新値で描画します。アイテム単位の最大値・最小値・平均値は選択できません。集団平均と期間平均は、ホストを比較するための重ね表示です。
 
 ## 動作要件
 
@@ -183,7 +189,14 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ### 試験済み環境
 
-1.0.0はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
+1.0.1はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
+
+| OS | 試験時のPHP | 導入前の準備 |
+| --- | --- | --- |
+| Rocky Linux 9.8 | 8.3.36 | AppStreamの `php:8.3` モジュールストリームを使います。 |
+| Rocky Linux 10.2 | 8.3.36、8.4.27 | OS標準のPHP 8.3が要件を満たします。 |
+| Ubuntu 22.04 | 8.4.27 | 標準のPHP 8.1は要件を満たしません。導入前にZabbixフロントエンドでPHP 8.3以上を使えるようにします。試験ではOndřej SurýのPPAのPHPパッケージを使いました。 |
+| Ubuntu 24.04 | 8.3.6 | OS標準のPHP 8.3が要件を満たします。 |
 
 ## インストール
 
@@ -194,34 +207,42 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 5. ホストごとのチャートを確認する場合は、[断面ウィジェットを追加します](#断面ウィジェットを追加する任意)。
 6. ダッシュボード上でホストグループやホストを切り替える場合は、[Tree Navigatorと連携します](#tree-navigatorと連携する任意)。
 
-RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、なければ `/usr/share/zabbix/modules` の配下に、モジュールを `overlay-radarchart` として配置します。
+RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、なければ `/usr/share/zabbix/modules` の配下に、モジュールを `holoztek_overlay_radar_chart` として配置します。
 
 ### RPM
 
 ```bash
-rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+dnf install ./zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
+apt install ./zabbix-widget-overlay-radar-chart_1.0.1_all.deb
 ```
 
 ### 手動インストール
 
-Releasesから手動インストール用ZIPを取得します。展開した `overlay-radarchart` ディレクトリをZabbixのモジュールディレクトリへコピーします。
+Releasesから手動インストール用ZIPを取得します。展開した `holoztek_overlay_radar_chart` ディレクトリをZabbixのモジュールディレクトリへコピーします。
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-1.0.0.zip
-cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
+unzip zabbix-widget-overlay-radar-chart-1.0.1.zip
+cp -r holoztek_overlay_radar_chart /usr/share/zabbix/ui/modules/
 ```
 
 `/usr/share/zabbix/ui/modules` がない場合は、コピー先に `/usr/share/zabbix/modules/` を指定します。
 
 ### モジュールを有効にする
 
-Zabbixフロントエンドの **管理 → 一般設定 → モジュール** で **ディレクトリのスキャン** を実行し、**Overlay Radar Chart** を有効にします。
+Zabbixフロントエンドの **管理 → 一般設定 → モジュール** で **ディレクトリスキャン** を実行し、**Overlay Radar Chart** を有効にします。
+
+### 1.0.0からの更新
+
+1.0.1で、モジュールIDを `overlay-radarchart` から `holoztek_overlay_radar_chart` に、パッケージ名を `zabbix-widget-overlay-radarchart` から `zabbix-widget-overlay-radar-chart` に変更しました。
+
+1. 上記の[RPM](#rpm)または[DEB](#deb)のコマンドで新しいパッケージを導入します。旧パッケージは自動で削除されます。手動インストールの場合は、新しいディレクトリをコピーします。旧 `overlay-radarchart` ディレクトリが残っている場合は、以前に導入したOverlay Radar Chartのものか確認してから削除します。
+2. **管理 → 一般設定 → モジュール** で **ディレクトリスキャン** を実行し、**Overlay Radar Chart** を有効にします。旧モジュールの登録はスキャンで削除されます。
+3. 1.0.0で配置したウィジェットは旧IDのまま残り、表示されなくなります。ダッシュボードに配置し直してください。設定を引き継ぐ場合は、Zabbix APIの `dashboard.get`（`selectPages: "extend"`）でダッシュボードを取得し、各ウィジェットの `type` を `overlay-radarchart` から `holoztek_overlay_radar_chart` に書き換えて `dashboard.update` で保存します。
 
 ## ドキュメント
 
