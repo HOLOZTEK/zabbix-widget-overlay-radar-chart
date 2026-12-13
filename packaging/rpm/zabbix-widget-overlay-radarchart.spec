@@ -1,6 +1,6 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
 Name:           zabbix-widget-overlay-radarchart
-Version:        1.0.0
+Version:        1.0.1
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
 License:        MIT AND Apache-2.0 AND BSD-3-Clause AND 0BSD
@@ -100,6 +100,10 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Mon Dec 14 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.1-0
+- manifest.json に author（HOLOZTEK）と description を追加し、Zabbix のモジュール一覧に
+  製作者と説明を表示する（issue #23）。
+
 * Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.0-0
 - 初回公開版（issue #18）。
 - 平均値の計算を変更：集団平均・期間平均とも、軸ごとに欠測（アイテムなし・値なし・

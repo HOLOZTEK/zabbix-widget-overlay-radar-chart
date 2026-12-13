@@ -1,3 +1,10 @@
+zabbix-widget-overlay-radarchart (1.0.1) unstable; urgency=medium
+
+  * manifest.json に author（HOLOZTEK）と description を追加し、Zabbix のモジュール
+    一覧に製作者と説明を表示する（issue #23）。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0900
+
 zabbix-widget-overlay-radarchart (1.0.0) unstable; urgency=medium
 
   * 初回公開版（issue #18）。

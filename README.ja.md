@@ -23,11 +23,11 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
 
-| 形式 | 対象環境 | 1.0.0のダウンロード |
+| 形式 | 対象環境 | 1.0.1のダウンロード |
 | --- | --- | --- |
-| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
-| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
-| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radarchart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.1/zabbix-widget-overlay-radarchart-1.0.1.noarch.rpm) |
+| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radarchart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.1/zabbix-widget-overlay-radarchart_1.0.1_all.deb) |
+| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.1/zabbix-widget-overlay-radarchart-1.0.1.zip) |
 
 手動インストールでは、**Assets** にある上記のファイル名のZIPを選びます。GitHubが自動生成する **Source code (zip)** は別に掲載されます。
 
@@ -183,7 +183,7 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ### 試験済み環境
 
-1.0.0はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
+1.0.1はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
 
 ## インストール
 
@@ -199,13 +199,13 @@ RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、な�
 ### RPM
 
 ```bash
-rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.1.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
+dpkg -i ./zabbix-widget-overlay-radarchart_1.0.1_all.deb
 ```
 
 ### 手動インストール
@@ -213,7 +213,7 @@ dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
 Releasesから手動インストール用ZIPを取得します。展開した `overlay-radarchart` ディレクトリをZabbixのモジュールディレクトリへコピーします。
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-1.0.0.zip
+unzip zabbix-widget-overlay-radarchart-1.0.1.zip
 cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
 ```
 

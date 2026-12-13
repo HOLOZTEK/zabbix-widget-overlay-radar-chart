@@ -23,11 +23,11 @@ Zabbix dashboard screenshot using sample data. The Stacked widget is on the left
 
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
 
-| Package | Environment | 1.0.0 download |
+| Package | Environment | 1.0.1 download |
 | --- | --- | --- |
-| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
-| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
-| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radarchart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.1/zabbix-widget-overlay-radarchart-1.0.1.noarch.rpm) |
+| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radarchart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.1/zabbix-widget-overlay-radarchart_1.0.1_all.deb) |
+| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radarchart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.1/zabbix-widget-overlay-radarchart-1.0.1.zip) |
 
 For a manual install, choose the named ZIP asset under **Assets**. GitHub lists its automatic **Source code (zip)** archive separately.
 
@@ -183,7 +183,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 ### Tested environments
 
-Version 1.0.0 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
+Version 1.0.1 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
 
 ## Installation
 
@@ -199,13 +199,13 @@ The RPM and DEB packages install the module as `overlay-radarchart` under `/usr/
 ### RPM
 
 ```bash
-rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.1.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
+dpkg -i ./zabbix-widget-overlay-radarchart_1.0.1_all.deb
 ```
 
 ### Manual installation
@@ -213,7 +213,7 @@ dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
 Download the manual-installation ZIP from Releases. Extract it and copy the `overlay-radarchart` directory into the Zabbix modules directory.
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-1.0.0.zip
+unzip zabbix-widget-overlay-radarchart-1.0.1.zip
 cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
 ```
 
