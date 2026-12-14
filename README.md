@@ -8,7 +8,7 @@ English | [日本語](README.ja.md)
 
 Overlay Radar Chart is a Zabbix widget that overlays the latest values from multiple hosts on one radar chart so you can see which metrics differ and on which hosts. Choose three to eight numeric items, such as CPU, memory, and disk utilization, to use as shared axes.
 
-Compare each host with a **Population average** of the latest values or a **Time average** over a selected period.
+Compare each host with a **Population average** of the latest values or a **Period average** over a selected period.
 
 The widget has two modes, called roles in the settings.
 
@@ -68,7 +68,7 @@ The Stacked widget has four tabs (**Targets**, **Axes**, **Display**, and **Data
 | Display › Grid lines | Set the grid line color and width (1–5, default 1). |
 | Display › Average | Set the average overlay's color, line width (1–10, default 2), line style (solid or dashed, default dashed), and point size (1–20, default 3). |
 | Display › No-data axis labels | Set the axis-label color for missing data. The default is light gray. |
-| Data › Time period | Set the period used for the **Time average** overlay. The dashboard time period is used by default. |
+| Data › Time period | Set the period used for the **Period average** overlay. The dashboard time period is used by default. |
 | Data › History data limit | Limit the number of History rows fetched per numeric value type for periods shorter than two hours (1,000–1,000,000, default 50,000). |
 | Data › Latest fetch warning threshold | Show a warning when the target host count before legend filtering × the axis count reaches this value (10–100,000, default 500). |
 | Data source widget / Grid | Choose the Stacked widget to mirror. Set Columns and Rows to 1–6 each (default 3 × 2). |
@@ -151,11 +151,11 @@ If the average line is hard to see against a dark background, change its color i
 
 #### Latest values and average overlays
 
-The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** updates the **Time average** overlay.
+The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** updates the **Period average** overlay.
 
-Population average uses the latest value from each host on each axis. Time average first calculates each host’s average over the selected period, then gives each host equal weight. Both calculations exclude missing values and include measured zeros. If no host has data for an axis, no average is shown for that axis. Hiding hosts in the legend does not change the averages.
+Population average uses the latest value from each host on each axis. Period average first calculates each host’s average over the selected period, then gives each host equal weight. Both calculations exclude missing values and include measured zeros. If no host has data for an axis, no average is shown for that axis. Hiding hosts in the legend does not change the averages.
 
-Choose the overlay from the menu above the Stacked chart. The English UI labels **Time average** as **Period average**. The **Minimum available axes** setting can exclude a host.
+Choose the overlay from the menu above the Stacked chart. The **Minimum available axes** setting can exclude a host.
 
 <a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
 
@@ -167,7 +167,7 @@ When no host has a value on an axis, the average vertex is drawn at the center a
 
 ##### How the selected period is calculated
 
-For periods shorter than two hours, **Time average** uses the arithmetic mean of History samples for each host and axis. If the History row limit is reached, the widget shows a warning and calculates the average from the rows it retrieved. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count within each host.
+For periods shorter than two hours, **Period average** uses the arithmetic mean of History samples for each host and axis. If the History row limit is reached, the widget shows a warning and calculates the average from the rows it retrieved. At two hours or longer, it uses hourly Trends and weights each hourly average by its sample count within each host.
 
 The most recent hour may still be waiting to be written to Trends. If a host only has data from that hour on an axis, it can be excluded from the average for that axis. The switch from History to Trends at two hours can change the average for the same underlying data.
 
