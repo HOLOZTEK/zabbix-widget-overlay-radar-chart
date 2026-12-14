@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart;
+namespace Modules\HoloztekOverlayRadarChart;
 
 use Zabbix\Core\CModule;
 

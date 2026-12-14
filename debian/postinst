@@ -12,12 +12,31 @@ case "$1" in
             exit 0
         fi
 
-        SRCSTAGE=/usr/share/zabbix-widget-overlay-radarchart
-        MODDIR=${ZBXMODDIR}/overlay-radarchart
+        SRCSTAGE=/usr/share/zabbix-widget-overlay-radar-chart
+        MODDIR=${ZBXMODDIR}/holoztek_overlay_radar_chart
+        OLDMODDIR=${ZBXMODDIR}/overlay-radarchart
 
+        # 自パッケージ専有のディレクトリなので無条件で置き換える
         rm -rf "${MODDIR}"
         mkdir -p "${MODDIR}"
         cp -rp "${SRCSTAGE}/." "${MODDIR}/"
+
+        # 旧ディレクトリ（1.0.0 以前の modules/overlay-radarchart）の扱い。
+        # 旧パッケージ zabbix-widget-overlay-radarchart からの更新では、Conflicts/Replaces
+        # により旧パッケージが先に削除され、その prerm が旧ディレクトリを削除する。
+        # ここでは手動インストール等で残っている場合だけを扱う。自動削除は
+        # 「author が HOLOZTEK」または「id が新形式 holoztek_overlay_radar_chart」の
+        # 場合に限り、それ以外は警告のみとする（author 欄のない 1.0.0 と
+        # 他ベンダー製を区別できないため）。
+        if [ -f "${OLDMODDIR}/manifest.json" ]; then
+            ID_VAL=$(grep -Eo '"id"[[:space:]]*:[[:space:]]*"[^"]*"' "${OLDMODDIR}/manifest.json" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/')
+            AUTHOR_VAL=$(grep -Eo '"author"[[:space:]]*:[[:space:]]*"[^"]*"' "${OLDMODDIR}/manifest.json" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/')
+            if [ "${AUTHOR_VAL}" = "HOLOZTEK" ] || [ "${ID_VAL}" = "holoztek_overlay_radar_chart" ]; then
+                rm -rf "${OLDMODDIR}"
+            else
+                echo "Warning: ${OLDMODDIR} exists (id=${ID_VAL:-unknown}, author=${AUTHOR_VAL:-unset}) but could not be confirmed as a HOLOZTEK Overlay Radar Chart install. Leaving it in place; please verify manually (namespace=OverlayRadarChart and js_class=CWidgetOverlayRadarChart indicate the old HOLOZTEK 1.0.0 install) and remove it yourself if appropriate." >&2
+            fi
+        fi
         ;;
 esac
 

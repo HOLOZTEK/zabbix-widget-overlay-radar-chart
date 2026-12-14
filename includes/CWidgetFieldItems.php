@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Includes;
+namespace Modules\HoloztekOverlayRadarChart\Includes;
 
 use Zabbix\Widgets\CWidgetField;
 
@@ -19,7 +19,7 @@ class CWidgetFieldItems extends CWidgetField {
 	public const DEFAULT_VALUE = [];
 
 	public function __construct() {
-		parent::__construct('items', _orc('Axis'));
+		parent::__construct('items', _holoztek_orc('Axis'));
 		$this->setDefault(self::DEFAULT_VALUE);
 	}
 
@@ -115,19 +115,19 @@ class CWidgetFieldItems extends CWidgetField {
 	 */
 	public static function getRangeError(string $min_val, string $max_val): ?string {
 		if ($max_val === '' || !is_numeric($max_val) || !is_finite((float) $max_val)) {
-			return _orc('Max value must be a number.');
+			return _holoztek_orc('Max value must be a number.');
 		}
 
 		if (!is_numeric($min_val) || !is_finite((float) $min_val)) {
-			return _orc('Min value must be a number.');
+			return _holoztek_orc('Min value must be a number.');
 		}
 
 		if ((float) $min_val >= (float) $max_val) {
-			return _orc('Minimum value must be less than maximum value.');
+			return _holoztek_orc('Minimum value must be less than maximum value.');
 		}
 
 		if (!is_finite((float) $max_val - (float) $min_val)) {
-			return _orc('The range between minimum and maximum values is too large.');
+			return _holoztek_orc('The range between minimum and maximum values is too large.');
 		}
 
 		return null;

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: zabbix-widget-overlay-radarchart 0.1.0\n"
+"Project-Id-Version: zabbix-widget-overlay-radar-chart 1.0.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 

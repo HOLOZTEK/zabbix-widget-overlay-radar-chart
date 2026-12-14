@@ -1,12 +1,12 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Actions;
+namespace Modules\HoloztekOverlayRadarChart\Actions;
 
 use API,
 	CController,
 	CControllerResponseData;
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldItems;
 
 class ItemEdit extends CController {
 
@@ -58,8 +58,8 @@ class ItemEdit extends CController {
 				$this->setResponse(
 					(new CControllerResponseData(['main_block' => json_encode([
 						'error' => [
-							'title'    => _orc('Cannot save item'),
-							'messages' => [_orc('Item is required.')]
+							'title'    => _holoztek_orc('Cannot save item'),
+							'messages' => [_holoztek_orc('Item is required.')]
 						]
 					], JSON_THROW_ON_ERROR)]))->disableView()
 				);
@@ -72,7 +72,7 @@ class ItemEdit extends CController {
 				$this->setResponse(
 					(new CControllerResponseData(['main_block' => json_encode([
 						'error' => [
-							'title'    => _orc('Cannot save item'),
+							'title'    => _holoztek_orc('Cannot save item'),
 							'messages' => [$num_error]
 						]
 					], JSON_THROW_ON_ERROR)]))->disableView()
@@ -95,8 +95,8 @@ class ItemEdit extends CController {
 				$this->setResponse(
 					(new CControllerResponseData(['main_block' => json_encode([
 						'error' => [
-							'title'    => _orc('Cannot save item'),
-							'messages' => [_orc('Only numeric (float or unsigned integer) items are supported.')]
+							'title'    => _holoztek_orc('Cannot save item'),
+							'messages' => [_holoztek_orc('Only numeric (float or unsigned integer) items are supported.')]
 						]
 					], JSON_THROW_ON_ERROR)]))->disableView()
 				);
