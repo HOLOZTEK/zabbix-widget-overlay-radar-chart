@@ -1,13 +1,13 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Actions;
+namespace Modules\HoloztekOverlayRadarChart\Actions;
 
 use API;
 use CControllerDashboardWidgetView;
 use CControllerResponseData;
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
-use Modules\OverlayRadarChart\Includes\WidgetForm;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldItems;
+use Modules\HoloztekOverlayRadarChart\Includes\WidgetForm;
 
 class WidgetView extends CControllerDashboardWidgetView {
 
@@ -43,7 +43,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (empty($source)) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('Select a source (Stacked) widget.'),
+				'error' => _holoztek_orc('Select a source (Stacked) widget.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -52,7 +52,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (!is_array($source) || !array_key_exists('hosts', $source)) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('Waiting for data from the source widget.'),
+				'error' => _holoztek_orc('Waiting for data from the source widget.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -114,7 +114,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (count($items_cfg) < CWidgetFieldItems::MIN_ITEMS) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('At least 3 items must be configured.'),
+				'error' => _holoztek_orc('At least 3 items must be configured.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -127,7 +127,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (!$groupids && !$hostids && !$host_patterns) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('Specify at least one host or host group.'),
+				'error' => _holoztek_orc('Specify at least one host or host group.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -174,7 +174,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (!$hosts_map) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('No hosts found.'),
+				'error' => _holoztek_orc('No hosts found.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -283,7 +283,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$chart_hosts = $this->filterByAvailableMetrics($chart_hosts, count($items_cfg), $min_available_metrics);
 
 		if (!$chart_hosts) {
-			$this->respondError($widget_name, _orc('No hosts have enough available metrics to display.'));
+			$this->respondError($widget_name, _holoztek_orc('No hosts have enough available metrics to display.'));
 			return;
 		}
 
@@ -365,12 +365,12 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$mn = $fields['mn_source'] ?? null;
 
 		if (empty($mn)) {
-			$this->respondError($widget_name, _orc('Select a Metric Navigator widget.'));
+			$this->respondError($widget_name, _holoztek_orc('Select a Metric Navigator widget.'));
 			return;
 		}
 
 		if (!is_array($mn) || !array_key_exists('metrics', $mn)) {
-			$this->respondError($widget_name, _orc('Waiting for a selection from Metric Navigator.'));
+			$this->respondError($widget_name, _holoztek_orc('Waiting for a selection from Metric Navigator.'));
 			return;
 		}
 
@@ -378,17 +378,17 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$metrics = array_values(array_filter((array) ($mn['metrics'] ?? []), 'is_array'));
 
 		if ($state === 'error') {
-			$this->respondError($widget_name, _orc('Metric Navigator reported an error state.'));
+			$this->respondError($widget_name, _holoztek_orc('Metric Navigator reported an error state.'));
 			return;
 		}
 
 		if ($state !== 'ready' || !$metrics) {
-			$this->respondError($widget_name, _orc('No metrics selected in Metric Navigator.'));
+			$this->respondError($widget_name, _holoztek_orc('No metrics selected in Metric Navigator.'));
 			return;
 		}
 
 		if (count($metrics) < CWidgetFieldItems::MIN_ITEMS) {
-			$this->respondError($widget_name, _orc('Radar chart requires at least 3 metrics.'));
+			$this->respondError($widget_name, _holoztek_orc('Radar chart requires at least 3 metrics.'));
 			return;
 		}
 
@@ -474,7 +474,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		}
 
 		if (!$cell) {
-			$this->respondError($widget_name, _orc('No metrics selected in Metric Navigator.'));
+			$this->respondError($widget_name, _holoztek_orc('No metrics selected in Metric Navigator.'));
 			return;
 		}
 
@@ -546,7 +546,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$chart_hosts = $this->filterByAvailableMetrics($chart_hosts, count($indicators), $min_available_metrics);
 
 		if (!$chart_hosts) {
-			$this->respondError($widget_name, _orc('No hosts have enough available metrics to display.'));
+			$this->respondError($widget_name, _holoztek_orc('No hosts have enough available metrics to display.'));
 			return;
 		}
 
@@ -672,12 +672,12 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$warnings = [];
 
 		if ($limit_hit) {
-			$warnings[] = _orc('History data limit reached. Aggregated values may be incomplete.');
+			$warnings[] = _holoztek_orc('History data limit reached. Aggregated values may be incomplete.');
 		}
 
 		$latest_warn_threshold = max(10, (int) ($fields['latest_warn_threshold'] ?? 500));
 		if ($host_count * $axis_count >= $latest_warn_threshold) {
-			$warnings[] = _orc('Large number of target hosts. Dashboard rendering may be slow; narrow the host selection.');
+			$warnings[] = _holoztek_orc('Large number of target hosts. Dashboard rendering may be slow; narrow the host selection.');
 		}
 
 		return $warnings;

@@ -1,13 +1,16 @@
-Source: zabbix-widget-overlay-radarchart
+Source: zabbix-widget-overlay-radar-chart
 Section: web
 Priority: optional
 Maintainer: HOLOZTEK <ttake-55@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.6.2
 
-Package: zabbix-widget-overlay-radarchart
+Package: zabbix-widget-overlay-radar-chart
 Architecture: all
 Depends: ${misc:Depends}, php (>= 2:8.3~)
+Conflicts: zabbix-widget-overlay-radarchart (<< 1.0.1~)
+Replaces: zabbix-widget-overlay-radarchart (<< 1.0.1~)
+Provides: zabbix-widget-overlay-radarchart (= ${binary:Version})
 Description: Overlay Radar Chart widget for Zabbix dashboard
  Zabbix dashboard widget that overlays the same numeric items from many
  hosts as semi-transparent polygons on one radar chart, to help identify

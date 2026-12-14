@@ -3,8 +3,8 @@ set -e
 
 case "$1" in
     remove)
-        rm -rf /usr/share/zabbix/ui/modules/overlay-radarchart 2>/dev/null || true
-        rm -rf /usr/share/zabbix/modules/overlay-radarchart 2>/dev/null || true
+        rm -rf /usr/share/zabbix/ui/modules/holoztek_overlay_radar_chart 2>/dev/null || true
+        rm -rf /usr/share/zabbix/modules/holoztek_overlay_radar_chart 2>/dev/null || true
         ;;
 esac
 

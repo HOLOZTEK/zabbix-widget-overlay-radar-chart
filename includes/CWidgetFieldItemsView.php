@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Includes;
+namespace Modules\HoloztekOverlayRadarChart\Includes;
 
 use API,
 	CButton,
@@ -68,8 +68,8 @@ class CWidgetFieldItemsView extends CWidgetFieldView {
 		}
 
 		$dir_labels = [
-			CWidgetFieldItems::DIR_NORMAL   => _orc('Normal'),
-			CWidgetFieldItems::DIR_REVERSED => _orc('Reversed'),
+			CWidgetFieldItems::DIR_NORMAL   => _holoztek_orc('Normal'),
+			CWidgetFieldItems::DIR_REVERSED => _holoztek_orc('Reversed'),
 		];
 
 		$resolved = self::resolveItemNames($items);
@@ -79,11 +79,11 @@ class CWidgetFieldItemsView extends CWidgetFieldView {
 			->addClass('orc-axes-table')
 			->setHeader([
 				(new CColHeader())->addClass('orc-axes-col-drag'),
-				(new CColHeader(_orc('Label')))->addClass('orc-axes-col-label'),
-				(new CColHeader(_orc('Item')))->addClass('orc-axes-col-item'),
-				(new CColHeader(_orc('Range')))->addClass('orc-axes-col-range'),
-				(new CColHeader(_orc('Direction')))->addClass('orc-axes-col-direction'),
-				(new CColHeader(_orc('Actions')))->addClass('orc-axes-col-actions'),
+				(new CColHeader(_holoztek_orc('Label')))->addClass('orc-axes-col-label'),
+				(new CColHeader(_holoztek_orc('Item')))->addClass('orc-axes-col-item'),
+				(new CColHeader(_holoztek_orc('Range')))->addClass('orc-axes-col-range'),
+				(new CColHeader(_holoztek_orc('Direction')))->addClass('orc-axes-col-direction'),
+				(new CColHeader(_holoztek_orc('Actions')))->addClass('orc-axes-col-actions'),
 			]);
 
 		$can_remove = count($items) > CWidgetFieldItems::MIN_ITEMS;
@@ -114,7 +114,7 @@ class CWidgetFieldItemsView extends CWidgetFieldView {
 							->addClass('orc-axes-label')
 					))->addClass('orc-axes-col-label'),
 					(new CCol(
-						(new CDiv($item_name !== '' ? $item_name : _orc('(not selected)')))
+						(new CDiv($item_name !== '' ? $item_name : _holoztek_orc('(not selected)')))
 							->setTitle($item_name)
 							->addClass(ZBX_STYLE_OVERFLOW_ELLIPSIS)
 							->addClass('orc-axes-item')
@@ -124,18 +124,18 @@ class CWidgetFieldItemsView extends CWidgetFieldView {
 						->addClass('orc-axes-col-range'),
 					(new CCol($dir_labels[$item['direction']] ?? ''))->addClass('orc-axes-col-direction'),
 					(new CCol([
-						(new CButtonIcon(ZBX_ICON_PENCIL, _orc('Edit')))
+						(new CButtonIcon(ZBX_ICON_PENCIL, _holoztek_orc('Edit')))
 							->setAttribute('name', 'edit')
-							->setAttribute('aria-label', _orc('Edit'))
+							->setAttribute('aria-label', _holoztek_orc('Edit'))
 							->removeId(),
-						(new CButtonIcon(ZBX_ICON_COPY, _orc('Duplicate')))
+						(new CButtonIcon(ZBX_ICON_COPY, _holoztek_orc('Duplicate')))
 							->setAttribute('name', 'duplicate')
-							->setAttribute('aria-label', _orc('Duplicate'))
+							->setAttribute('aria-label', _holoztek_orc('Duplicate'))
 							->setEnabled($can_add && !$this->isDisabled())
 							->removeId(),
-						(new CButtonIcon(ZBX_ICON_REMOVE_SMALLER, _orc('Remove')))
+						(new CButtonIcon(ZBX_ICON_REMOVE_SMALLER, _holoztek_orc('Remove')))
 							->setAttribute('name', 'remove')
-							->setAttribute('aria-label', _orc('Remove'))
+							->setAttribute('aria-label', _holoztek_orc('Remove'))
 							->setEnabled($can_remove)
 							->removeId(),
 						$hidden,
@@ -146,7 +146,7 @@ class CWidgetFieldItemsView extends CWidgetFieldView {
 
 		$view->addRow(
 			(new CCol(
-				(new CButton('add', _orc('Add')))
+				(new CButton('add', _holoztek_orc('Add')))
 					->addClass(ZBX_STYLE_BTN_LINK)
 					->setEnabled($can_add && !$this->isDisabled())
 			))->setColSpan($view->getNumCols())

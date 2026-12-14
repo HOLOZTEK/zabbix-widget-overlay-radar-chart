@@ -1,4 +1,4 @@
-# zabbix-widget-overlay-radarchart
+# zabbix-widget-overlay-radar-chart
 
 [English](README.md) | 日本語
 
@@ -21,13 +21,13 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ### ダウンロード
 
-[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases)
 
-| 形式 | 対象環境 | 1.0.0のダウンロード |
+| 形式 | 対象環境 | 1.0.1のダウンロード |
 | --- | --- | --- |
-| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
-| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
-| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+| RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) |
+| DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radar-chart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) |
+| 手動インストール用ZIP | Zabbixのモジュールディレクトリへ手動で配置 | [zabbix-widget-overlay-radar-chart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip) |
 
 手動インストールでは、**Assets** にある上記のファイル名のZIPを選びます。GitHubが自動生成する **Source code (zip)** は別に掲載されます。
 
@@ -183,7 +183,7 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 
 ### 試験済み環境
 
-1.0.0はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
+1.0.1はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
 
 ## インストール
 
@@ -194,34 +194,42 @@ Overlay Radar Chartは、Zabbixの複数ホストで同じ指標を1枚のレー
 5. ホストごとのチャートを確認する場合は、[断面ウィジェットを追加します](#断面ウィジェットを追加する任意)。
 6. ダッシュボード上でホストグループやホストを切り替える場合は、[Tree Navigatorと連携します](#tree-navigatorと連携する任意)。
 
-RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、なければ `/usr/share/zabbix/modules` の配下に、モジュールを `overlay-radarchart` として配置します。
+RPMとDEBは、`/usr/share/zabbix/ui/modules` があればその配下に、なければ `/usr/share/zabbix/modules` の配下に、モジュールを `holoztek_overlay_radar_chart` として配置します。
 
 ### RPM
 
 ```bash
-rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+rpm -Uvh ./zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
+dpkg -i ./zabbix-widget-overlay-radar-chart_1.0.1_all.deb
 ```
 
 ### 手動インストール
 
-Releasesから手動インストール用ZIPを取得します。展開した `overlay-radarchart` ディレクトリをZabbixのモジュールディレクトリへコピーします。
+Releasesから手動インストール用ZIPを取得します。展開した `holoztek_overlay_radar_chart` ディレクトリをZabbixのモジュールディレクトリへコピーします。
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-1.0.0.zip
-cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
+unzip zabbix-widget-overlay-radar-chart-1.0.1.zip
+cp -r holoztek_overlay_radar_chart /usr/share/zabbix/ui/modules/
 ```
 
 `/usr/share/zabbix/ui/modules` がない場合は、コピー先に `/usr/share/zabbix/modules/` を指定します。
 
 ### モジュールを有効にする
 
-Zabbixフロントエンドの **管理 → 一般設定 → モジュール** で **ディレクトリのスキャン** を実行し、**Overlay Radar Chart** を有効にします。
+Zabbixフロントエンドの **管理 → 一般設定 → モジュール** で **ディレクトリスキャン** を実行し、**Overlay Radar Chart** を有効にします。
+
+### 1.0.0からの更新
+
+1.0.1で、モジュールIDを `overlay-radarchart` から `holoztek_overlay_radar_chart` に、パッケージ名を `zabbix-widget-overlay-radarchart` から `zabbix-widget-overlay-radar-chart` に変更しました。
+
+1. 上記の[RPM](#rpm)または[DEB](#deb)のコマンドで新しいパッケージを導入します。旧パッケージは自動で削除され、モジュールは `holoztek_overlay_radar_chart` ディレクトリに配置されます。手動インストールの場合は、新しいディレクトリをコピーし、旧 `overlay-radarchart` ディレクトリを削除します。
+2. **管理 → 一般設定 → モジュール** で **ディレクトリスキャン** を実行し、**Overlay Radar Chart** を有効にします。旧モジュールの登録はスキャンで削除されます。
+3. 1.0.0で配置したウィジェットは旧IDのまま残り、表示されなくなります。ダッシュボードに配置し直してください。設定を引き継ぐ場合は、Zabbix APIの `dashboard.get`（`selectPages: "extend"`）でダッシュボードを取得し、各ウィジェットの `type` を `overlay-radarchart` から `holoztek_overlay_radar_chart` に書き換えて `dashboard.update` で保存します。
 
 ## ドキュメント
 

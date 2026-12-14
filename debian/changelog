@@ -1,3 +1,20 @@
+zabbix-widget-overlay-radar-chart (1.0.1) unstable; urgency=medium
+
+  * manifest.json に author（HOLOZTEK）と description を追加し、Zabbix のモジュール
+    一覧に製作者と説明を表示する（issue #23）。
+  * モジュール ID を overlay-radarchart から holoztek_overlay_radar_chart に変更し、
+    配置先ディレクトリ・名前空間・JS クラス・アクション名・翻訳ドメインを追随
+    （issue #25）。既存ダッシュボードのウィジェットは新しい ID で配置し直す必要がある。
+  * パッケージ名を zabbix-widget-overlay-radarchart から
+    zabbix-widget-overlay-radar-chart に変更（Conflicts/Replaces/Provides により
+    旧パッケージから更新可能・issue #25）。
+  * 暗いテーマで読みにくかった配色を修正（issue #26）。軸名・断面のホスト名・
+    ホスト数・ページ番号・操作ボタンは、ウィジェット本文の文字色に従う。断面の
+    カードは背景を透明にし、薄い枠を付ける。欠測の色・系列の色・平均線などの
+    設定と計算は変えない。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0900
+
 zabbix-widget-overlay-radarchart (1.0.0) unstable; urgency=medium
 
   * 初回公開版（issue #18）。

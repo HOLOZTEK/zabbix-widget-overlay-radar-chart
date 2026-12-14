@@ -1,4 +1,4 @@
-# zabbix-widget-overlay-radarchart
+# zabbix-widget-overlay-radar-chart
 
 English | [日本語](README.ja.md)
 
@@ -21,13 +21,13 @@ Zabbix dashboard screenshot using sample data. The Stacked widget is on the left
 
 ### Downloads
 
-[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases)
+[GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases)
 
-| Package | Environment | 1.0.0 download |
+| Package | Environment | 1.0.1 download |
 | --- | --- | --- |
-| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm) |
-| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radarchart_1.0.0_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart_1.0.0_all.deb) |
-| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radarchart-1.0.0.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radarchart/releases/download/v1.0.0/zabbix-widget-overlay-radarchart-1.0.0.zip) |
+| RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) |
+| DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radar-chart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) |
+| Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radar-chart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip) |
 
 For a manual install, choose the named ZIP asset under **Assets**. GitHub lists its automatic **Source code (zip)** archive separately.
 
@@ -183,7 +183,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 ### Tested environments
 
-Version 1.0.0 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
+Version 1.0.1 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
 
 ## Installation
 
@@ -194,27 +194,27 @@ Version 1.0.0 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered u
 5. Optionally [add a Cross section widget](#add-a-cross-section-widget-optional) to see a chart for each host.
 6. Optionally [connect Tree Navigator](#connect-tree-navigator-optional) to change the hosts or groups on the dashboard.
 
-The RPM and DEB packages install the module as `overlay-radarchart` under `/usr/share/zabbix/ui/modules` if it exists, or under `/usr/share/zabbix/modules` otherwise.
+The RPM and DEB packages install the module as `holoztek_overlay_radar_chart` under `/usr/share/zabbix/ui/modules` if it exists, or under `/usr/share/zabbix/modules` otherwise.
 
 ### RPM
 
 ```bash
-rpm -Uvh ./zabbix-widget-overlay-radarchart-1.0.0.noarch.rpm
+rpm -Uvh ./zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm
 ```
 
 ### DEB
 
 ```bash
-dpkg -i ./zabbix-widget-overlay-radarchart_1.0.0_all.deb
+dpkg -i ./zabbix-widget-overlay-radar-chart_1.0.1_all.deb
 ```
 
 ### Manual installation
 
-Download the manual-installation ZIP from Releases. Extract it and copy the `overlay-radarchart` directory into the Zabbix modules directory.
+Download the manual-installation ZIP from Releases. Extract it and copy the `holoztek_overlay_radar_chart` directory into the Zabbix modules directory.
 
 ```bash
-unzip zabbix-widget-overlay-radarchart-1.0.0.zip
-cp -r overlay-radarchart /usr/share/zabbix/ui/modules/
+unzip zabbix-widget-overlay-radar-chart-1.0.1.zip
+cp -r holoztek_overlay_radar_chart /usr/share/zabbix/ui/modules/
 ```
 
 If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/share/zabbix/modules/`.
@@ -222,6 +222,14 @@ If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/
 ### Enable the module
 
 In the Zabbix frontend, open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**.
+
+### Upgrading from 1.0.0
+
+In 1.0.1, the module ID changed from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and the package name changed from `zabbix-widget-overlay-radarchart` to `zabbix-widget-overlay-radar-chart`.
+
+1. Install the new package with the [RPM](#rpm) or [DEB](#deb) command above. The old package is removed automatically, and the module is placed in the `holoztek_overlay_radar_chart` directory. For a manual installation, copy the new directory and delete the old `overlay-radarchart` directory yourself.
+2. Open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**. The scan removes the entry of the old module.
+3. Widgets added with 1.0.0 keep the old widget type and are no longer displayed. Add them to the dashboards again. To keep their settings instead, use the Zabbix API: get the dashboard with `dashboard.get` (`selectPages: "extend"`), change the `type` of each widget from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and save the pages with `dashboard.update`.
 
 ## Documentation
 
