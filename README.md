@@ -6,7 +6,7 @@ English | [日本語](README.ja.md)
 
 ## Overview
 
-Overlay Radar Chart overlays the latest values from multiple Zabbix hosts on shared axes so you can see which hosts diverge from the group. Choose any combination of three to eight numeric items, such as CPU, memory, and disk utilization. Add a per-host view when you want to inspect the shape of each host separately.
+Overlay Radar Chart is a Zabbix widget that overlays the latest values from multiple hosts on one radar chart so you can see which metrics differ and on which hosts. Choose three to eight numeric items, such as CPU, memory, and disk utilization, to use as shared axes.
 
 Compare each host with a **Population average** of the latest values or a **Time average** over a selected period.
 
@@ -32,6 +32,8 @@ Zabbix dashboard screenshot using sample data. The Stacked widget is on the left
 | Manual-installation ZIP | Manual installation into the Zabbix modules directory | [zabbix-widget-overlay-radar-chart-1.0.1.zip](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.zip) |
 
 For a manual install, choose the named ZIP asset under **Assets**. GitHub lists its automatic **Source code (zip)** archive separately.
+
+[Sample dashboard ZIP for Zabbix 8.0](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) provides two pages with fictional hosts, one with fixed targets and one with Tree Navigator. Enable Overlay Radar Chart, then follow the sample ZIP's README to import the YAML and re-link the axes. The sample README also explains how to load example values. Enable Tree Navigator to use the second page's navigator.
 
 [Settings](#settings) · [Dashboard integration](#dashboard-integration) · [Requirements](#requirements) · [Installation](#installation) · [License](#license)
 
@@ -115,9 +117,9 @@ For example, a 4 × 2 grid has eight cards per page. With 13 target hosts, use t
 ### Connect Tree Navigator (optional)
 
 1. Add Tree Navigator to the same dashboard page as the Stacked widget.
-2. Open the Stacked widget's **Targets** tab. For the field you want to link, open the menu beside **Select**, choose **Widget**, then choose the Tree Navigator you added.
-   - Use **Host groups** to compare hosts in the group selected in the tree.
-   - Use **Hosts** to compare the hosts selected in the tree.
+2. Open the Stacked widget's **Targets** tab and choose the reference you need.
+   - **Host groups**. Open the menu beside its **Select** button, choose **Widget**, then choose Tree Navigator. The chart compares hosts in the selected group.
+   - **Hosts**. Open the menu beside its **Select** button, choose **Widget**, then choose Tree Navigator. The chart compares the hosts selected in the tree.
 3. Save and select a group or host in the tree. The Stacked chart updates its targets, and each Cross section widget connected to that Stacked widget follows the change.
 
 For example, in a dashboard with `Web servers` and `Database servers`, link **Host groups** to Tree Navigator and select each group in turn. The axes remain configured on the Stacked widget. Choose items that match by name in both groups if you want the same metrics in both views.
@@ -137,13 +139,23 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 | Missing data and measured zero | In the Stacked chart, an axis uses the configured label color when none of the visible hosts has a value for it. A Cross section card uses that color when the host on that card has no value on the axis. A measured `0` is valid data. Hiding a host in the legend dims its entire Cross section card. |
 | Points, lines, and areas | Use the controls above the chart to toggle points, lines, and filled areas. |
 
+#### Theme colors
+
+In 1.0.1, ordinary axis labels, Cross section host names, host counts, and page numbers use the theme's text color. Cross section cards have transparent backgrounds and visible borders. Missing-data labels, series, and average lines still use their configured colors.
+
+[![Dark blue sample with normal and missing labels and bordered, transparent Cross section cards](docs/images/overlay-radar-dark-blue.png)](docs/images/overlay-radar-dark-blue.png)
+
+Dark blue example with sample hosts. The gray **Disk** and **Inode** labels in the first card mark missing values.
+
+If the average line is hard to see against a dark background, change its color in the Stacked widget's **Display** tab under **Average**.
+
 #### Latest values and average overlays
 
 The host profiles use the latest collected value for each matched item. Hover over a vertex to check the value, unit, and collection time. Changing the **Time period** updates the **Time average** overlay.
 
-Use the menu above the Stacked chart. **Population average** uses each host's latest value on each axis. **Time average** (labeled **Period average** in the English UI) first calculates an average over the selected period for each host and axis, then weights the hosts with a value equally. The **Minimum available axes** setting can exclude a host.
+Population average uses the latest value from each host on each axis. Time average first calculates each host’s average over the selected period, then gives each host equal weight. Both calculations exclude missing values and include measured zeros. If no host has data for an axis, no average is shown for that axis. Hiding hosts in the legend does not change the averages.
 
-Both averages include only hosts with data for the respective axis. Missing values are excluded, and measured zeros are included. If no host has data for an axis, no average is shown for that axis. Hiding hosts in the legend does not affect either average.
+Choose the overlay from the menu above the Stacked chart. The English UI labels **Time average** as **Period average**. The **Minimum available axes** setting can exclude a host.
 
 <a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="360" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time"></a>
 
@@ -207,7 +219,9 @@ Version 1.0.1 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered u
 5. Optionally [add a Cross section widget](#add-a-cross-section-widget-optional) to see a chart for each host.
 6. Optionally [connect Tree Navigator](#connect-tree-navigator-optional) to change the hosts or groups on the dashboard.
 
-The RPM and DEB packages install the module as `holoztek_overlay_radar_chart` under `/usr/share/zabbix/ui/modules` if it exists, or under `/usr/share/zabbix/modules` otherwise.
+Open a shell with installation privileges in the directory containing the downloaded file and run the command for the format you chose.
+
+RPM and DEB put the module files in `/usr/share/zabbix-widget-overlay-radar-chart/`. Their installation scripts copy the module to `/usr/share/zabbix/ui/modules/holoztek_overlay_radar_chart` if the `ui/modules` directory exists, or to `/usr/share/zabbix/modules/holoztek_overlay_radar_chart` otherwise. The tested Zabbix 8.0 setup used the first path, and the tested 7.0 setups used the second.
 
 ### RPM
 
@@ -240,8 +254,8 @@ In the Zabbix frontend, open **Administration → General → Modules**, click *
 
 In 1.0.1, the module ID changed from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and the package name changed from `zabbix-widget-overlay-radarchart` to `zabbix-widget-overlay-radar-chart`.
 
-1. Install the new package with the [RPM](#rpm) or [DEB](#deb) command above. The old package is removed automatically. For a manual installation, copy the new directory. Confirm that any remaining `overlay-radarchart` directory belongs to your previous Overlay Radar Chart installation before removing it.
-2. Open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**. The scan removes the entry of the old module.
+1. For an existing RPM or DEB installation, install the corresponding 1.0.1 package using the command above. The package manager replaces the old package. For a new manual installation, see [Manual installation](#manual-installation).
+2. Open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart** with the new module ID.
 3. Widgets added with 1.0.0 keep the old widget type and are no longer displayed. Add them to the dashboards again. To keep their settings instead, use the Zabbix API: get the dashboard with `dashboard.get` (`selectPages: "extend"`), change the `type` of each widget from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and save the pages with `dashboard.update`.
 
 ## Documentation
