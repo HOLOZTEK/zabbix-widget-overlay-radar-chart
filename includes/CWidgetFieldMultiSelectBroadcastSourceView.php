@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Includes;
+namespace Modules\HoloztekOverlayRadarChart\Includes;
 
 use CWidgetFieldMultiSelectView;
 

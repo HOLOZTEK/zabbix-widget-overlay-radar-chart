@@ -1,3 +1,41 @@
+zabbix-widget-overlay-radar-chart (1.0.1) unstable; urgency=medium
+
+  * manifest.json に author（HOLOZTEK）と description を追加し、Zabbix のモジュール
+    一覧に製作者と説明を表示する（issue #23）。
+  * モジュール ID を overlay-radarchart から holoztek_overlay_radar_chart に変更し、
+    配置先ディレクトリ・名前空間・JS クラス・アクション名・翻訳ドメインを追随
+    （issue #25）。既存ダッシュボードのウィジェットは新しい ID で配置し直す必要がある。
+  * パッケージ名を zabbix-widget-overlay-radarchart から
+    zabbix-widget-overlay-radar-chart に変更（Conflicts/Replaces/Provides により
+    旧パッケージから更新可能・issue #25）。
+  * 暗いテーマで読みにくかった配色を修正（issue #26）。軸名・断面のホスト名・
+    ホスト数・ページ番号・操作ボタンは、ウィジェット本文の文字色に従う。断面の
+    カードは背景を透明にし、薄い枠を付ける。欠測の色・系列の色・平均線などの
+    設定と計算は変えない。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0900
+
+zabbix-widget-overlay-radarchart (1.0.0) unstable; urgency=medium
+
+  * 初回公開版（issue #18）。
+  * 平均値の計算を変更：集団平均・期間平均とも、軸ごとに欠測（アイテムなし・値なし・
+    期間内データなし）のホストを母数から除外する（従来は 0 として計算）。実測値 0 は
+    含める。全ホストが欠測の軸はツールチップに「値なし」と表示し、全軸で欠測の場合は
+    平均値を表示しない。
+  * 同梱の Apache ECharts 6.1.0 の LICENSE（Apache License 2.0 全文）・NOTICE・
+    LICENSE-d3 を licenses/echarts/ に同梱し、NOTICE・THIRD_PARTY_NOTICES.md を更新。
+  * debian/copyright に d3.js 由来部分（BSD-3-Clause）と tslib（0BSD）を追加。
+  * README（英日）を公開用の内容に更新。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Sun, 13 Dec 2026 18:00:00 +0900
+
+zabbix-widget-overlay-radarchart (0.4.8) unstable; urgency=medium
+
+  * issue #15 対応: ライセンスを Proprietary から MIT に変更（LICENSE・README）。
+    同梱の Apache ECharts / ZRender は Apache License 2.0 のまま。
+
+ -- HOLOZTEK <ttake-55@users.noreply.github.com>  Sun, 13 Dec 2026 10:00:00 +0900
+
 zabbix-widget-overlay-radarchart (0.4.7) unstable; urgency=medium
 
   * issue #11 対応: 積層ロールの設定を「対象・軸・表示・データ」の4タブに整理。

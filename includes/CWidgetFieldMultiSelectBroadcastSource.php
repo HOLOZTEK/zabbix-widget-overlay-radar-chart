@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Includes;
+namespace Modules\HoloztekOverlayRadarChart\Includes;
 
 use Zabbix\Widgets\Fields\CWidgetFieldMultiSelect;
 
@@ -22,8 +22,8 @@ class CWidgetFieldMultiSelectBroadcastSource extends CWidgetFieldMultiSelect {
 			?string $object_label = null, ?string $objects_label = null) {
 		parent::__construct($name, $label);
 
-		$this->object_label  = $object_label  ?? _orc('Stacked widget');
-		$this->objects_label = $objects_label ?? _orc('Stacked widgets');
+		$this->object_label  = $object_label  ?? _holoztek_orc('Stacked widget');
+		$this->objects_label = $objects_label ?? _holoztek_orc('Stacked widgets');
 
 		$this
 			->setMultiple(false)

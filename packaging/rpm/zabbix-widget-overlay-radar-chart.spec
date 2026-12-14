@@ -1,49 +1,45 @@
 %define _rpmfilename %%{NAME}-%%{VERSION}.%%{ARCH}.rpm
-Name:           zabbix-widget-overlay-radarchart
-Version:        0.4.7
+Name:           zabbix-widget-overlay-radar-chart
+Version:        1.0.1
 Release:        0
 Summary:        Overlay Radar Chart widget for Zabbix dashboard
-License:        Proprietary
+License:        MIT AND Apache-2.0 AND BSD-3-Clause AND 0BSD
 BuildArch:      noarch
 Requires:       (php >= 8.3 or php-common >= 8.3)
 Requires:       php-fpm >= 8.3
+# 1.0.1 でパッケージ名を zabbix-widget-overlay-radarchart から改名
+Obsoletes:      zabbix-widget-overlay-radarchart < 1.0.1
+Provides:       zabbix-widget-overlay-radarchart = %{version}-%{release}
 
 %description
-Zabbix dashboard widget that overlays multiple host item values
-onto a single radar chart with transparency, to help identify
-outliers and deviations from the norm at a glance.
+Zabbix dashboard widget that overlays the same numeric items from many
+hosts as semi-transparent polygons on one radar chart, to help identify
+outliers and deviations from the group average at a glance.
 
 Features:
-- Overlays multiple hosts' radar charts onto a single chart (transparent fill)
-- Role field (Stacked / Cross section) lets a Stacked instance broadcast its live
-  display state (hosts, colors, masking, style, average overlay) to one or more
-  Cross section instances, which mirror it as a per-host grid of individual radar
-  charts (configurable columns/rows, with paging) without any host/item config of
-  their own
-- Custom legend with row count control, paging, and filter reset (filter state
-  persists across widget auto-refresh)
-- Point/line/area visibility toggles (applies to all hosts uniformly)
-- Population average / period average overlay (dropdown selectable; independent
-  of legend host masking), with independently configurable style (color, line
-  width, point size, solid/dashed line) separate from per-host styling
-- Flexible host selection: host groups, individual hosts, or host patterns (wildcard)
-- Integration with Tree Navigator / Topology Navigator via host group linkage
-- Latest value only per item (v0.1.x scope)
-- Numeric items only (float and unsigned integer); non-numeric items are rejected
-- Hover tooltip showing value, unit, and collection time
-- Japanese and English locale support
+- Stacked role: overlays the latest values of the target hosts on shared axes
+  (3-8 axes, per-axis range and direction) with a filterable legend
+- Cross section role: mirrors a Stacked widget as a grid of per-host radar
+  charts with the same scale, colors and legend state
+- Population average and time average overlays
+- Host selection by host groups, hosts or host patterns (wildcard)
+- Integration with Tree Navigator through host group and host selection
+- Missing-data axis labels and a minimum available axes filter
+- Hover tooltip showing value, unit and collection time
+- Japanese and English user interface
 
 %prep
 # nothing
 
 %install
-SRCDIR=%{_sourcedir}/zabbix-widget-overlay-radarchart
-STAGEDIR=%{buildroot}/usr/share/zabbix-widget-overlay-radarchart
+SRCDIR=%{_sourcedir}/zabbix-widget-overlay-radar-chart
+STAGEDIR=%{buildroot}/usr/share/zabbix-widget-overlay-radar-chart
 
 install -d ${STAGEDIR}/actions
 install -d ${STAGEDIR}/assets/css
 install -d ${STAGEDIR}/assets/js
 install -d ${STAGEDIR}/includes
+install -d ${STAGEDIR}/licenses/echarts
 install -d ${STAGEDIR}/locale/ja_JP/LC_MESSAGES
 install -d ${STAGEDIR}/locale/en_US/LC_MESSAGES
 install -d ${STAGEDIR}/views
@@ -53,6 +49,9 @@ install -m 644 ${SRCDIR}/NOTICE                                                 
 install -m 644 ${SRCDIR}/README.md                                                  ${STAGEDIR}/
 install -m 644 ${SRCDIR}/README.ja.md                                               ${STAGEDIR}/
 install -m 644 ${SRCDIR}/THIRD_PARTY_NOTICES.md                                     ${STAGEDIR}/
+install -m 644 ${SRCDIR}/licenses/echarts/LICENSE                                   ${STAGEDIR}/licenses/echarts/
+install -m 644 ${SRCDIR}/licenses/echarts/NOTICE                                    ${STAGEDIR}/licenses/echarts/
+install -m 644 ${SRCDIR}/licenses/echarts/LICENSE-d3                                ${STAGEDIR}/licenses/echarts/
 install -m 644 ${SRCDIR}/manifest.json                                              ${STAGEDIR}/
 install -m 644 ${SRCDIR}/Module.php                                                 ${STAGEDIR}/
 install -m 644 ${SRCDIR}/Widget.php                                                 ${STAGEDIR}/
@@ -67,10 +66,10 @@ install -m 644 ${SRCDIR}/includes/CWidgetFieldMultiSelectBroadcastSource.php    
 install -m 644 ${SRCDIR}/includes/CWidgetFieldMultiSelectBroadcastSourceView.php    ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/helpers.php                                       ${STAGEDIR}/includes/
 install -m 644 ${SRCDIR}/includes/WidgetForm.php                                    ${STAGEDIR}/includes/
-install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
-install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/overlay-radarchart.mo                   ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
-install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/overlay-radarchart.po                   ${STAGEDIR}/locale/en_US/LC_MESSAGES/
-install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/overlay-radarchart.mo                   ${STAGEDIR}/locale/en_US/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/holoztek-overlay-radar-chart.po             ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/ja_JP/LC_MESSAGES/holoztek-overlay-radar-chart.mo             ${STAGEDIR}/locale/ja_JP/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/holoztek-overlay-radar-chart.po             ${STAGEDIR}/locale/en_US/LC_MESSAGES/
+install -m 644 ${SRCDIR}/locale/en_US/LC_MESSAGES/holoztek-overlay-radar-chart.mo             ${STAGEDIR}/locale/en_US/LC_MESSAGES/
 install -m 644 ${SRCDIR}/views/item.edit.js.php                                     ${STAGEDIR}/views/
 install -m 644 ${SRCDIR}/views/item.edit.php                                        ${STAGEDIR}/views/
 install -m 644 ${SRCDIR}/views/widget.edit.js.php                                   ${STAGEDIR}/views/
@@ -78,7 +77,7 @@ install -m 644 ${SRCDIR}/views/widget.edit.php                                  
 install -m 644 ${SRCDIR}/views/widget.view.php                                      ${STAGEDIR}/views/
 
 %files
-/usr/share/zabbix-widget-overlay-radarchart/
+/usr/share/zabbix-widget-overlay-radar-chart/
 
 %post
 if [ -d /usr/share/zabbix/ui/modules ]; then
@@ -90,20 +89,70 @@ else
     exit 0
 fi
 
-SRCSTAGE=/usr/share/zabbix-widget-overlay-radarchart
-MODDIR=${ZBXMODDIR}/overlay-radarchart
+SRCSTAGE=/usr/share/zabbix-widget-overlay-radar-chart
+MODDIR=${ZBXMODDIR}/holoztek_overlay_radar_chart
 
+# 自パッケージ専有のディレクトリなので無条件で置き換える
 rm -rf "${MODDIR}"
 mkdir -p "${MODDIR}"
 cp -rp "${SRCSTAGE}/." "${MODDIR}/"
 
+%posttrans
+# 旧ディレクトリ（1.0.0 以前の modules/overlay-radarchart）の扱い。
+# 旧パッケージ zabbix-widget-overlay-radarchart からの更新では、Obsoletes により
+# 旧パッケージが削除され、その %preun が旧ディレクトリを削除する。ここでは
+# 手動インストール等で残っている場合だけを扱う（旧パッケージ削除後に判定するため
+# %posttrans で実行する）。自動削除は「author が HOLOZTEK」または「id が新形式
+# holoztek_overlay_radar_chart」の場合に限り、それ以外は警告のみとする
+# （author 欄のない 1.0.0 と他ベンダー製を区別できないため）。
+for ZBXMODDIR in /usr/share/zabbix/ui/modules /usr/share/zabbix/modules; do
+    OLDMODDIR=${ZBXMODDIR}/overlay-radarchart
+    [ -f "${OLDMODDIR}/manifest.json" ] || continue
+    ID_VAL=$(grep -Eo '"id"[[:space:]]*:[[:space:]]*"[^"]*"' "${OLDMODDIR}/manifest.json" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/')
+    AUTHOR_VAL=$(grep -Eo '"author"[[:space:]]*:[[:space:]]*"[^"]*"' "${OLDMODDIR}/manifest.json" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/')
+    if [ "${AUTHOR_VAL}" = "HOLOZTEK" ] || [ "${ID_VAL}" = "holoztek_overlay_radar_chart" ]; then
+        rm -rf "${OLDMODDIR}"
+    else
+        echo "Warning: ${OLDMODDIR} exists (id=${ID_VAL:-unknown}, author=${AUTHOR_VAL:-unset}) but could not be confirmed as a HOLOZTEK Overlay Radar Chart install. Leaving it in place; please verify manually (namespace=OverlayRadarChart and js_class=CWidgetOverlayRadarChart indicate the old HOLOZTEK 1.0.0 install) and remove it yourself if appropriate." >&2
+    fi
+done
+exit 0
+
 %preun
 if [ $1 -eq 0 ]; then
-    rm -rf /usr/share/zabbix/ui/modules/overlay-radarchart 2>/dev/null || true
-    rm -rf /usr/share/zabbix/modules/overlay-radarchart 2>/dev/null || true
+    rm -rf /usr/share/zabbix/ui/modules/holoztek_overlay_radar_chart 2>/dev/null || true
+    rm -rf /usr/share/zabbix/modules/holoztek_overlay_radar_chart 2>/dev/null || true
 fi
 
 %changelog
+* Mon Dec 14 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.1-0
+- manifest.json に author（HOLOZTEK）と description を追加し、Zabbix のモジュール一覧に
+  製作者と説明を表示する（issue #23）。
+- モジュール ID を overlay-radarchart から holoztek_overlay_radar_chart に変更し、
+  配置先ディレクトリ・名前空間・JS クラス・アクション名・翻訳ドメインを追随（issue #25）。
+  既存ダッシュボードのウィジェットは新しい ID で配置し直す必要がある。
+- パッケージ名を zabbix-widget-overlay-radarchart から zabbix-widget-overlay-radar-chart に
+  変更（Obsoletes/Provides により旧パッケージから更新可能・issue #25）。
+- 暗いテーマで読みにくかった配色を修正（issue #26）。軸名・断面のホスト名・ホスト数・
+  ページ番号・操作ボタンは、ウィジェット本文の文字色に従う。断面のカードは背景を透明にし、
+  薄い枠を付ける。欠測の色・系列の色・平均線などの設定と計算は変えない。
+
+* Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 1.0.0-0
+- 初回公開版（issue #18）。
+- 平均値の計算を変更：集団平均・期間平均とも、軸ごとに欠測（アイテムなし・値なし・
+  期間内データなし）のホストを母数から除外する（従来は 0 として計算）。実測値 0 は
+  含める。全ホストが欠測の軸はツールチップに「値なし」と表示し、全軸で欠測の場合は
+  平均値を表示しない。
+- 同梱の Apache ECharts 6.1.0 の LICENSE（Apache License 2.0 全文）・NOTICE・
+  LICENSE-d3 を licenses/echarts/ に同梱し、NOTICE・THIRD_PARTY_NOTICES.md を更新。
+- パッケージのライセンス表記に、ECharts が含む d3.js 由来部分（BSD-3-Clause）と
+  tslib（0BSD）を追加。
+- README（英日）を公開用の内容に更新。
+
+* Sun Dec 13 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.8-0
+- issue #15 対応: ライセンスを Proprietary から MIT に変更（LICENSE・README）。
+  同梱の Apache ECharts / ZRender は Apache License 2.0 のまま。
+
 * Sat Nov 28 2026 HOLOZTEK <ttake-55@users.noreply.github.com> - 0.4.7-0
 - issue #11 対応: 積層ロールの設定を「対象・軸・表示・データ」の4タブに整理。
   入力エラー時は該当タブを開き、項目（軸は一覧の行）を赤で示す。

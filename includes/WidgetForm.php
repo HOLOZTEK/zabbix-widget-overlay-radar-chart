@@ -1,6 +1,6 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Includes;
+namespace Modules\HoloztekOverlayRadarChart\Includes;
 
 use CWidgetsData;
 
@@ -44,10 +44,10 @@ class WidgetForm extends CWidgetForm {
 
 	public static function tabLabel(string $tab): string {
 		return [
-			self::TAB_TARGETS => _orc('Targets'),
-			self::TAB_AXES    => _orc('Axes'),
-			self::TAB_DISPLAY => _orc('Display'),
-			self::TAB_DATA    => _orc('Data'),
+			self::TAB_TARGETS => _holoztek_orc('Targets'),
+			self::TAB_AXES    => _holoztek_orc('Axes'),
+			self::TAB_DISPLAY => _holoztek_orc('Display'),
+			self::TAB_DATA    => _holoztek_orc('Data'),
 		][$tab];
 	}
 
@@ -56,43 +56,43 @@ class WidgetForm extends CWidgetForm {
 
 	private static function roleValues(): array {
 		return [
-			self::ROLE_STACKED       => _orc('Stacked'),
-			self::ROLE_CROSS_SECTION => _orc('Cross section'),
+			self::ROLE_STACKED       => _holoztek_orc('Stacked'),
+			self::ROLE_CROSS_SECTION => _holoztek_orc('Cross section'),
 		];
 	}
 
 	private static function dataSourceValues(): array {
 		return [
-			self::DATA_SOURCE_FIXED            => _orc('Fixed items'),
-			self::DATA_SOURCE_METRIC_NAVIGATOR => _orc('Metric Navigator'),
+			self::DATA_SOURCE_FIXED            => _holoztek_orc('Fixed items'),
+			self::DATA_SOURCE_METRIC_NAVIGATOR => _holoztek_orc('Metric Navigator'),
 		];
 	}
 
 	private static function avgLineStyleValues(): array {
 		return [
-			self::AVG_LINE_STYLE_SOLID  => _orc('Solid'),
-			self::AVG_LINE_STYLE_DASHED => _orc('Dashed'),
+			self::AVG_LINE_STYLE_SOLID  => _holoztek_orc('Solid'),
+			self::AVG_LINE_STYLE_DASHED => _holoztek_orc('Dashed'),
 		];
 	}
 
 	public function addFields(): self {
 		return $this
 			->addField(
-				(new CWidgetFieldSelect('role', _orc('Role'), self::roleValues()))
+				(new CWidgetFieldSelect('role', _holoztek_orc('Role'), self::roleValues()))
 					->setDefault(self::ROLE_STACKED)
 			)
 			->addField(
-				new CWidgetFieldMultiSelectBroadcastSource('source_ref', _orc('Data source widget'))
+				new CWidgetFieldMultiSelectBroadcastSource('source_ref', _holoztek_orc('Data source widget'))
 			)
 			->addField(
-				(new CWidgetFieldSelect('data_source', _orc('Data source'), self::dataSourceValues()))
+				(new CWidgetFieldSelect('data_source', _holoztek_orc('Data source'), self::dataSourceValues()))
 					->setDefault(self::DATA_SOURCE_FIXED)
 					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
 				(new CWidgetFieldMultiSelectBroadcastSource(
-					'mn_source', _orc('Metric Navigator widget'), 'mn_selection',
-					_orc('Metric Navigator widget'), _orc('Metric Navigator widgets')
+					'mn_source', _holoztek_orc('Metric Navigator widget'), 'mn_selection',
+					_holoztek_orc('Metric Navigator widget'), _holoztek_orc('Metric Navigator widgets')
 				))->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
@@ -131,30 +131,30 @@ class WidgetForm extends CWidgetForm {
 			// js-row-mn-only / js-row-fixed-only ではなく js-row-stacked-only に属す。
 			->addField(
 				(new CWidgetFieldIntegerBox(
-					'min_available_metrics', _orc('Minimum available axes'),
+					'min_available_metrics', _holoztek_orc('Minimum available axes'),
 					1, CWidgetFieldItems::MAX_ITEMS
 				))
 					->setDefault(1)
 					->prefixLabel(self::tabLabel(self::TAB_TARGETS))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('line_width', _orc('Host line width'), 1, 10))
+				(new CWidgetFieldIntegerBox('line_width', _holoztek_orc('Host line width'), 1, 10))
 					->setDefault(2)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('fill_opacity', _orc('Area opacity (%)'), 0, 100))
+				(new CWidgetFieldIntegerBox('fill_opacity', _holoztek_orc('Area opacity (%)'), 0, 100))
 					->setDefault(25)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('point_size', _orc('Host point size'), 1, 20))
+				(new CWidgetFieldIntegerBox('point_size', _holoztek_orc('Host point size'), 1, 20))
 					->setDefault(4)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldColor('chart_color', _orc('Grid line color')))
+				(new CWidgetFieldColor('chart_color', _holoztek_orc('Grid line color')))
 					->setDefault('b0c4de')->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('chart_line_width', _orc('Grid line width'), 1, 5))
+				(new CWidgetFieldIntegerBox('chart_line_width', _holoztek_orc('Grid line width'), 1, 5))
 					->setDefault(1)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
@@ -167,26 +167,26 @@ class WidgetForm extends CWidgetForm {
 				(new CWidgetFieldCheckBox('area_default'))->setDefault(1)
 			)
 			->addField(
-				(new CWidgetFieldColor('avg_color', _orc('Average color')))
+				(new CWidgetFieldColor('avg_color', _holoztek_orc('Average color')))
 					->setDefault('666699')->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('avg_line_width', _orc('Average line width'), 1, 10))
+				(new CWidgetFieldIntegerBox('avg_line_width', _holoztek_orc('Average line width'), 1, 10))
 					->setDefault(2)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('avg_point_size', _orc('Average point size'), 1, 20))
+				(new CWidgetFieldIntegerBox('avg_point_size', _holoztek_orc('Average point size'), 1, 20))
 					->setDefault(3)->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			->addField(
-				(new CWidgetFieldSelect('avg_line_style', _orc('Average line style'), self::avgLineStyleValues()))
+				(new CWidgetFieldSelect('avg_line_style', _holoztek_orc('Average line style'), self::avgLineStyleValues()))
 					->setDefault(self::AVG_LINE_STYLE_DASHED)
 					->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
 			// 値がない軸のラベル色（v0.4.7）。既存設定に値がない場合は既定色（薄いグレー）になる。
 			// 断面は参照元の積層のスナップショット（style.nodata_label_color）から引き継ぐ。
 			->addField(
-				(new CWidgetFieldColor('nodata_label_color', _orc('No-data axis label color')))
+				(new CWidgetFieldColor('nodata_label_color', _holoztek_orc('No-data axis label color')))
 					->setDefault(self::DEFAULT_NODATA_LABEL_COLOR)
 					->prefixLabel(self::tabLabel(self::TAB_DISPLAY))
 			)
@@ -194,12 +194,12 @@ class WidgetForm extends CWidgetForm {
 			// hist_limit: 集団時間平均（2時間未満＝ヒストリ）の History.get 1回あたりの最大行数。
 			// latest_warn_threshold: 「ホスト数 × 軸数」がこの値以上で描画負荷の警告を表示する。
 			->addField(
-				(new CWidgetFieldIntegerBox('hist_limit', _orc('History data limit'), 1000, 1000000))
+				(new CWidgetFieldIntegerBox('hist_limit', _holoztek_orc('History data limit'), 1000, 1000000))
 					->setDefault(50000)
 					->prefixLabel(self::tabLabel(self::TAB_DATA))
 			)
 			->addField(
-				(new CWidgetFieldIntegerBox('latest_warn_threshold', _orc('Latest fetch warning threshold'), 10, 100000))
+				(new CWidgetFieldIntegerBox('latest_warn_threshold', _holoztek_orc('Latest fetch warning threshold'), 10, 100000))
 					->setDefault(500)
 					->prefixLabel(self::tabLabel(self::TAB_DATA))
 			)

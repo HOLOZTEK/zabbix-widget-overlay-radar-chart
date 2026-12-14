@@ -11,9 +11,9 @@
  * @var array $data
  */
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItemsView;
-use Modules\OverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceView;
-use Modules\OverlayRadarChart\Includes\WidgetForm;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldItemsView;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldMultiSelectBroadcastSourceView;
+use Modules\HoloztekOverlayRadarChart\Includes\WidgetForm;
 
 $fields = $data['fields'];
 
@@ -65,12 +65,12 @@ $form
 			->addRowClass('js-row-cross-section-only')
 	)
 	->addItem([
-		(new CLabel(_orc('Grid'), 'grid_columns'))->addClass('js-row-cross-section-only'),
+		(new CLabel(_holoztek_orc('Grid'), 'grid_columns'))->addClass('js-row-cross-section-only'),
 		(new CFormField(
 			(new CDiv([
-				new CLabel(_orc('Columns'), 'grid_columns'),
+				new CLabel(_holoztek_orc('Columns'), 'grid_columns'),
 				new CNumericBox('grid_columns', $fields['grid_columns']->getValue(), 2),
-				new CLabel(_orc('Rows'), 'grid_rows'),
+				new CLabel(_holoztek_orc('Rows'), 'grid_rows'),
 				new CNumericBox('grid_rows', $fields['grid_rows']->getValue(), 2)
 			]))->addClass('orc-style-row')
 		))->addClass('js-row-cross-section-only')
@@ -101,7 +101,7 @@ foreach (['groupids' => CWidgetFieldMultiSelectGroupView::class, 'hostids' => CW
 }
 
 $number_row($targets, 'min_available_metrics', 1, null,
-	_orc('Hosts with values on fewer axes than this number are not displayed.')
+	_holoztek_orc('Hosts with values on fewer axes than this number are not displayed.')
 );
 
 // ── 積層: 軸（一覧はタブの全幅を使うため、ラベル列を置かない） ──────────────────────
@@ -116,7 +116,7 @@ $axes->addItem(
 
 if ($show_data_source) {
 	$axes->addItem(
-		(new CFormField(_orc('Axes are taken from the Metric Navigator selection.')))
+		(new CFormField(_holoztek_orc('Axes are taken from the Metric Navigator selection.')))
 			->addClass(CFormField::ZBX_STYLE_FORM_FIELD_FLUID)
 			->addClass('js-row-stacked-only js-row-mn-only')
 	);
@@ -161,41 +161,41 @@ $number_input = static fn(string $name, int $maxlength) =>
 
 $display = new CFormGrid();
 
-$inline_row($display, _orc('Initial display'), 'point_default', [
+$inline_row($display, _holoztek_orc('Initial display'), 'point_default', [
 	(new CDiv([
 		(new CVar('point_default', '0'))->removeId(),
 		(new CCheckBox('point_default'))
 			->setChecked((bool) $fields['point_default']->getValue())
-			->setLabel(_orc('Point')),
+			->setLabel(_holoztek_orc('Point')),
 		(new CVar('line_default', '0'))->removeId(),
 		(new CCheckBox('line_default'))
 			->setChecked((bool) $fields['line_default']->getValue())
-			->setLabel(_orc('Line')),
+			->setLabel(_holoztek_orc('Line')),
 		(new CVar('area_default', '0'))->removeId(),
 		(new CCheckBox('area_default'))
 			->setChecked((bool) $fields['area_default']->getValue())
-			->setLabel(_orc('Area'))
+			->setLabel(_holoztek_orc('Area'))
 	]))->addClass('orc-inline-checks')
 ]);
-$inline_row($display, _orc('Host'), 'line_width', [
-	$inline_item('line_width', _orc('Line width'), $number_input('line_width', 2)),
-	$inline_item('point_size', _orc('Point size'), $number_input('point_size', 2)),
-	$inline_item('fill_opacity', _orc('Area opacity'), $number_input('fill_opacity', 3), '%')
+$inline_row($display, _holoztek_orc('Host'), 'line_width', [
+	$inline_item('line_width', _holoztek_orc('Line width'), $number_input('line_width', 2)),
+	$inline_item('point_size', _holoztek_orc('Point size'), $number_input('point_size', 2)),
+	$inline_item('fill_opacity', _holoztek_orc('Area opacity'), $number_input('fill_opacity', 3), '%')
 ]);
-$inline_row($display, _orc('Grid lines'), 'chart_color', [
+$inline_row($display, _holoztek_orc('Grid lines'), 'chart_color', [
 	$color_item('chart_color'),
-	$inline_item('chart_line_width', _orc('Line width'), $number_input('chart_line_width', 2))
+	$inline_item('chart_line_width', _holoztek_orc('Line width'), $number_input('chart_line_width', 2))
 ]);
 // 平均値: 線幅と線種を隣り合わせにする（カラーパレット・線幅・線種・点の大きさ）
-$inline_row($display, _orc('Average'), 'avg_color', [
+$inline_row($display, _holoztek_orc('Average'), 'avg_color', [
 	$color_item('avg_color'),
-	$inline_item('avg_line_width', _orc('Line width'), $number_input('avg_line_width', 2)),
-	$inline_item('avg_line_style', _orc('Line style'),
+	$inline_item('avg_line_width', _holoztek_orc('Line width'), $number_input('avg_line_width', 2)),
+	$inline_item('avg_line_style', _holoztek_orc('Line style'),
 		(new CWidgetFieldSelectView($fields['avg_line_style']))->getView(), null, 'label-avg_line_style'
 	),
-	$inline_item('avg_point_size', _orc('Point size'), $number_input('avg_point_size', 2))
+	$inline_item('avg_point_size', _holoztek_orc('Point size'), $number_input('avg_point_size', 2))
 ]);
-$inline_row($display, _orc('No-data axis labels'), 'nodata_label_color', [
+$inline_row($display, _holoztek_orc('No-data axis labels'), 'nodata_label_color', [
 	$color_item('nodata_label_color')
 ]);
 
@@ -204,7 +204,7 @@ $data_grid = new CFormGrid();
 $add_view($data_grid, (new CWidgetFieldTimePeriodView($fields['time_period']))->addRowClass('js-row-stacked-only'));
 $number_row($data_grid, 'hist_limit', 7);
 $number_row($data_grid, 'latest_warn_threshold', 6, null,
-	_orc('A warning is shown above the chart when the number of displayed hosts multiplied by the number of axes reaches this value. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes.')
+	_holoztek_orc('A warning is shown above the chart when the number of displayed hosts multiplied by the number of axes reaches this value. Hosts are counted after the minimum available axes filter and before hosts are hidden in the legend. With the default of 500, the warning appears from 84 hosts with 6 axes, or from 63 hosts with 8 axes.')
 );
 
 $tabs = (new CTabView(['id' => 'orc_config_tabs']))
@@ -221,7 +221,7 @@ $form
 	)
 	->addJavaScript($tabs->makeJavascript())
 	->includeJsFile('widget.edit.js.php')
-	->addJavaScript('widget_overlay_radarchart_form.init('.json_encode([
+	->addJavaScript('widget_holoztek_overlay_radar_chart_form.init('.json_encode([
 		'tabs_id' => $tabs->getId(),
 		'axis_label' => $fields['items']->getLabel(),
 		'tab_labels' => array_map([WidgetForm::class, 'tabLabel'],

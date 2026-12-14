@@ -1,13 +1,13 @@
 <?php declare(strict_types = 0);
 
-namespace Modules\OverlayRadarChart\Actions;
+namespace Modules\HoloztekOverlayRadarChart\Actions;
 
 use API;
 use CControllerDashboardWidgetView;
 use CControllerResponseData;
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
-use Modules\OverlayRadarChart\Includes\WidgetForm;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldItems;
+use Modules\HoloztekOverlayRadarChart\Includes\WidgetForm;
 
 class WidgetView extends CControllerDashboardWidgetView {
 
@@ -43,7 +43,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (empty($source)) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('Select a source (Stacked) widget.'),
+				'error' => _holoztek_orc('Select a source (Stacked) widget.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -52,7 +52,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (!is_array($source) || !array_key_exists('hosts', $source)) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('Waiting for data from the source widget.'),
+				'error' => _holoztek_orc('Waiting for data from the source widget.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -114,7 +114,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (count($items_cfg) < CWidgetFieldItems::MIN_ITEMS) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('At least 3 items must be configured.'),
+				'error' => _holoztek_orc('At least 3 items must be configured.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -127,7 +127,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (!$groupids && !$hostids && !$host_patterns) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('Specify at least one host or host group.'),
+				'error' => _holoztek_orc('Specify at least one host or host group.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -174,7 +174,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		if (!$hosts_map) {
 			$this->setResponse(new CControllerResponseData([
 				'name'  => $widget_name,
-				'error' => _orc('No hosts found.'),
+				'error' => _holoztek_orc('No hosts found.'),
 				'user'  => ['debug_mode' => $this->getDebugMode()],
 			]));
 			return;
@@ -283,7 +283,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$chart_hosts = $this->filterByAvailableMetrics($chart_hosts, count($items_cfg), $min_available_metrics);
 
 		if (!$chart_hosts) {
-			$this->respondError($widget_name, _orc('No hosts have enough available metrics to display.'));
+			$this->respondError($widget_name, _holoztek_orc('No hosts have enough available metrics to display.'));
 			return;
 		}
 
@@ -302,7 +302,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			$time_avg_values = [];
 			foreach ($items_cfg as $idx => $ic) {
 				$iid                = $time_avg_itemid_grid[$hid][$idx] ?? null;
-				$time_avg_values[]  = $iid !== null ? round($time_avg_by_itemid[$iid] ?? 0.0, 4) : 0.0;
+				$avg                = $iid !== null ? ($time_avg_by_itemid[$iid] ?? null) : null;
+				$time_avg_values[]  = $avg !== null ? round($avg, 4) : null;
 			}
 			$ch['time_avg_values'] = $time_avg_values;
 		}
@@ -364,12 +365,12 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$mn = $fields['mn_source'] ?? null;
 
 		if (empty($mn)) {
-			$this->respondError($widget_name, _orc('Select a Metric Navigator widget.'));
+			$this->respondError($widget_name, _holoztek_orc('Select a Metric Navigator widget.'));
 			return;
 		}
 
 		if (!is_array($mn) || !array_key_exists('metrics', $mn)) {
-			$this->respondError($widget_name, _orc('Waiting for a selection from Metric Navigator.'));
+			$this->respondError($widget_name, _holoztek_orc('Waiting for a selection from Metric Navigator.'));
 			return;
 		}
 
@@ -377,17 +378,17 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$metrics = array_values(array_filter((array) ($mn['metrics'] ?? []), 'is_array'));
 
 		if ($state === 'error') {
-			$this->respondError($widget_name, _orc('Metric Navigator reported an error state.'));
+			$this->respondError($widget_name, _holoztek_orc('Metric Navigator reported an error state.'));
 			return;
 		}
 
 		if ($state !== 'ready' || !$metrics) {
-			$this->respondError($widget_name, _orc('No metrics selected in Metric Navigator.'));
+			$this->respondError($widget_name, _holoztek_orc('No metrics selected in Metric Navigator.'));
 			return;
 		}
 
 		if (count($metrics) < CWidgetFieldItems::MIN_ITEMS) {
-			$this->respondError($widget_name, _orc('Radar chart requires at least 3 metrics.'));
+			$this->respondError($widget_name, _holoztek_orc('Radar chart requires at least 3 metrics.'));
 			return;
 		}
 
@@ -473,7 +474,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		}
 
 		if (!$cell) {
-			$this->respondError($widget_name, _orc('No metrics selected in Metric Navigator.'));
+			$this->respondError($widget_name, _holoztek_orc('No metrics selected in Metric Navigator.'));
 			return;
 		}
 
@@ -545,7 +546,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$chart_hosts = $this->filterByAvailableMetrics($chart_hosts, count($indicators), $min_available_metrics);
 
 		if (!$chart_hosts) {
-			$this->respondError($widget_name, _orc('No hosts have enough available metrics to display.'));
+			$this->respondError($widget_name, _holoztek_orc('No hosts have enough available metrics to display.'));
 			return;
 		}
 
@@ -601,7 +602,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			$time_avg_values = [];
 			foreach ($indicators as $idx => $ind) {
 				$iid               = $cell[$hid][$idx] ?? null;
-				$time_avg_values[] = $iid !== null ? round($time_avg_by_itemid[$iid] ?? 0.0, 4) : 0.0;
+				$avg               = $iid !== null ? ($time_avg_by_itemid[$iid] ?? null) : null;
+				$time_avg_values[] = $avg !== null ? round($avg, 4) : null;
 			}
 			$ch['time_avg_values'] = $time_avg_values;
 		}
@@ -670,12 +672,12 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$warnings = [];
 
 		if ($limit_hit) {
-			$warnings[] = _orc('History data limit reached. Aggregated values may be incomplete.');
+			$warnings[] = _holoztek_orc('History data limit reached. Aggregated values may be incomplete.');
 		}
 
 		$latest_warn_threshold = max(10, (int) ($fields['latest_warn_threshold'] ?? 500));
 		if ($host_count * $axis_count >= $latest_warn_threshold) {
-			$warnings[] = _orc('Large number of target hosts. Dashboard rendering may be slow; narrow the host selection.');
+			$warnings[] = _holoztek_orc('Large number of target hosts. Dashboard rendering may be slow; narrow the host selection.');
 		}
 
 		return $warnings;
@@ -759,7 +761,9 @@ class WidgetView extends CControllerDashboardWidgetView {
 
 	// value_type 別の itemid 集合について集団時間平均（ホストごとの期間平均をホスト間で単純平均する
 	// 元データ）を算出し、itemid => 平均値 を返す。2時間未満はヒストリから、2時間以上はトレンド
-	// （num で重み付け）から算出する。データが1件も取得できないitemidの平均は0として扱う。
+	// （num で重み付け）から算出する。期間内にデータが1件も取得できないitemidは null（欠測）とし、
+	// クライアント側の集団時間平均の母数から除外する（1.0.0 で 0 扱いから変更）。
+	// トレンドは1時間単位で集計されるため、集計前の現在時刻を含む1時間の値は2時間以上の期間では含まれない。
 	// 固定アイテムモードと Metric Navigator モードで共有する（v0.4.0で抽出）。
 	// ヒストリ取得は value_type ごとに最大 $hist_limit 行とし、上限に達したら $limit_hit を立てる
 	// （その場合の平均は取得できた範囲のみから算出される）。
@@ -798,7 +802,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 					$cnt[$iid] = ($cnt[$iid] ?? 0) + 1;
 				}
 				foreach ($ids as $iid) {
-					$time_avg_by_itemid[$iid] = ($cnt[$iid] ?? 0) > 0 ? $sum[$iid] / $cnt[$iid] : 0.0;
+					$time_avg_by_itemid[$iid] = ($cnt[$iid] ?? 0) > 0 ? $sum[$iid] / $cnt[$iid] : null;
 				}
 			}
 		}
@@ -817,7 +821,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 				$numsum[$iid] = ($numsum[$iid] ?? 0) + $num;
 			}
 			foreach ($time_avg_ids as $iid) {
-				$time_avg_by_itemid[$iid] = ($numsum[$iid] ?? 0) > 0 ? $sum[$iid] / $numsum[$iid] : 0.0;
+				$time_avg_by_itemid[$iid] = ($numsum[$iid] ?? 0) > 0 ? $sum[$iid] / $numsum[$iid] : null;
 			}
 		}
 

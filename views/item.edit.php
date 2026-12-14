@@ -5,7 +5,7 @@
  * @var array $data
  */
 
-use Modules\OverlayRadarChart\Includes\CWidgetFieldItems;
+use Modules\HoloztekOverlayRadarChart\Includes\CWidgetFieldItems;
 
 $form = (new CForm())
 	->setId('orc_item_edit_form')
@@ -21,8 +21,8 @@ if ($data['edit']) {
 $form->addItem((new CSubmitButton())->addClass(ZBX_STYLE_FORM_SUBMIT_HIDDEN));
 
 $dir_options = [
-	CWidgetFieldItems::DIR_NORMAL   => _orc('Normal'),
-	CWidgetFieldItems::DIR_REVERSED => _orc('Reversed'),
+	CWidgetFieldItems::DIR_NORMAL   => _holoztek_orc('Normal'),
+	CWidgetFieldItems::DIR_REVERSED => _holoztek_orc('Reversed'),
 ];
 
 $dir_select = (new CSelect('direction'))
@@ -36,14 +36,14 @@ foreach ($dir_options as $val => $label) {
 $form->addItem(
 	(new CFormGrid())
 		->addItem([
-			(new CLabel(_orc('Item'), 'orc_item_name'))->setAsteriskMark(),
+			(new CLabel(_holoztek_orc('Item'), 'orc_item_name'))->setAsteriskMark(),
 			new CFormField(
 				(new CDiv([
 					(new CTextBox('name', $data['name'], true))
 						->setId('orc_item_name')
 						->setWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
-						->setAttribute('placeholder', _orc('Select item...')),
-					(new CButton('orc_item_select', _orc('Select')))
+						->setAttribute('placeholder', _holoztek_orc('Select item...')),
+					(new CButton('orc_item_select', _holoztek_orc('Select')))
 						->addClass(ZBX_STYLE_BTN_GREY)
 						->removeId(),
 					(new CInput('hidden', 'itemid', $data['itemid']))->setId('orc_itemid'),
@@ -51,16 +51,16 @@ $form->addItem(
 			),
 		])
 		->addItem([
-			new CLabel(_orc('Label'), 'orc_label'),
+			new CLabel(_holoztek_orc('Label'), 'orc_label'),
 			new CFormField(
 				(new CTextBox('label', $data['label']))
 					->setId('orc_label')
 					->setWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
-					->setAttribute('placeholder', _orc('defaults to item name'))
+					->setAttribute('placeholder', _holoztek_orc('defaults to item name'))
 			),
 		])
 		->addItem([
-			(new CLabel(_orc('Min value'), 'orc_min_val'))->setAsteriskMark(),
+			(new CLabel(_holoztek_orc('Min value'), 'orc_min_val'))->setAsteriskMark(),
 			new CFormField(
 				(new CTextBox('min_val', $data['min_val']))
 					->setId('orc_min_val')
@@ -69,7 +69,7 @@ $form->addItem(
 			),
 		])
 		->addItem([
-			(new CLabel(_orc('Max value'), 'orc_max_val'))->setAsteriskMark(),
+			(new CLabel(_holoztek_orc('Max value'), 'orc_max_val'))->setAsteriskMark(),
 			new CFormField(
 				(new CTextBox('max_val', $data['max_val']))
 					->setId('orc_max_val')
@@ -78,11 +78,11 @@ $form->addItem(
 			),
 		])
 		->addItem([
-			new CLabel(_orc('Direction'), 'orc_direction'),
+			new CLabel(_holoztek_orc('Direction'), 'orc_direction'),
 			new CFormField($dir_select),
 		])
 )->addItem(
-	(new CScriptTag('orc_item_edit.init(' . json_encode([
+	(new CScriptTag('holoztek_orc_item_edit.init(' . json_encode([
 		'form_id'  => 'orc_item_edit_form',
 		'itemid'   => $data['itemid'],
 		'item_name'=> $data['name'],
@@ -90,13 +90,13 @@ $form->addItem(
 );
 
 $output = [
-	'header'        => $data['edit'] ? _orc('Update item') : _orc('New item'),
+	'header'        => $data['edit'] ? _holoztek_orc('Update item') : _holoztek_orc('New item'),
 	'body'          => $form->toString(),
 	'buttons'       => [[
-		'title'    => $data['edit'] ? _orc('Update') : _orc('Add'),
+		'title'    => $data['edit'] ? _holoztek_orc('Update') : _holoztek_orc('Add'),
 		'keepOpen' => true,
 		'isSubmit' => true,
-		'action'   => 'orc_item_edit.submit()',
+		'action'   => 'holoztek_orc_item_edit.submit()',
 	]],
 	'script_inline' => $this->readJsFile('item.edit.js.php', null, ''),
 ];
