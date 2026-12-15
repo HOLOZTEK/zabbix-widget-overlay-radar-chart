@@ -126,7 +126,9 @@ Overlay Radar Chart をもう 1 つ追加し、**役割** を **断面** にし�
 
 ウィジェット本体は Zabbix 7.0 と 8.0 に対応しています。サンプルダッシュボード ZIP は Zabbix 8.0 向けです。
 
-[サンプルダッシュボード ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) には、架空のホストで固定対象と Tree Navigator 連携を試せる 2 ページが入っています。Overlay Radar Chart を有効にし、同梱 README に沿って YAML をインポートして軸をアイテムに結び直します。サンプル値の投入手順も同梱 README にあります。2 ページ目でツリーを使う場合は、Tree Navigator も有効にしてください。
+[サンプルダッシュボード ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) は 2 ページ構成です。1 ページ目はホストグループ `Zabbix servers` を対象とし、2 ページ目は Tree Navigator で選択したホストグループに追従します。既定の `Zabbix server` ホストで **Linux by Zabbix agent** のアイテムが収集した値を使用します。
+
+Overlay Radar Chart を有効にし、同梱 README に沿って YAML をインポートします。2 ページ目を使う場合は Tree Navigator も有効にし、ツリーでホストグループを選択します。軸のアイテムを参照できない場合は、両ページの積層ウィジェットでアイテムを選び直します。`Zabbix servers` グループがない場合は、1 ページ目でホストグループを指定します。
 
 ## 動作
 
