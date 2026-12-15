@@ -25,7 +25,7 @@ Zabbix dashboard screenshot using sample data. The Stacked widget is on the left
 
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases)
 
-| Package | Environment | 1.0.1 download |
+| Package | Environment | Download |
 | --- | --- | --- |
 | RPM | Rocky Linux 9 or 10 | [zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) |
 | DEB | Ubuntu 22.04 or 24.04 | [zabbix-widget-overlay-radar-chart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) |
@@ -141,7 +141,7 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 
 #### Theme colors
 
-In 1.0.1, ordinary axis labels, Cross section host names, host counts, and page numbers use the theme's text color. Cross section cards have transparent backgrounds and visible borders. Missing-data labels, series, and average lines still use their configured colors.
+Ordinary axis labels, Cross section host names, host counts, and page numbers use the theme's text color. Cross section cards have transparent backgrounds and visible borders. Missing-data labels, series, and average lines use their configured colors.
 
 [![Dark blue sample with normal and missing labels and bordered, transparent Cross section cards](docs/images/overlay-radar-dark-blue.png)](docs/images/overlay-radar-dark-blue.png)
 
@@ -201,7 +201,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 ### Tested environments
 
-Version 1.0.1 was tested on Zabbix 7.0.32 and 8.0.0. The package tests covered upgrades, removal, and fresh installation with both RPM and DEB.
+Overlay Radar Chart was tested on Zabbix 7.0.32 and 8.0.0. Installation and removal were tested with both RPM and DEB.
 
 | OS | PHP used in testing | Preparation |
 | --- | --- | --- |

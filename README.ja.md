@@ -25,7 +25,7 @@ Overlay Radar Chartは、複数ホストの最新値を1枚のレーダーチャ
 
 [GitHub Releases](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases)
 
-| 形式 | 対象環境 | 1.0.1のダウンロード |
+| 形式 | 対象環境 | ダウンロード |
 | --- | --- | --- |
 | RPM | Rocky Linux 9／10 | [zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1.noarch.rpm) |
 | DEB | Ubuntu 22.04／24.04 | [zabbix-widget-overlay-radar-chart_1.0.1_all.deb](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart_1.0.1_all.deb) |
@@ -141,7 +141,7 @@ Overlay Radar Chartは、複数ホストの最新値を1枚のレーダーチャ
 
 #### テーマに合わせた配色
 
-1.0.1では通常の軸名、断面のホスト名、ホスト数、ページ番号に、テーマの本文色を使います。断面カードの背景は透過し、枠線でカードを区切ります。欠測ラベル・系列・平均線には設定した色を使います。
+通常の軸名、断面のホスト名、ホスト数、ページ番号に、テーマの本文色を使います。断面カードの背景は透過し、枠線でカードを区切ります。欠測ラベル・系列・平均線には設定した色を使います。
 
 [![Dark blueで、通常の軸名と欠測軸のラベル、透過した断面カードの枠を確認できるサンプル](docs/images/overlay-radar-dark-blue.png)](docs/images/overlay-radar-dark-blue.png)
 
@@ -201,7 +201,7 @@ Overlay Radar Chartは、複数ホストの最新値を1枚のレーダーチャ
 
 ### 試験済み環境
 
-1.0.1はZabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBで更新・削除・新規インストールを試験しました。
+Zabbix 7.0.32と8.0.0で動作を確認しました。RPMとDEBでは、インストールとアンインストールを試験しました。
 
 | OS | 試験時のPHP | 導入前の準備 |
 | --- | --- | --- |
