@@ -33,20 +33,15 @@ CPU、メモリ、ディスク使用率などの値を共通の軸に重ねる�
 | 欠測ラベルと絞り込み | 値がない軸に色を付け、有効軸数でホストを絞り込みます。 |
 | Tree Navigator 連携 | ダッシュボード上の Tree Navigator で選んだグループやホストを受け取ります。 |
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <strong>平均値とツールチップ</strong><br />
-      <a href="docs/images/overlay-radar-tooltip-average-ja.png"><img src="docs/images/overlay-radar-tooltip-average-ja.png" width="300" alt="集団平均の破線と、web-03のCPU使用率50.3%および収集時刻を表示するツールチップ" /></a><br />
-      集団平均を破線で表示し、CPU の収集値をツールチップで確認できます。
-    </td>
-    <td align="center" valign="top" width="50%">
-      <strong>欠測と実測値 0</strong><br />
-      <a href="docs/images/overlay-radar-missing-data-ja.png"><img src="docs/images/overlay-radar-missing-data-ja.png" width="300" alt="edge-01のDiskとInodeが欠測、edge-02のSwapが実測値0の断面カード" /></a><br />
-      断面では欠測軸のラベル色が変わります。実測値 0 のラベルは通常の色です。
-    </td>
-  </tr>
-</table>
+<a href="docs/images/overlay-radar-tooltip-average-ja.png"><img src="docs/images/overlay-radar-tooltip-average-ja.png" width="300" alt="集団平均の破線と、web-03 の CPU 使用率 50.3% および収集時刻を表示するツールチップ" /></a>
+
+破線が集団平均です。CPU の収集値をツールチップで確認できます。
+
+**欠測と実測値 0**
+
+<a href="docs/images/overlay-radar-missing-data-ja.png"><img src="docs/images/overlay-radar-missing-data-ja.png" width="1050" alt="edge-01 の Disk と Inode が欠測、edge-02 の Swap が実測値 0 の断面カード" /></a>
+
+`edge-01` の **Disk** と **Inode** のラベルは薄いグレーです。`edge-02` の **Swap** は実測値 0 のため、通常のラベル色です。
 
 ## 設定項目
 
@@ -74,20 +69,13 @@ CPU、メモリ、ディスク使用率などの値を共通の軸に重ねる�
 3. **軸** タブで **追加** をクリックします。**選択** から基準ホストの数値アイテムを選び、範囲を設定して軸を追加します。これを繰り返して 3〜8 軸を登録します。
 4. 保存すると、対象ホストの最新値を 1 枚のレーダーチャートで比較できます。頂点にカーソルを合わせると、ホスト名、値、単位、収集時刻を確認できます。
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <strong>対象</strong><br />
-      <a href="docs/images/overlay-radar-settings-targets-ja.png"><img src="docs/images/overlay-radar-settings-targets-ja.png" width="300" alt="ホストグループ、ホスト、ホストパターン、最小有効軸数を入力する対象タブ" /></a><br />
-      対象ホストと最小有効軸数を指定します。
-    </td>
-    <td align="center" valign="top" width="50%">
-      <strong>軸</strong><br />
-      <a href="docs/images/overlay-radar-settings-axes-ja.png"><img src="docs/images/overlay-radar-settings-axes-ja.png" width="300" alt="6軸のラベル、アイテム、範囲、方向を一覧で確認できる軸タブ" /></a><br />
-      基準ホストから選ぶアイテム、各軸の範囲と方向を設定します。
-    </td>
-  </tr>
-</table>
+**対象** タブで対象ホストと最小有効軸数を指定します。
+
+<a href="docs/images/overlay-radar-settings-targets-ja.png"><img src="docs/images/overlay-radar-settings-targets-ja.png" width="700" alt="ホストグループ、ホスト、ホストパターン、最小有効軸数を入力する対象タブ" /></a>
+
+**軸** タブで基準ホストから選ぶアイテム、各軸の範囲と方向を設定します。
+
+<a href="docs/images/overlay-radar-settings-axes-ja.png"><img src="docs/images/overlay-radar-settings-axes-ja.png" width="700" alt="6 軸のラベル、アイテム、範囲、方向を一覧で確認できる軸タブ" /></a>
 
 たとえば、基準ホストで `CPU utilization` を選ぶと、各対象ホストで同じ名前の監視中の数値アイテムを使用します。照合条件は **アイテム名の完全一致** です。同じホストに同名の対象アイテムが複数ある場合は、アイテム ID が最小のものを採用します。一致するアイテムがない場合、そのホストの該当軸は欠測として表示します。
 
@@ -114,9 +102,9 @@ CPU、メモリ、ディスク使用率などの値を共通の軸に重ねる�
 
 Overlay Radar Chart をもう 1 つ追加し、**役割** を **断面** にします。**参照元ウィジェット** に設定済みの積層を指定し、**グリッド** の列数と行数をそれぞれ 1〜6 で設定します（既定は 3 列 × 2 行）。
 
-断面は、積層のデータや色を引き継いでホストごとのチャートを並べます。カード内の下端にある軸ラベルは3行まで表示できます。
+断面は、積層のデータや色を引き継いでホストごとのチャートを並べます。カード内の下端にある軸ラベルは 3 行まで表示できます。
 
-たとえば4列×2行のグリッドでは、1ページに8枚のカードが並びます。対象が13台なら、右上の矢印で2ページを切り替えます。積層の凡例でホストを非表示にしても、該当するカードは同じ位置でグレーアウトするため、グリッド上の位置を見失いません。
+たとえば 4 列 × 2 行のグリッドでは、1 ページに 8 枚のカードが並びます。対象が 13 台なら、右上の矢印で 2 ページを切り替えます。積層の凡例でホストを非表示にしても、該当するカードは同じ位置でグレーアウトするため、グリッド上の位置を見失いません。
 
 ### Tree Navigator と連携する（任意）
 
@@ -130,13 +118,15 @@ Overlay Radar Chart をもう 1 つ追加し、**役割** を **断面** にし�
 
 ツリーの選択だけを比較対象にするには、直接指定で使っていた他の対象欄やホストパターンを空にします。ホストを個別指定すると、選択したグループのホストに加わる場合があります。ホストパターンを指定した場合は、選択したグループの中で絞り込みます。
 
-<a href="docs/images/overlay-radar-tree-integration-ja.png"><img src="docs/images/overlay-radar-tree-integration-ja.png" width="750" alt="Tree Navigator でWebを選択し、積層と断面に5台を表示" /></a>
+<a href="docs/images/overlay-radar-tree-integration-ja.png"><img src="docs/images/overlay-radar-tree-integration-ja.png" width="750" alt="Tree Navigator で Web を選択し、積層と断面に 5 台を表示" /></a>
 
-ツリーで `Web` を選ぶと、積層と断面に同じ5台が表示されます。
+ツリーで `Web` を選ぶと、積層と断面に同じ 5 台が表示されます。
 
 ### サンプルダッシュボード
 
-[Zabbix 8.0 向けサンプルダッシュボードZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip)には、架空のホストで固定対象とTree Navigator連携を試せる2ページが入っています。Overlay Radar Chart を有効にし、同梱 READMEに沿ってYAML をインポートして軸をアイテムに結び直します。サンプル値の投入手順も同梱 READMEにあります。2ページ目でツリーを使う場合は、Tree Navigatorも有効にしてください。
+ウィジェット本体は Zabbix 7.0 と 8.0 に対応しています。サンプルダッシュボード ZIP は Zabbix 8.0 向けです。
+
+[サンプルダッシュボード ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) には、架空のホストで固定対象と Tree Navigator 連携を試せる 2 ページが入っています。Overlay Radar Chart を有効にし、同梱 README に沿って YAML をインポートして軸をアイテムに結び直します。サンプル値の投入手順も同梱 README にあります。2 ページ目でツリーを使う場合は、Tree Navigator も有効にしてください。
 
 ## 動作
 
@@ -145,7 +135,7 @@ Overlay Radar Chart をもう 1 つ追加し、**役割** を **断面** にし�
 | 機能 | 表示と操作 |
 | --- | --- |
 | 凡例 | 表示行数を調整でき、ホスト名をクリックすると表示・非表示を切り替えられます。リセットで凡例の絞り込みを解除できます。 |
-| ホスト数とページ番号 | `10/13 ホスト` は対象13台のうち10台が表示対象という意味です。概要の画面例では、凡例で絞り込んだ結果が `4/13 ホスト` です。断面のホスト数は全ページを通した台数で、1ページのカード数はグリッドの設定で決まります。断面右上の `1 / 2` は、全2ページのうち1ページ目を表示していることを示します。 |
+| ホスト数とページ番号 | `10/13 ホスト` は対象 13 台のうち 10 台が表示対象という意味です。概要の画面例では、凡例で絞り込んだ結果が `4/13 ホスト` です。断面のホスト数は全ページを通した台数で、1 ページのカード数はグリッドの設定で決まります。断面右上の `1 / 2` は、全 2 ページのうち 1 ページ目を表示していることを示します。 |
 | 欠測と実測値 | 積層では表示中の全ホストで値がない軸、断面ではそのホストで値がない軸に、設定したラベル色を使います。実測値 `0` は有効値です。凡例で非表示にしたホストは断面カード全体がグレーアウトします。 |
 | 点・線・面 | ウィジェット上部の操作で、点・線・面の表示を切り替えられます。 |
 
@@ -177,7 +167,7 @@ Overlay Radar Chart をもう 1 つ追加し、**役割** を **断面** にし�
 
 #### ダークテーマ
 
-通常の軸名、断面のホスト名、ホスト数、ページ番号に、テーマの本文色を使います。断面カードの背景は透過し、枠線でカードを区切ります。欠測ラベル・系列・平均線には設定した色を使います。
+通常の軸名、断面のホスト名、ホスト数、ページ番号に、テーマの本文色を使います。断面カードの背景は透過し、枠線でカードを区切ります。欠測を示す軸ラベルと平均線には設定した色を使用します。各ホストの系列色は自動的に割り当てられます。
 
 <a href="docs/images/overlay-radar-dark-blue.png"><img src="docs/images/overlay-radar-dark-blue.png" width="420" alt="Dark blueで、通常の軸名と欠測軸のラベル、透過した断面カードの枠を確認できるサンプル" /></a>
 
