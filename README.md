@@ -126,7 +126,7 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 
 The widget supports Zabbix 7.0 and 8.0. The sample dashboard ZIP is intended for Zabbix 8.0.
 
-The [sample dashboard ZIP](../../../releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) contains two pages. The first targets the `Zabbix servers` host group, and the second follows the host group selected in Tree Navigator. The sample uses values collected from the default `Zabbix server` host's **Linux by Zabbix agent** items.
+The [sample dashboard ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) contains two pages. The first targets the `Zabbix servers` host group, and the second follows the host group selected in Tree Navigator. The sample uses values collected from the default `Zabbix server` host's **Linux by Zabbix agent** items.
 
 Enable Overlay Radar Chart and follow the bundled README to import the YAML. Enable Tree Navigator to use the second page and select a host group there. If the axis items do not resolve, reselect them in the Stacked widget settings on both pages. If the `Zabbix servers` group is unavailable, select a host group on the first page.
 
