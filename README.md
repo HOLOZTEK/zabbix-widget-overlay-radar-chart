@@ -33,20 +33,15 @@ For independent charts per host with a choice of Latest, Max, Min, or Avg for ea
 | Missing-data labels and filtering | Marks axes without values and filters hosts by the number of available axes. |
 | Tree Navigator integration | Receives groups or hosts selected in Tree Navigator on the dashboard. |
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <strong>Average overlay and tooltip</strong><br />
-      <a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="300" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time" /></a><br />
-      Population average shown as a dashed line, with a tooltip for the CPU value.
-    </td>
-    <td align="center" valign="top" width="50%">
-      <strong>Missing data and measured zero</strong><br />
-      <a href="docs/images/overlay-radar-missing-data-en.png"><img src="docs/images/overlay-radar-missing-data-en.png" width="300" alt="Cross section cards comparing missing Disk and Inode data on edge-01 with a measured zero for Swap on edge-02" /></a><br />
-      Cross section labels identify missing values. A measured zero retains the usual label color.
-    </td>
-  </tr>
-</table>
+<a href="docs/images/overlay-radar-tooltip-average-en.png"><img src="docs/images/overlay-radar-tooltip-average-en.png" width="300" alt="Stacked chart with a dashed population average and a tooltip showing web-03 CPU utilization at 50.3 percent and its collection time" /></a>
+
+The dashed line shows the population average. The tooltip shows the CPU value.
+
+**Missing data and measured zero**
+
+<a href="docs/images/overlay-radar-missing-data-en.png"><img src="docs/images/overlay-radar-missing-data-en.png" width="1050" alt="Cross section cards comparing missing Disk and Inode data on edge-01 with a measured zero for Swap on edge-02" /></a>
+
+The **Disk** and **Inode** labels on `edge-01` are light gray. The **Swap** label on `edge-02` keeps its usual color for a measured zero.
 
 ## Settings
 
@@ -74,20 +69,13 @@ The Stacked widget form has four tabs (**Targets**, **Axes**, **Display**, and *
 3. On the **Axes** tab, click **Add**, use **Select** to choose a numeric item from a reference host, then set the range and add the axis. Repeat until you have three to eight axes.
 4. Save to compare the latest values for the selected hosts on one radar chart. Hover over a vertex to see the host name, value, unit, and collection time.
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <strong>Targets</strong><br />
-      <a href="docs/images/overlay-radar-settings-targets-en.png"><img src="docs/images/overlay-radar-settings-targets-en.png" width="300" alt="Targets tab with host groups, hosts, host patterns, and minimum available axes" /></a><br />
-      Select the hosts and set the minimum number of available axes.
-    </td>
-    <td align="center" valign="top" width="50%">
-      <strong>Axes</strong><br />
-      <a href="docs/images/overlay-radar-settings-axes-en.png"><img src="docs/images/overlay-radar-settings-axes-en.png" width="300" alt="Axes tab listing six items with axis labels, ranges, and directions" /></a><br />
-      Configure the items, ranges, and directions for each axis.
-    </td>
-  </tr>
-</table>
+On the **Targets** tab, select the hosts and set the minimum number of available axes.
+
+<a href="docs/images/overlay-radar-settings-targets-en.png"><img src="docs/images/overlay-radar-settings-targets-en.png" width="700" alt="Targets tab with host groups, hosts, host patterns, and minimum available axes" /></a>
+
+On the **Axes** tab, configure the items, ranges, and directions for each axis.
+
+<a href="docs/images/overlay-radar-settings-axes-en.png"><img src="docs/images/overlay-radar-settings-axes-en.png" width="700" alt="Axes tab listing six items with axis labels, ranges, and directions" /></a>
 
 For example, if you select `CPU utilization` on the reference host, the widget uses a monitored numeric item with that same name on each target host. The **item name must match exactly**. If a host has several eligible items with that name, the widget uses the one with the lowest item ID. With no matching item, that axis has no data for the host.
 
@@ -136,7 +124,9 @@ With `Web` selected in the tree, the Stacked and Cross section widgets both show
 
 ### Sample dashboard
 
-[Sample dashboard ZIP for Zabbix 8.0](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) provides two pages with fictional hosts, one with fixed targets and one with Tree Navigator. Enable Overlay Radar Chart, then follow the sample ZIP's README to import the YAML and re-link the axes. The sample README also explains how to load example values. Enable Tree Navigator to use the second page's navigator.
+The widget supports Zabbix 7.0 and 8.0. The sample dashboard ZIP is intended for Zabbix 8.0.
+
+The [sample dashboard ZIP](https://github.com/HOLOZTEK/zabbix-widget-overlay-radar-chart/releases/download/v1.0.1/zabbix-widget-overlay-radar-chart-1.0.1-sample-dashboard-zbx80.zip) provides two pages with fictional hosts, one with fixed targets and one with Tree Navigator. Enable Overlay Radar Chart, then follow the sample ZIP's README to import the YAML and re-link the axes. The sample README also explains how to load example values. Enable Tree Navigator to use the second page's navigator.
 
 ## Behavior
 
@@ -177,7 +167,7 @@ In Cross section, `edge-01` has no **Disk** or **Inode** data, so those labels a
 
 #### Dark theme
 
-Ordinary axis labels, Cross section host names, host counts, and page numbers use the theme's text color. Cross section cards have transparent backgrounds and visible borders. Missing-data labels, series, and average lines use their configured colors.
+Ordinary axis labels, Cross section host names, host counts, and page numbers use the theme's text color. Cross section cards have transparent backgrounds and visible borders. Axis labels for missing data and the average line use the colors you configure. Each host’s series color is assigned automatically.
 
 <a href="docs/images/overlay-radar-dark-blue.png"><img src="docs/images/overlay-radar-dark-blue.png" width="420" alt="Dark blue sample with normal and missing labels and bordered, transparent Cross section cards" /></a>
 
