@@ -250,14 +250,6 @@ cp -r holoztek_overlay_radar_chart /usr/share/zabbix/ui/modules/
 
 Zabbixフロントエンドの **管理 → 一般設定 → モジュール** で **ディレクトリスキャン** を実行し、**Overlay Radar Chart** を有効にします。
 
-### 1.0.0からの更新
-
-1.0.1で、モジュールIDを `overlay-radarchart` から `holoztek_overlay_radar_chart` に、パッケージ名を `zabbix-widget-overlay-radarchart` から `zabbix-widget-overlay-radar-chart` に変更しました。
-
-1. 既存のRPMまたはDEBで導入した環境では、対応する1.0.1のパッケージを上記のコマンドで導入します。パッケージマネージャーが旧パッケージを置き換えます。手動で新規導入する場合は[手動インストール](#手動インストール)を参照してください。
-2. **管理 → 一般設定 → モジュール** で **ディレクトリスキャン** を実行し、新しいモジュールIDの **Overlay Radar Chart** を有効にします。
-3. 1.0.0で配置したウィジェットは旧IDのまま残り、表示されなくなります。ダッシュボードに配置し直してください。設定を引き継ぐ場合は、Zabbix APIの `dashboard.get`（`selectPages: "extend"`）でダッシュボードを取得し、各ウィジェットの `type` を `overlay-radarchart` から `holoztek_overlay_radar_chart` に書き換えて `dashboard.update` で保存します。
-
 ## ドキュメント
 
 - [パッケージ変更履歴](debian/changelog)と[モジュールマニフェスト](manifest.json)。

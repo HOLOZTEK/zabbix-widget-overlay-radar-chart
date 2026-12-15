@@ -250,14 +250,6 @@ If `/usr/share/zabbix/ui/modules` does not exist, copy the directory into `/usr/
 
 In the Zabbix frontend, open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart**.
 
-### Upgrading from 1.0.0
-
-In 1.0.1, the module ID changed from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and the package name changed from `zabbix-widget-overlay-radarchart` to `zabbix-widget-overlay-radar-chart`.
-
-1. For an existing RPM or DEB installation, install the corresponding 1.0.1 package using the command above. The package manager replaces the old package. For a new manual installation, see [Manual installation](#manual-installation).
-2. Open **Administration → General → Modules**, click **Scan directory**, and enable **Overlay Radar Chart** with the new module ID.
-3. Widgets added with 1.0.0 keep the old widget type and are no longer displayed. Add them to the dashboards again. To keep their settings instead, use the Zabbix API: get the dashboard with `dashboard.get` (`selectPages: "extend"`), change the `type` of each widget from `overlay-radarchart` to `holoztek_overlay_radar_chart`, and save the pages with `dashboard.update`.
-
 ## Documentation
 
 - [Package changelog](debian/changelog) and [module manifest](manifest.json).
